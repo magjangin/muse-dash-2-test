@@ -47,7 +47,7 @@ foreach ($targetName in $targets) {
         Write-Host "=============================================="
         
         Write-Host "--- Fields ---"
-        $t.GetFields([System.Reflection.BindingFlags]::Public -or [System.Reflection.BindingFlags]::NonPublic -or [System.Reflection.BindingFlags]::Instance -or [System.Reflection.BindingFlags]::Static) | ForEach-Object {
+        $t.GetFields([System.Reflection.BindingFlags]::Public -bor [System.Reflection.BindingFlags]::NonPublic -bor [System.Reflection.BindingFlags]::Instance -bor [System.Reflection.BindingFlags]::Static) | ForEach-Object {
             Write-Host "  $($_.FieldType.Name) $($_.Name)"
         }
         

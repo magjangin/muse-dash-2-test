@@ -15,7 +15,7 @@ namespace muse_dash_2_test.LogicTests
                 AtomicFile.WriteAllText(path, "{\"score\": 1}", Encoding.UTF8);
 
                 Assert.Equal("{\"score\": 1}", File.ReadAllText(path, Encoding.UTF8));
-                Assert.False(File.Exists(path + ".tmp"), "임시 파일이 남으면 안 됩니다.");
+                Assert.Equal(0, Directory.GetFiles(dir, "*.tmp").Length, "임시 파일이 남으면 안 됩니다.");
             });
         }
 
@@ -29,7 +29,7 @@ namespace muse_dash_2_test.LogicTests
                 AtomicFile.WriteAllText(path, "new", Encoding.UTF8);
 
                 Assert.Equal("new", File.ReadAllText(path, Encoding.UTF8));
-                Assert.False(File.Exists(path + ".tmp"), "임시 파일이 남으면 안 됩니다.");
+                Assert.Equal(0, Directory.GetFiles(dir, "*.tmp").Length, "임시 파일이 남으면 안 됩니다.");
             });
         }
 
@@ -39,8 +39,8 @@ namespace muse_dash_2_test.LogicTests
             {
                 string path = Path.Combine(dir, "record.json");
                 File.WriteAllText(path, "old", Encoding.UTF8);
-                // 임시 파일 자리에 폴더를 만들어 임시 쓰기를 실패시킵니다. 원본은 건드려지면 안 됩니다.
-                Directory.CreateDirectory(path + ".tmp");
+                // 대상 파일을 읽기 전용으로 만들어 교체 단계가 실패하게 합니다. 원본은 건드려지면 안 됩니다.
+                File.SetAttributes(path, FileAttributes.ReadOnly);
 
                 bool threw = false;
                 try
@@ -51,9 +51,48 @@ namespace muse_dash_2_test.LogicTests
                 {
                     threw = true;
                 }
+                finally
+                {
+                    File.SetAttributes(path, FileAttributes.Normal);
+                }
 
-                Assert.True(threw, "임시 쓰기가 실패하면 예외가 호출자에게 전달돼야 합니다.");
+                Assert.True(threw, "임시 쓰기/교체가 실패하면 예외가 호출자에게 전달돼야 합니다.");
                 Assert.Equal("old", File.ReadAllText(path, Encoding.UTF8));
+                Assert.Equal(0, Directory.GetFiles(dir, "*.tmp").Length, "실패 후에도 임시 파일이 남으면 안 됩니다.");
+            });
+        }
+
+        public static void WriteAllText_ConcurrentWritesLeaveValidContentAndNoTempLeftover()
+        {
+            WithTempDir(dir =>
+            {
+                string path = Path.Combine(dir, "concurrent.json");
+                var expectedSet = new HashSet<string>(StringComparer.Ordinal);
+                for (int i = 0; i < 16; i++)
+                {
+                    expectedSet.Add($"{{\"seq\":{i},\"payload\":\"{new string((char)('a' + (i % 26)), 64)}\"}}");
+                }
+
+                Parallel.For(0, 16, i =>
+                {
+                    string payload = $"{{\"seq\":{i},\"payload\":\"{new string((char)('a' + (i % 26)), 64)}\"}}";
+                    for (int attempt = 0; attempt < 15; attempt++)
+                    {
+                        try
+                        {
+                            AtomicFile.WriteAllText(path, payload, Encoding.UTF8);
+                            break;
+                        }
+                        catch (Exception ex) when (attempt < 14 && (ex is IOException || ex is UnauthorizedAccessException))
+                        {
+                            Thread.Sleep(5);
+                        }
+                    }
+                });
+
+                string actual = File.ReadAllText(path, Encoding.UTF8);
+                Assert.True(expectedSet.Contains(actual), $"잘리거나 섞인 내용이 남았습니다: {actual}");
+                Assert.Equal(0, Directory.GetFiles(dir, "*.tmp").Length, "동시 쓰기 후 임시 파일이 남으면 안 됩니다.");
             });
         }
 

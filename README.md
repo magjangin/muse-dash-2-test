@@ -3,11 +3,11 @@
 뮤즈대시 2(2027년 여름 출시 목표 — 지스타 2026 현장 제보, Steam 미표기) 커스텀 차트 모드를 위한 준비 저장소입니다.
 지금은 **탐색 도구 + 모드 뼈대 + 출시일 체크리스트**만 있습니다. 게임 기능 코드는 출시 후 1편([`H:\source\repos\muse dash test`](../muse%20dash%20test))에서 하나씩 옮깁니다.
 
-**현재 상태 (2026-11-19)**
-- 모드 버전: `0.0.1` (단일 출처: `muse dash 2 test/Core/ModInfo.cs`)
+**현재 상태 (2026-11-30)**
+- 모드 버전: `0.0.2` (단일 출처: `muse dash 2 test/Core/ModInfo.cs`)
 - 릴리즈·태그: 없음. 2편 출시(2027년 여름 목표, 미확정)와 인게임 검증 뒤에 첫 릴리즈를 냅니다.
 - 게임 기능 없음. 기능은 `CallProbe`(관찰 전용 탐침)뿐입니다.
-- 1편의 게임 무관 순수 로직(BMS 파서·info.txt 파서·텍스트 정규화·기록 병합 규칙 등 약 2,900줄)과 로직 테스트 170개는 2026-11-15에 옮겼습니다(아래 "구성").
+- 1편의 게임 무관 순수 로직(BMS 파서·info.txt 파서·텍스트 정규화·기록 병합 규칙 등 약 2,900줄)과 로직 테스트 176개는 선이식 및 감사 보강 완료(아래 "구성").
 - 1편 훅·API 목록(`docs/md1-retarget/`)은 1편 최신 v0.12.1+ 배포 DLL 기준으로 재추출 완료(정적 훅 167건, 런타임 동적 대상 2건, 게임 API 참조 428건, 패치 클래스 126개). 1편 6.7.0 어셈블리 대조 결과 100% "그대로" 확인.
 
 **출시일에 할 일은 [docs/MD2_LAUNCH_CHECKLIST.md](docs/MD2_LAUNCH_CHECKLIST.md)를 위에서부터 따라가면 됩니다.**
@@ -22,7 +22,7 @@
 | `scripts/` | 1편에서 옮긴 PowerShell 탐색 스크립트 + 새로 만든 `compare_dumps.ps1` |
 | `muse dash 2 test/` | MelonLoader 모드 뼈대. `MainMod`, `ModLogger`, 1편의 `PatchInstaller`·`PatchHealthCheck`(범용 부분만), 설정 파일 기반 호출 탐침 `CallProbe` |
 | `muse dash 2 test/Bms/`, `Hwa/`, `Spine/`, `Core/`(일부) | 1편에서 옮긴 게임 무관 순수 로직. BMS·WAV 파서, 난이도별 채보(`BmsChartSet`), 홀드·샌드백 짝 맞추기, info.txt 파서(`HwaManifestLoader`), 스킨 폴더 규칙, `TextNormalizer`, `PlayRecordMerge`, `ChartFingerprint`(파일 지문만), `GameVersionCheck`(검증 버전 미정 `0.0.0`) 등 |
-| `muse dash 2 test.LogicTests/` | 위 순수 로직의 테스트(1편에서 옮김, 170개). 게임 없이 실행됩니다 |
+| `muse dash 2 test.LogicTests/` | 위 순수 로직의 테스트(176개). 게임 없이 실행됩니다 |
 | `docs/` | 출시 대비 체크리스트, 플레이북, PC 모드 완성 뒤에 볼 안드로이드 이식 안내(`MD2_ANDROID_PORT_GUIDE.md`) |
 | `docs/md1-retarget/` | 1편 최신 v0.12.1+에서 뽑은 `hooks.tsv`(169건)·`api-refs.tsv`(428건)·`patch-files.tsv`(패치 클래스→1편 파일 126개) |
 | `reference/md1-6.7.0-signatures/` | 1편 6.7.0 시그니처 고정 스냅샷(로컬 전용, git 제외). 2편 덤프와 비교할 기준 |
@@ -39,7 +39,7 @@
 | `test_types.ps1` | `Assembly-CSharp.dll`의 `GetTypes()`가 되는지, 실패하면 LoaderExceptions 출력 | 그대로 사용 |
 | `extract_names_from_dll.ps1` | DLL 바이트에서 `Il2Cpp*`/`UnityEngine.*` 이름 문자열을 뽑음 | 그대로 사용 |
 | `find_account_save_types.ps1`, `find_record_types.ps1`, `find_progress_types.ps1`, `inspect_datamanager.ps1`, `inspect_record_saving.ps1`, `inspect_ivariable.ps1` | 세이브·기록·진행도 관련 타입을 리플렉션으로 찾아 멤버 출력 | **1편 타입 이름이 박혀 있는 견본**입니다(`AccountGameDatas`, `SavedSongResult` 등). 2편 덤프를 보고 검색어를 바꿔 쓰십시오 |
-| `filter_dump.ps1`, `list_all_types.ps1`, `search_members.ps1`, `list_matched_types.ps1` | 현재 폴더의 `HwaTypesDump.txt`(`[Type]`/`[Field]` 줄 형식 텍스트)를 걸러 봄 | 그 텍스트를 만들던 1편 런타임 덤퍼는 이제 없습니다. 같은 형식의 텍스트가 있을 때만 쓸 수 있습니다 |
+| `filter_dump.ps1`, `list_all_types.ps1`, `search_members.ps1`, `list_matched_types.ps1` | 현재 폴더의 `HwaTypesDump.txt`(`[Type]`/`[Field]` 줄 형식 텍스트)를 걸러 봄 (`list_matched_types.ps1`은 `search_members_output.txt`에서 `Type:` 줄 필터링) | 그 텍스트를 만들던 1편 런타임 덤퍼는 이제 없습니다. 같은 형식의 텍스트가 있을 때만 쓸 수 있습니다 |
 
 ## RetargetScanner와 CallProbe
 

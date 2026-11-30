@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 using System.Text;
 
@@ -15,7 +16,7 @@ namespace muse_dash_2_test
     {
         public static void WriteAllText(string path, string contents, Encoding encoding)
         {
-            string tempPath = path + ".tmp";
+            string tempPath = $"{path}.{Guid.NewGuid():N}.tmp";
             try
             {
                 File.WriteAllText(tempPath, contents, encoding);
@@ -24,9 +25,18 @@ namespace muse_dash_2_test
             finally
             {
                 // 성공하면 임시 파일은 이미 이름이 바뀌어 없습니다. 실패했을 때만 남은 찌꺼기를 지웁니다.
-                if (File.Exists(tempPath))
+                try
                 {
-                    File.Delete(tempPath);
+                    if (File.Exists(tempPath))
+                    {
+                        File.Delete(tempPath);
+                    }
+                }
+                catch (IOException)
+                {
+                }
+                catch (UnauthorizedAccessException)
+                {
                 }
             }
         }

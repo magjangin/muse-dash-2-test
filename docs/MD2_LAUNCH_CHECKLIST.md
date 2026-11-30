@@ -25,7 +25,7 @@
 - [x] CallProbe를 1편 6.7.0에서 실행 확인(와일드카드·호출 순서·씬 요약). 인자 값 기록은 미확인.
 - [ ] **시연 행사 관찰(2026-12-05 무렵, 경기도).** 움직이는 앨범 커버가 Live2D인지 Spine인지 가리는 게 핵심입니다.
       볼 것과 기록 표: [MD2_DEMO_EVENT_CHECKLIST.md](MD2_DEMO_EVENT_CHECKLIST.md). 결과는 "시연판 기준"으로 아래 실측 기록에 적습니다.
-- [ ] **스토어 페이지에서 App ID 확인.** 출시 후 `H:\steam\steamapps\appmanifest_<AppID>.acf`를 찾는 열쇠입니다.
+- [x] **스토어 페이지에서 App ID 확인 (`4839390`).** 출시 후 `H:\steam\steamapps\appmanifest_4839390.acf`를 찾는 열쇠입니다.
 - [ ] **1편 세이브·설정 백업.** 2편이 1편 세이브를 읽어 연동 보상을 주는 구조일 수 있습니다. 2편을 켜기 전에 1편 쪽을 먼저 떠 둡니다.
 - [ ] **1편 보존 작업 마감 점검.** 2편 출시 뒤 1편 서비스·콜라보가 줄어들 위험이 있습니다(전역 메모리 "Abandonware 보존 프로젝트").
       콜라보 종료일은 추정하지 말고 1편 `CollabEndTimeDumpPatch`로 다시 실측합니다.
@@ -102,8 +102,8 @@
 - [ ] `dotnet build "muse dash 2 test/muse dash 2 test.csproj"` → `[AutoDeploy] Successfully deployed` 줄 확인.
 - [ ] `ls -la "H:/muse dash 2 hwa/Mods/"`에 `muse-dash-2-custom-chart.dll`이 있고 시각이 방금인지.
 - [ ] 게임 실행 → 로그에 다음 세 줄:
-  - `뮤즈대시 2 모드 v0.0.1이(가) 로드되었습니다.`
-  - `[PatchInstaller] 패치 클래스 0개를 적용했습니다.` (`CallProbe.txt`에 대상을 적었으면 1개)
+  - `뮤즈대시 2 모드 v0.0.2이(가) 로드되었습니다.`
+  - `[PatchInstaller] 패치 클래스 0개를 적용했습니다 (설정으로 비활성 1개).` (`CallProbe.txt`에 대상을 적었으면 `1개를 적용했습니다`)
   - `[PatchHealth] 패치 대상 0개 전부 정상 해석되었습니다.`
   - 첫 실행 때 `[CallProbe] 설정 파일 견본을 만들었습니다` → `UserData/CallProbe.txt` 생김
 - [ ] 타이틀 → 곡 선택 → 한 곡 플레이 → 종료까지 크래시 없음(모드가 아무것도 안 하는 상태의 기준선).
@@ -246,7 +246,7 @@ AI 요약표를 그대로 믿지 않고 원문과 맞춰 본 결과입니다. �
 
 | 항목 | 값 | 확인 날짜 |
 |---|---|---|
-| Steam App ID | | |
+| Steam App ID | `4839390` | 2026-11-15 |
 | Steam Build ID (`.acf` `buildid`) | | |
 | Depot ID / Manifest ID | | |
 | 게임 버전 (MelonLoader 로그) | | |

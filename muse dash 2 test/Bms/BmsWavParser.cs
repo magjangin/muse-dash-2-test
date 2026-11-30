@@ -24,6 +24,8 @@ namespace muse_dash_2_test
     {
         private static readonly Regex DtRegex = new Regex(@"_dt([0-9]+(?:\.[0-9]+)?)(?:\.wav)?$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
         private static readonly Regex UidRegex = new Regex(@"^([0-9]{6})", RegexOptions.Compiled);
+        private static readonly Regex BossNameRegex = new Regex(@"([0-9]{4}_boss)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+        private static readonly Regex BossSceneRegex = new Regex(@"(?<![A-Za-z0-9])(?:scene|sc|s)([0-9]{1,2})(?![A-Za-z0-9])", RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
         // 보스를 동반한 발사체/톱니 노트에서 파일명에 _dt 선언이 없을 때 쓰는 기본 선행 표시 시간.
         private const double BossProjectileDefaultDt = 0.7;
@@ -253,27 +255,23 @@ namespace muse_dash_2_test
                 return;
             }
 
-            if (lowerName.Contains("heart") || lowerName.Contains("hp") || (info.Uid != null && info.Uid.StartsWith("0002")))
+            if (lowerName.Contains("heart") || lowerName.Contains("hp"))
             {
                 info.NoteType = 6;
                 info.KeyAudio = "sfx_hp";
             }
-            else if (lowerName.Contains("score") || lowerName.Contains("note") || (info.Uid != null && info.Uid.StartsWith("0003")))
+            else if (lowerName.Contains("score") || lowerName.Contains("note"))
             {
                 info.NoteType = 7;
                 info.KeyAudio = "sfx_score";
             }
-            else if (lowerName.Contains("sandbag") || (info.Uid != null && info.Uid.Substring(2, 2) == "04"))
+            else if (lowerName.Contains("sandbag"))
             {
                 info.NoteType = 8;
             }
-            else if (lowerName.Contains("hold") || lowerName.Contains("long") || (info.Uid != null && info.Uid.Substring(2, 2) == "02"))
+            else if (lowerName.Contains("hold") || lowerName.Contains("long"))
             {
                 info.NoteType = 3;
-            }
-            else if (info.Uid != null && info.Uid.Substring(2, 2) == "17")
-            {
-                info.NoteType = 4; // Ghost
             }
         }
 
@@ -284,13 +282,13 @@ namespace muse_dash_2_test
                 return;
             }
 
-            var bossNameMatch = Regex.Match(nameWithoutExt, @"([0-9]{4}_boss)", RegexOptions.IgnoreCase);
+            var bossNameMatch = BossNameRegex.Match(nameWithoutExt);
             if (bossNameMatch.Success)
             {
                 info.BossName = bossNameMatch.Groups[1].Value.ToLowerInvariant();
             }
 
-            var sceneMatch = Regex.Match(nameWithoutExt, @"(?:scene|sc|s)([0-9]{1,2})", RegexOptions.IgnoreCase);
+            var sceneMatch = BossSceneRegex.Match(nameWithoutExt);
             if (sceneMatch.Success && int.TryParse(sceneMatch.Groups[1].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int scene))
             {
                 info.BossScene = scene;

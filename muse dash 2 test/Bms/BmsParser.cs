@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -53,7 +54,7 @@ namespace muse_dash_2_test
                 while ((rawLine = reader.ReadLine()) != null)
                 {
                     var trimmedLine = rawLine.Trim();
-                    if (trimmedLine.Length == 0 || IsCommentLine(trimmedLine))
+                    if (trimmedLine.Length == 0 || trimmedLine[0] != '#' || IsCommentLine(trimmedLine))
                     {
                         continue;
                     }
@@ -63,7 +64,10 @@ namespace muse_dash_2_test
                     var line = StripComments(trimmedLine).Trim();
 
                     // Check TryParseMeasureLine first as 95%+ lines in BMS are measure lines
-                    if (TryParseMeasureLine(line, out int measure, out int channel, out string data))
+                    if (line.Length >= 7
+                        && char.IsDigit(line[1]) && char.IsDigit(line[2]) && char.IsDigit(line[3])
+                        && line.IndexOf(':') > 0
+                        && TryParseMeasureLine(line, out int measure, out int channel, out string data))
                     {
                         measureEvents.Add(new RawMeasureEvent
                         {
@@ -74,24 +78,36 @@ namespace muse_dash_2_test
                         continue;
                     }
 
-                    if (TryParseHeaderBpm(line, out float headerBpm))
+                    if (line.StartsWith("#BPM", StringComparison.OrdinalIgnoreCase))
                     {
-                        // #BPM 0을 받아들이면 아래 시간 계산이 60 / 0이 되어 모든 노트 시간이 무한대가 됩니다.
-                        if (headerBpm > 0f)
+                        if (TryParseHeaderBpm(line, out float headerBpm))
                         {
-                            defaultBpm = headerBpm;
+                            // #BPM 0을 받아들이면 아래 시간 계산이 60 / 0이 되어 모든 노트 시간이 무한대가 됩니다.
+                            if (headerBpm > 0f)
+                            {
+                                defaultBpm = headerBpm;
+                            }
+                            else
+                            {
+                                sawNonPositiveHeaderBpm = true;
+                            }
+                            continue;
                         }
-                        else
-                        {
-                            sawNonPositiveHeaderBpm = true;
-                        }
-                        continue;
-                    }
 
-                    if (TryParseBpmAlias(line, out string bpmKey, out float bpmValue))
-                    {
-                        bpmDefinitions[bpmKey] = bpmValue;
-                        continue;
+                        if (TryParseBpmAlias(line, out string bpmKey, out float bpmValue))
+                        {
+                            if (bpmValue > 0f)
+                            {
+                                bpmDefinitions[bpmKey] = bpmValue;
+                            }
+                            else
+                            {
+                                ModLogger.Warning(
+                                    $"[BmsParser] 0 이하인 #BPM{bpmKey} 정의를 무시했습니다: {sourcePath ?? "(경로 없음)"}. "
+                                    + "0보다 큰 값을 적어 주세요.");
+                            }
+                            continue;
+                        }
                     }
 
                     if (TryParseMetadata(trimmedLine, out string metaKey, out string metaValue))
@@ -180,12 +196,8 @@ namespace muse_dash_2_test
                     : left.Order.CompareTo(right.Order);
             });
 
-            // O(N + M) single sweep to calculate time for all notes
-            notes.Sort((left, right) =>
-            {
-                int tickCompare = left.Tick.CompareTo(right.Tick);
-                return tickCompare != 0 ? tickCompare : left.Channel.CompareTo(right.Channel);
-            });
+            // O(N + M) single sweep to calculate time for all notes (LINQ OrderBy/ThenBy로 안정 정렬 보장)
+            notes = notes.OrderBy(n => n.Tick).ThenBy(n => n.Channel).ToList();
             float time = 0f;
             float currentTick = 0f;
             float currentBpm = (bpmChanges.Count > 0 && bpmChanges[0].Bpm > 0f) ? bpmChanges[0].Bpm : defaultBpm;

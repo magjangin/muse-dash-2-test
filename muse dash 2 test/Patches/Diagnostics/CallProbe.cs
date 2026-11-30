@@ -25,6 +25,7 @@ namespace muse_dash_2_test
     {
         public const string FileName = "CallProbe.txt";
 
+        private static readonly object Sync = new object();
         private static readonly List<MethodBase> Targets = new List<MethodBase>();
         private static readonly Dictionary<MethodBase, int> Counts = new Dictionary<MethodBase, int>();
         private static readonly Dictionary<MethodBase, int> CountsSinceFlush = new Dictionary<MethodBase, int>();
@@ -52,32 +53,47 @@ namespace muse_dash_2_test
         {
             try
             {
-                Counts.TryGetValue(__originalMethod, out int n);
-                Counts[__originalMethod] = ++n;
-                CountsSinceFlush.TryGetValue(__originalMethod, out int m);
-                CountsSinceFlush[__originalMethod] = m + 1;
+                int n;
+                long seq = 0;
+                bool shouldLog;
+                lock (Sync)
+                {
+                    Counts.TryGetValue(__originalMethod, out n);
+                    Counts[__originalMethod] = ++n;
+                    CountsSinceFlush.TryGetValue(__originalMethod, out int m);
+                    CountsSinceFlush[__originalMethod] = m + 1;
 
-                // 처음 몇 번은 전부, 그 뒤로는 10·100·1000…번째만 찍습니다. 매 프레임 불리는 메서드가 로그를 덮지 않게 합니다.
-                if (n > _logFirstCalls && !IsPowerOfTen(n)) return;
+                    // 처음 몇 번은 전부, 그 뒤로는 10·100·1000…번째만 찍습니다. 매 프레임 불리는 메서드가 로그를 덮지 않게 합니다.
+                    shouldLog = n <= _logFirstCalls || IsPowerOfTen(n);
+                    if (shouldLog) seq = ++_sequence;
+                }
+
+                if (!shouldLog) return;
 
                 string args = _logArgs && __args != null && __args.Length > 0
                     ? "(" + string.Join(", ", __args.Select(FormatArg)) + ")"
                     : "";
-                ModLogger.Msg($"[CallProbe] #{++_sequence} f{Frame()} {Describe(__originalMethod)}{args} — {n}번째");
+                ModLogger.Msg($"[CallProbe] #{seq} f{Frame()} {Describe(__originalMethod)}{args} — {n}번째");
             }
             catch (Exception ex)
             {
-                ModLogger.Verbose($"[CallProbe] 기록 실패: {ex.Message}");
+                if (ModLogger.VerboseEnabled) ModLogger.Verbose($"[CallProbe] 기록 실패: {ex.Message}");
             }
         }
 
         /// <summary>지난 요약 이후 불린 대상과 횟수를 많이 불린 순으로 남깁니다. 씬이 바뀔 때 MainMod가 부릅니다.</summary>
         public static void FlushSummary(string reason)
         {
-            if (CountsSinceFlush.Count == 0) return;
-            string list = string.Join(", ", CountsSinceFlush.OrderByDescending(kv => kv.Value).Select(kv => $"{Describe(kv.Key)}×{kv.Value}"));
+            List<KeyValuePair<MethodBase, int>> snapshot;
+            lock (Sync)
+            {
+                if (CountsSinceFlush.Count == 0) return;
+                snapshot = CountsSinceFlush.OrderByDescending(kv => kv.Value).ToList();
+                CountsSinceFlush.Clear();
+            }
+
+            string list = string.Join(", ", snapshot.Select(kv => $"{Describe(kv.Key)}×{kv.Value}"));
             ModLogger.Msg($"[CallProbe] 요약({reason}): {list}");
-            CountsSinceFlush.Clear();
         }
 
         private static void Load()

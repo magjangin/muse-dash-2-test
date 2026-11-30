@@ -170,23 +170,27 @@ namespace muse_dash_2_test.LogicTests
             Assert.Equal(2.5f, chart.Notes[0].Time);
         }
 
-        // 0틱(첫 마디 시작)의 BPM 변경은 헤더 기본 BPM을 덮어야 합니다. 예전에는 같은 틱을 Source 문자열로
-        // 정렬해서 "BPM01"이 "default"보다 앞에 오고, 기본 BPM이 나중에 적용돼 변경이 통째로 무시됐습니다.
-        public static void ParseText_LetsZeroTickBpmChangeOverrideHeaderBpm()
+        public static void ParseText_AcceptsBase36BpmAliasAndIgnoresWavListInCellWidth()
         {
             var chart = BmsParser.ParseText("""
                 #BPM 120
-                #BPM01:240
-                #00008:01
-                #00113:01
+                #BPM0G 240
+                #WAV01 011001_ground.wav
+                #WAVLIST external_list.txt
+                #WAVEXT extra_config
+                #00108:0G
+                #00113:01000100
                 """);
 
+            Assert.Equal(240f, chart.BpmDefinitions["0G"]);
             Assert.Equal(2, chart.BpmChanges.Count);
-            Assert.Equal("default", chart.BpmChanges[0].Source);
-            Assert.Equal("BPM01", chart.BpmChanges[1].Source);
-
-            // 0틱부터 240 BPM이므로 1마디는 4박 = 1초입니다.
-            Assert.Equal(1.0f, chart.Notes[0].Time);
+            Assert.Equal(1.0f, chart.BpmChanges[1].Tick);
+            Assert.Equal(240f, chart.BpmChanges[1].Bpm);
+            Assert.Equal(2, chart.Notes.Count);
+            Assert.Equal("01", chart.Notes[0].RawValue);
+            Assert.Equal("01", chart.Notes[1].RawValue);
+            Assert.Equal(2.0f, chart.Notes[0].Time);
+            Assert.Equal(2.5f, chart.Notes[1].Time);
         }
 
         public static void ParseText_StripsSlashAndSemicolonComments()

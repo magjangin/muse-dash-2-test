@@ -1,11 +1,12 @@
-﻿using MelonLoader;
-using System;
+﻿using System;
+using System.Globalization;
 using System.IO;
 
 namespace muse_dash_2_test
 {
     internal static class HwaManifestLoader
     {
+        private static readonly char[] ManifestSeparators = { ':', '=', '：' };
         internal static HwaManifest LoadHwaManifest(string folderPath)
         {
             try
@@ -19,7 +20,10 @@ namespace muse_dash_2_test
                     return null;
                 }
 
-                ModLogger.Verbose($"[HwaResourceManager] txt 파일 {txtFiles.Length}개 발견(하위 폴더 포함): {string.Join(", ", Array.ConvertAll(txtFiles, file => GetRelativeHwaPath(folderPath, file)))}");
+                if (ModLogger.VerboseEnabled)
+                {
+                    ModLogger.Verbose($"[HwaResourceManager] txt 파일 {txtFiles.Length}개 발견(하위 폴더 포함): {string.Join(", ", Array.ConvertAll(txtFiles, file => GetRelativeHwaPath(folderPath, file)))}");
+                }
 
                 Array.Sort(txtFiles, StringComparer.OrdinalIgnoreCase);
                 string preferred = null;
@@ -51,7 +55,10 @@ namespace muse_dash_2_test
                 {
                     if (TryParseManifestLine(rawLine, out string key, out string value))
                     {
-                        ModLogger.Verbose($"[HwaResourceManager] manifest line parsed: key={key}, value={value}");
+                        if (ModLogger.VerboseEnabled)
+                        {
+                            ModLogger.Verbose($"[HwaResourceManager] manifest line parsed: key={key}, value={value}");
+                        }
                         ApplyManifestValue(manifest, key, value);
                     }
                 }
@@ -62,7 +69,10 @@ namespace muse_dash_2_test
                     return null;
                 }
 
-                ModLogger.Verbose($"[HwaResourceManager] manifest 파싱 완료: {DescribeManifest(manifest)}");
+                if (ModLogger.VerboseEnabled)
+                {
+                    ModLogger.Verbose($"[HwaResourceManager] manifest 파싱 완료: {DescribeManifest(manifest)}");
+                }
 
                 return manifest;
             }
@@ -127,7 +137,7 @@ namespace muse_dash_2_test
                 return false;
             }
 
-            int separatorIndex = line.IndexOfAny(new[] { ':', '=', '：' });
+            int separatorIndex = line.IndexOfAny(ManifestSeparators);
 
             if (separatorIndex < 0)
             {
@@ -176,7 +186,7 @@ namespace muse_dash_2_test
             if (TryApplyBool(normalizedKey, value, v => manifest.ChristmasScene = v, "크리스마스", "christmas", "xmas")) return;
             if (TryApplyString(normalizedKey, value, v => manifest.Album = v, "가져올앨범", "앨범", "album")) return;
             if (TryApplyString(normalizedKey, value, v => manifest.Uid = v, "uid")) return;
-            if (TryApplyString(normalizedKey, value, v => manifest.CustomArtist = v, "커스텀아티스트", "customartist", "customauthor")) return;
+            if (TryApplyString(normalizedKey, value, v => manifest.CustomArtist = v, "커스텀곡아티스트", "커스텀아티스트", "customsongartist", "customartist", "customauthor")) return;
             if (TryApplyString(normalizedKey, value, v => manifest.LevelDesigner = v, "레벨디자이너", "leveldesigner")) return;
             if (TryApplyString(normalizedKey, value, v => manifest.Artist = v, "artist", "아티스트", "author")) return;
             if (TryApplyString(normalizedKey, value, v => manifest.CustomTitle = v, "커스텀곡제목", "커스텀곡이름", "커스텀곡명", "customsongtitle", "customsongname", "customtitle")) return;
@@ -287,7 +297,7 @@ namespace muse_dash_2_test
                 return null;
             }
 
-            if (int.TryParse(value.Trim(), out int parsed))
+            if (int.TryParse(value.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int parsed))
             {
                 return parsed;
             }

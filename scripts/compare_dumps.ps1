@@ -1,4 +1,4 @@
-# 두 SignatureDumper 출력 폴더(Decompiled/)를 타입 파일 단위로 비교합니다.
+﻿# 두 SignatureDumper 출력 폴더(Decompiled/)를 타입 파일 단위로 비교합니다.
 # 2편 첫날 1편 덤프를 "이전 덤프"로 두고, 사라진 타입 / 새로 생긴 타입 / 둘 다 있는 타입을 나눠 봅니다.
 # 둘 다 있는 타입은 -Detail을 주면 멤버 줄(시그니처) 차이까지 보여줍니다.
 param(
@@ -35,33 +35,40 @@ $removed = $oldMap.Keys | Where-Object { -not $newMap.ContainsKey($_) } | Sort-O
 $added   = $newMap.Keys | Where-Object { -not $oldMap.ContainsKey($_) } | Sort-Object
 $common  = $oldMap.Keys | Where-Object { $newMap.ContainsKey($_) } | Sort-Object
 
+if (-not [System.IO.Path]::IsPathRooted($Out)) {
+    $Out = [System.IO.Path]::GetFullPath((Join-Path $PWD.Path $Out))
+}
+
 New-Item -ItemType Directory -Force (Split-Path $Out) | Out-Null
 $w = [System.IO.StreamWriter]::new($Out, $false, [System.Text.Encoding]::UTF8)
-$w.WriteLine("Old: $Old")
-$w.WriteLine("New: $New")
-$w.WriteLine("사라진 타입 $($removed.Count)개 / 새 타입 $($added.Count)개 / 공통 $($common.Count)개")
+try {
+    $w.WriteLine("Old: $Old")
+    $w.WriteLine("New: $New")
+    $w.WriteLine("사라진 타입 $($removed.Count)개 / 새 타입 $($added.Count)개 / 공통 $($common.Count)개")
 
-$w.WriteLine(); $w.WriteLine("===== 사라진 타입 (Old에만 있음) =====")
-$removed | ForEach-Object { $w.WriteLine("- $_") }
-$w.WriteLine(); $w.WriteLine("===== 새 타입 (New에만 있음) =====")
-$added | ForEach-Object { $w.WriteLine("+ $_") }
+    $w.WriteLine(); $w.WriteLine("===== 사라진 타입 (Old에만 있음) =====")
+    $removed | ForEach-Object { $w.WriteLine("- $_") }
+    $w.WriteLine(); $w.WriteLine("===== 새 타입 (New에만 있음) =====")
+    $added | ForEach-Object { $w.WriteLine("+ $_") }
 
-if ($Detail) {
-    $w.WriteLine(); $w.WriteLine("===== 공통 타입의 시그니처 차이 =====")
-    foreach ($k in $common) {
-        $a = Get-Content $oldMap[$k] | ForEach-Object { $_.Trim() } | Where-Object { $_ }
-        $b = Get-Content $newMap[$k] | ForEach-Object { $_.Trim() } | Where-Object { $_ }
-        $diff = Compare-Object $a $b
-        if ($diff) {
-            $w.WriteLine(); $w.WriteLine("## $k")
-            foreach ($d in $diff) {
-                $mark = if ($d.SideIndicator -eq '<=') { '-' } else { '+' }
-                $w.WriteLine("  $mark $($d.InputObject)")
+    if ($Detail) {
+        $w.WriteLine(); $w.WriteLine("===== 공통 타입의 시그니처 차이 =====")
+        foreach ($k in $common) {
+            $a = @(Get-Content $oldMap[$k] | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+            $b = @(Get-Content $newMap[$k] | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+            $diff = Compare-Object -ReferenceObject $a -DifferenceObject $b
+            if ($diff) {
+                $w.WriteLine(); $w.WriteLine("## $k")
+                foreach ($d in $diff) {
+                    $mark = if ($d.SideIndicator -eq '<=') { '-' } else { '+' }
+                    $w.WriteLine("  $mark $($d.InputObject)")
+                }
             }
         }
     }
+} finally {
+    $w.Dispose()
 }
-$w.Close()
 
 Write-Output "사라진 타입 $($removed.Count)개 / 새 타입 $($added.Count)개 / 공통 $($common.Count)개"
 Write-Output "결과: $Out"

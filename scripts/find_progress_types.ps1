@@ -9,24 +9,32 @@ if (-not (Test-Path $DllPath)) {
     exit 1
 }
 
-# Register assembly resolution handler
+# Register assembly resolution handler with re-entrancy guard
+$loading = New-Object System.Collections.Generic.HashSet[string]
 $resolver = {
     param($sender, $args)
     $asmName = New-Object System.Reflection.AssemblyName($args.Name)
-    $dllName = $asmName.Name + ".dll"
-    
-    # Try net6 folder
-    $path = Join-Path $Net6Dir $dllName
-    if (Test-Path $path) {
-        return [System.Reflection.Assembly]::LoadFrom($path)
+    $name = $asmName.Name
+    if ($loading.Contains($name)) { return $null }
+    $loading.Add($name) | Out-Null
+    try {
+        $dllName = $name + ".dll"
+
+        # Try net6 folder
+        $path = Join-Path $Net6Dir $dllName
+        if (Test-Path $path) {
+            return [System.Reflection.Assembly]::LoadFrom($path)
+        }
+
+        # Try Il2CppAssemblies folder
+        $path = Join-Path $Il2cppDir $dllName
+        if (Test-Path $path) {
+            return [System.Reflection.Assembly]::LoadFrom($path)
+        }
+    } finally {
+        $loading.Remove($name) | Out-Null
     }
-    
-    # Try Il2CppAssemblies folder
-    $path = Join-Path $Il2cppDir $dllName
-    if (Test-Path $path) {
-        return [System.Reflection.Assembly]::LoadFrom($path)
-    }
-    
+
     return $null
 }
 

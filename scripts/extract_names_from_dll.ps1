@@ -1,4 +1,4 @@
-param(
+﻿param(
     [string]$File = 'H:\muse dash 2 hwa\MelonLoader\Il2CppAssemblies\Assembly-CSharp.dll',
     [int]$Max = 50
 )
@@ -6,13 +6,13 @@ param(
 if (-not (Test-Path $File)) { Write-Output "파일이 없습니다: $File"; exit 1 }
 
 try {
-    $bytes = Get-Content -Path $File -Encoding Byte -ReadCount 0
+    $bytes = [System.IO.File]::ReadAllBytes($File)
     $text = [System.Text.Encoding]::ASCII.GetString($bytes)
 } catch {
     Write-Output "파일 읽기 실패: $($_.Exception.Message)"; exit 1
 }
 
-$rx = '\b(?:Il2CppAssets|Il2Cpp|UnityEngine|System|Il2Cpp)\.[A-Za-z0-9_\.]+'
+$rx = '\b(?:Il2CppAssets|Il2Cpp|UnityEngine|System)\.[A-Za-z0-9_\.]+'
 $matches = [regex]::Matches($text, $rx)
 
 $set = New-Object System.Collections.Generic.HashSet[string]

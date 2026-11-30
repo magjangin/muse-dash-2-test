@@ -5,6 +5,6 @@ namespace muse_dash_2_test
     /// </summary>
     public static class ModInfo
     {
-        public const string Version = "0.0.1";
+        public const string Version = "0.0.2";
     }
 }
