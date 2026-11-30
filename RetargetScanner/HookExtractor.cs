@@ -44,7 +44,7 @@ namespace RetargetScanner
                 if (classAttrs.Count == 0) continue;
 
                 MethodInfo[] methods = type.GetMethods(StaticDeclared);
-                if (methods.Any(m => m.Name is "TargetMethod" or "TargetMethods"))
+                if (methods.Any(IsDynamicTargetMethod))
                 {
                     rows.Add(new HookRow { PatchClass = type.Name, PatchMethod = "(dynamic)", DeclaringType = "", MethodName = "", MethodType = "", ArgTypes = null });
                     continue;
@@ -68,9 +68,16 @@ namespace RetargetScanner
             return rows;
         }
 
+        private static bool IsDynamicTargetMethod(MethodInfo m)
+        {
+            if (m.Name is "TargetMethod" or "TargetMethods") return true;
+            return m.GetCustomAttributesData().Any(a =>
+                a.AttributeType.FullName is "HarmonyLib.HarmonyTargetMethod" or "HarmonyLib.HarmonyTargetMethods");
+        }
+
         private static string ResolveInMd1(GameAssemblies md1, HookRow row)
         {
-            if (string.IsNullOrEmpty(row.DeclaringType) || !md1.ByFullName.TryGetValue(row.DeclaringType, out Type t))
+            if (string.IsNullOrEmpty(row.DeclaringType) || !md1.TryResolve(row.DeclaringType, null, out Type t))
             {
                 return "(1편에서 해석 실패)";
             }
@@ -101,6 +108,9 @@ namespace RetargetScanner
             foreach (CustomAttributeData a in attrs)
             {
                 var strings = new List<string>();
+                Type[] rawArgTypes = null;
+                int[] rawArgKinds = null;
+
                 foreach (CustomAttributeTypedArgument arg in a.ConstructorArguments)
                 {
                     string argType = arg.ArgumentType.FullName;
@@ -118,9 +128,27 @@ namespace RetargetScanner
                     }
                     else if (argType == "System.Type[]" && arg.Value is ReadOnlyCollection<CustomAttributeTypedArgument> items)
                     {
-                        row.ArgTypes = string.Join(",", items.Select(i => ((Type)i.Value).ToString()));
+                        rawArgTypes = items.Select(i => (Type)i.Value).ToArray();
                     }
-                    // ArgumentType[](ref/out 표시)은 대상 찾기에 쓰이지 않아 무시합니다.
+                    else if (argType == "HarmonyLib.ArgumentType[]" && arg.Value is ReadOnlyCollection<CustomAttributeTypedArgument> kinds)
+                    {
+                        rawArgKinds = kinds.Select(k => Convert.ToInt32(k.Value)).ToArray();
+                    }
+                }
+
+                if (rawArgTypes != null)
+                {
+                    var formatted = new string[rawArgTypes.Length];
+                    for (int i = 0; i < rawArgTypes.Length; i++)
+                    {
+                        string name = rawArgTypes[i].ToString();
+                        int kind = rawArgKinds != null && i < rawArgKinds.Length ? rawArgKinds[i] : 0;
+                        // HarmonyLib.ArgumentType: 1=Ref, 2=Out, 3=Pointer
+                        if ((kind == 1 || kind == 2) && !name.EndsWith("&", StringComparison.Ordinal)) name += "&";
+                        else if (kind == 3 && !name.EndsWith("*", StringComparison.Ordinal)) name += "*";
+                        formatted[i] = name;
+                    }
+                    row.ArgTypes = string.Join(",", formatted);
                 }
 
                 // HarmonyPatch(string methodName) 또는 HarmonyPatch(string typeName, string methodName)

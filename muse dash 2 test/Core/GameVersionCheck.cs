@@ -90,7 +90,7 @@ namespace muse_dash_2_test
                     return $"게임 버전을 읽지 못했습니다. 이 모드는 {verifiedVersion}에서 검증되었습니다.";
                 case Result.Newer:
                     return $"게임이 {runtimeVersion}으로 업데이트되었습니다. 이 모드는 {verifiedVersion}에서 검증되었습니다. " +
-                           "이상 동작을 보면 [PatchInstaller]/[PatchHealth] 경고와 docs/guides/CHECKLIST.md의 '게임 업데이트 후' 항목부터 확인하십시오.";
+                           "이상 동작을 보면 [PatchInstaller]/[PatchHealth] 경고와 docs/MD2_LAUNCH_CHECKLIST.md의 '게임 업데이트 후' 항목부터 확인하십시오.";
                 case Result.Older:
                     return $"게임 버전 {runtimeVersion}은(는) 검증 버전 {verifiedVersion}보다 옛 버전입니다. 없는 메서드를 쓰는 기능은 꺼질 수 있습니다.";
                 default:

@@ -24,6 +24,7 @@ namespace RetargetScanner
         private static bool _resolverInstalled;
 
         public readonly Dictionary<string, Type> ByFullName = new(StringComparer.Ordinal);
+        public readonly Dictionary<string, List<Type>> ByAllFullNames = new(StringComparer.Ordinal);
         public readonly Dictionary<string, List<Type>> BySimpleName = new(StringComparer.Ordinal);
         public readonly Dictionary<string, List<Type>> ByDeclaredMemberName = new(StringComparer.Ordinal);
         public readonly List<string> LoadedAssemblies = new();
@@ -114,12 +115,33 @@ namespace RetargetScanner
             catch (ReflectionTypeLoadException ex) { return ex.Types.Where(t => t != null); }
         }
 
+        public bool TryResolve(string fullName, string assemblyName, out Type type)
+        {
+            type = null;
+            if (string.IsNullOrEmpty(fullName)) return false;
+
+            if (!string.IsNullOrEmpty(assemblyName) && ByAllFullNames.TryGetValue(fullName, out var list))
+            {
+                foreach (Type candidate in list)
+                {
+                    if (string.Equals(candidate.Assembly.GetName().Name, assemblyName, StringComparison.OrdinalIgnoreCase))
+                    {
+                        type = candidate;
+                        return true;
+                    }
+                }
+            }
+
+            return ByFullName.TryGetValue(fullName, out type);
+        }
+
         private void Index(Type type)
         {
             string fullName = type.FullName;
             if (fullName == null) return;
 
-            ByFullName[fullName] = type;
+            Add(ByAllFullNames, fullName, type);
+            ByFullName.TryAdd(fullName, type);
             Add(BySimpleName, type.Name, type);
 
             MemberInfo[] members;

@@ -143,9 +143,43 @@ namespace RetargetScanner
             return $"{stat}{ret} {m.Name}({string.Join(", ", ParamTypes(m))})";
         }
 
-        public static bool HasInheritedMember(Type type, string name)
+        public static bool HasInheritedMember(Type type, string name, string kind = null, string signature = null)
         {
-            try { return type.GetMember(name, All).Length > 0; }
+            try
+            {
+                if (name == ".ctor")
+                {
+                    ConstructorInfo[] ctors = type.GetConstructors(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
+                    if (!string.IsNullOrEmpty(signature))
+                    {
+                        return ctors.Any(c => $"({string.Join(", ", ParamTypes(c))})" == signature);
+                    }
+                    return ctors.Any(c => !(c.GetParameters().Length == 1 && c.GetParameters()[0].ParameterType == typeof(IntPtr)));
+                }
+
+                if (name == ".cctor")
+                {
+                    return type.TypeInitializer != null;
+                }
+
+                if (kind == "field")
+                {
+                    return type.GetField(name, All) != null;
+                }
+
+                if (kind == "method")
+                {
+                    MethodInfo[] methods = type.GetMethods(All).Where(m => m.Name == name).ToArray();
+                    if (methods.Length == 0) return false;
+                    if (!string.IsNullOrEmpty(signature))
+                    {
+                        return methods.Any(m => $"({string.Join(", ", ParamTypes(m))})" == signature);
+                    }
+                    return true;
+                }
+
+                return type.GetMember(name, All).Length > 0;
+            }
             catch { return false; }
         }
     }

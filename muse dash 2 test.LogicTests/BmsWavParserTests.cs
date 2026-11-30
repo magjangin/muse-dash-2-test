@@ -203,6 +203,13 @@ namespace muse_dash_2_test.LogicTests
 
             var exit = BmsWavParser.ParseWavName("020301_boss_out.wav");
             Assert.Equal("out", exit.BossTransition);
+
+            // "boss_in_boss2.wav"의 "s2"는 씬 번호가 아니므로 BossScene에 잘못 잡히면 안 됩니다.
+            var boss2 = BmsWavParser.ParseWavName("boss_in_boss2.wav");
+            Assert.Equal("in", boss2.BossTransition);
+            Assert.Equal(-1, boss2.BossScene);
+            Assert.Equal(2, enter.BossScene);
+            Assert.Equal(4, BmsWavParser.ParseWavName("010101_boss_in_sc4_v2.wav").BossScene);
         }
 
         public static void ParseWavName_HandlesBgmEntryWithoutUid()

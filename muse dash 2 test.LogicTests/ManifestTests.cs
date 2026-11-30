@@ -26,6 +26,19 @@ namespace muse_dash_2_test.LogicTests
             }
         }
 
+        public static void CustomArtistAliasesPreserveHostArtist()
+        {
+            foreach (string alias in new[] { "커스텀 곡 아티스트", "커스텀 아티스트", "custom artist", "custom song artist" })
+            {
+                var manifest = new HwaManifest();
+                HwaManifestLoader.ApplyManifestValue(manifest, "아티스트", "원본 아티스트");
+                Assert.True(HwaManifestLoader.TryParseManifestLine($"{alias} = 커스텀 작곡가", out var key, out var value));
+                HwaManifestLoader.ApplyManifestValue(manifest, key, value);
+                Assert.Equal("원본 아티스트", manifest.Artist);
+                Assert.Equal("커스텀 작곡가", manifest.CustomArtist);
+            }
+        }
+
         public static void ChristmasSceneOptionParsesWithoutStealingOtherKeys()
         {
             foreach (string alias in new[] { "크리스마스 배경", "크리스마스", "크리스마스 활성화", "christmas scene", "xmas" })

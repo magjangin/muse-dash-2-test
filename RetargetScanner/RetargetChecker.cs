@@ -33,7 +33,7 @@ namespace RetargetScanner
             sb.AppendLine();
 
             var hookLines = new List<(ResolveStatus Status, string Line)>();
-            int changedSig = 0, dynamicCount = 0;
+            int dynamicCount = 0;
 
             foreach (HookRow row in hooks)
             {
@@ -42,7 +42,7 @@ namespace RetargetScanner
                 ResolveStatus st;
                 string detail;
                 MethodBase found = null;
-                if (!game.ByFullName.TryGetValue(row.DeclaringType, out Type t))
+                if (!game.TryResolve(row.DeclaringType, null, out Type t))
                 {
                     st = ResolveStatus.TypeMissing;
                     string shortName = row.DeclaringType.Split('.', '+').Last();
@@ -62,7 +62,6 @@ namespace RetargetScanner
                                   && !row.Md1Signature.StartsWith("(") && sig != row.Md1Signature;
                 if (sigChanged)
                 {
-                    changedSig++;
                     detail = $"1편 `{row.Md1Signature}` → 지금 `{sig}` (패치 매개변수·`__instance`·반환값 확인)";
                 }
 
@@ -84,8 +83,8 @@ namespace RetargetScanner
             }
             sb.AppendLine($"| 런타임 대상 패치(점검 불가) | {dynamicCount} |");
 
-            List<string> refProblems = CheckRefs(refs, game, out int okRefs);
-            sb.AppendLine($"| 게임 API 참조 전체 / 그대로 / 문제 | {refs.Count} / {okRefs} / {refProblems.Count} |");
+            List<string> refProblems = CheckRefs(refs, game, out int okRefs, out int problemRefs);
+            sb.AppendLine($"| 게임 API 참조 전체 / 그대로 / 문제 | {refs.Count} / {okRefs} / {problemRefs} |");
             sb.AppendLine();
 
             sb.AppendLine("## 훅 — 손봐야 할 것");
@@ -114,34 +113,45 @@ namespace RetargetScanner
             return sb.ToString();
         }
 
-        private static List<string> CheckRefs(List<ApiRefRow> refs, GameAssemblies game, out int ok)
+        private static List<string> CheckRefs(List<ApiRefRow> refs, GameAssemblies game, out int ok, out int problemCount)
         {
             ok = 0;
+            problemCount = 0;
             var problems = new List<string>();
             var missingTypes = new HashSet<string>(StringComparer.Ordinal);
+            var memberCountsByType = new Dictionary<string, int>(StringComparer.Ordinal);
+            foreach (ApiRefRow r in refs)
+            {
+                if (!string.IsNullOrEmpty(r.Member))
+                {
+                    memberCountsByType[r.Type] = memberCountsByType.TryGetValue(r.Type, out int c) ? c + 1 : 1;
+                }
+            }
 
             foreach (ApiRefRow r in refs)
             {
-                if (!game.ByFullName.TryGetValue(r.Type, out Type t))
+                if (!game.TryResolve(r.Type, r.Assembly, out Type t))
                 {
+                    problemCount++;
                     // 타입이 없으면 그 타입의 멤버 줄은 다 같이 깨지므로 타입 줄 하나로 묶습니다.
                     if (missingTypes.Add(r.Type))
                     {
                         string shortName = r.Type.Split('.', '+').Last();
                         game.BySimpleName.TryGetValue(shortName, out var sameName);
                         string hint = sameName != null ? $"같은 이름 타입: {GameAssemblies.Candidates(sameName)}" : "";
-                        int members = refs.Count(x => x.Type == r.Type && x.Member != "");
+                        int members = memberCountsByType.TryGetValue(r.Type, out int c) ? c : 0;
                         problems.Add($"| 타입 없음 | `{r.Type}` | (멤버 {members}개 참조) | {Escape(hint)} |");
                     }
                     continue;
                 }
 
-                if (r.Kind == "type" || r.Member == ".ctor" || HarmonyRules.HasInheritedMember(t, r.Member))
+                if (r.Kind == "type" || HarmonyRules.HasInheritedMember(t, r.Member, r.Kind, r.Signature))
                 {
                     ok++;
                     continue;
                 }
 
+                problemCount++;
                 string hintText = Join(SimilarInType(t, r.Member), MemberCandidates(game, r.Member));
                 problems.Add($"| 멤버 없음 | `{r.Type}` | `{r.Member}` | {Escape(hintText)} |");
             }

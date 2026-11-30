@@ -15,6 +15,7 @@ namespace muse_dash_2_test
 {
     public static class ModLogger
     {
+        public static bool VerboseEnabled { get; set; }
         public static void Msg(string message) { }
         public static void Msg(string tag, string message) { }
         public static void Warning(string message) { }

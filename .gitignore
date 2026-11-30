@@ -8,12 +8,22 @@
 [Bb]in/
 [Oo]bj/
 *.dll
+*.pdb
+*.exe
+*.zip
+*.bak
+
+# IDE / Test outputs
+.idea/
+TestResults/
 
 # Logs
 *.log
 
 # Temporary scratch files (compare_dumps.ps1 결과 등)
 scratch/
+search_members_output.txt
+HwaTypesDump.txt
 
 # Decompiled sources (전부 로컬 전용 참조 자료입니다 - 필요하면 각자 덤프해서 봅니다)
 Decompiled/

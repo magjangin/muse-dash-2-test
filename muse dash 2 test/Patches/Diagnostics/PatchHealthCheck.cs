@@ -1,6 +1,7 @@
 ﻿using HarmonyLib;
 using MelonLoader;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
 
@@ -82,6 +83,92 @@ namespace muse_dash_2_test
             }
         }
 
+        /// <summary>
+        /// <see cref="PatchInstaller"/>가 패치를 실제로 걸기 전에 대상 메서드들이 현재 게임 빌드에 존재하는지 확인합니다.
+        /// </summary>
+        internal static void InspectPatchClassTargets(
+            Type patchClass,
+            out int resolvableCount,
+            out List<string> missingTargets)
+        {
+            resolvableCount = 0;
+            missingTargets = new List<string>();
+
+            var classAttrs = patchClass.GetCustomAttributes(typeof(HarmonyPatch), true);
+            if (classAttrs == null || classAttrs.Length == 0) return;
+
+            if (HasDynamicTargets(patchClass))
+            {
+                if (TryResolveDynamicTargets(patchClass, out var dynamicTargets, out string dynError) && dynamicTargets.Count > 0)
+                {
+                    resolvableCount = dynamicTargets.Count;
+                }
+                else
+                {
+                    missingTargets.Add($"{patchClass.Name} → {dynError ?? "TargetMethod/TargetMethods 결과 없음"}");
+                }
+                return;
+            }
+
+            PatchTarget classTarget = Merge(default(PatchTarget), classAttrs);
+            foreach (var target in EnumerateTargets(patchClass, classTarget))
+            {
+                string label = $"{patchClass.Name} → {target.Describe()}";
+                if (target.DeclaringType == null)
+                {
+                    missingTargets.Add(label);
+                    continue;
+                }
+
+                if (TargetExists(target.DeclaringType, target.MethodName, target.ArgumentTypes, target.MethodType))
+                {
+                    resolvableCount++;
+                }
+                else
+                {
+                    missingTargets.Add(label);
+                }
+            }
+        }
+
+        internal static bool TryResolveDynamicTargets(Type patchClass, out List<MethodBase> targets, out string error)
+        {
+            targets = new List<MethodBase>();
+            error = null;
+            try
+            {
+                foreach (var method in patchClass.GetMethods(
+                    BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.DeclaredOnly))
+                {
+                    if (method.GetParameters().Length != 0) continue;
+
+                    if (string.Equals(method.Name, "TargetMethod", StringComparison.Ordinal)
+                        || method.IsDefined(typeof(HarmonyTargetMethod), true))
+                    {
+                        if (method.Invoke(null, null) is MethodBase resolved) targets.Add(resolved);
+                    }
+                    else if (string.Equals(method.Name, "TargetMethods", StringComparison.Ordinal)
+                        || method.IsDefined(typeof(HarmonyTargetMethods), true))
+                    {
+                        if (method.Invoke(null, null) is IEnumerable enumerable)
+                        {
+                            foreach (var item in enumerable)
+                            {
+                                if (item is MethodBase mb) targets.Add(mb);
+                            }
+                        }
+                    }
+                }
+                return targets.Count > 0;
+            }
+            catch (Exception ex)
+            {
+                var inner = ex is TargetInvocationException tie && tie.InnerException != null ? tie.InnerException : ex;
+                error = $"{inner.GetType().Name}: {inner.Message}";
+                return false;
+            }
+        }
+
         /// <summary>패치 클래스 하나의 대상들을 점검해 결과 목록에 더합니다. 패치 클래스가 아니면 아무것도 하지 않습니다.</summary>
         private static void CheckPatchClass(
             Type type,
@@ -124,7 +211,7 @@ namespace muse_dash_2_test
         }
 
         /// <summary>점검 대상 한 건. Harmony가 클래스/메서드 어트리뷰트를 합쳐 계산하는 그 대상입니다.</summary>
-        private struct PatchTarget
+        internal struct PatchTarget
         {
             public Type DeclaringType;
             public string MethodName;
@@ -184,7 +271,7 @@ namespace muse_dash_2_test
         /// 실측 당시 119개를 셌지만 메서드 레벨 지정 47개가 통째로 빠져 있었습니다.</description></item>
         /// </list>
         /// </summary>
-        private static IEnumerable<PatchTarget> EnumerateTargets(Type patchClass, PatchTarget classTarget)
+        internal static IEnumerable<PatchTarget> EnumerateTargets(Type patchClass, PatchTarget classTarget)
         {
             bool foundPatchMethod = false;
 
@@ -194,7 +281,24 @@ namespace muse_dash_2_test
                 if (!IsPatchMethod(method)) continue;
                 foundPatchMethod = true;
 
-                var methodAttrs = method.GetCustomAttributes(typeof(HarmonyPatch), true);
+                object[] methodAttrs = null;
+                PatchTarget? failedTarget = null;
+                try
+                {
+                    methodAttrs = method.GetCustomAttributes(typeof(HarmonyPatch), true);
+                }
+                catch (Exception ex)
+                {
+                    // 다중 메서드 컨테이너에서 개별 메서드의 [HarmonyPatch(typeof(사라진타입))]가 TypeLoadException을 던져도
+                    // 나머지 메서드 점검이 중단되지 않도록 실패 대상 한 건으로 기록하고 계속 진행합니다.
+                    failedTarget = new PatchTarget { MethodName = $"{method.Name}(어트리뷰트 로드 실패: {ex.GetType().Name})" };
+                }
+
+                if (failedTarget.HasValue)
+                {
+                    yield return failedTarget.Value;
+                    continue;
+                }
 
                 // 메서드 레벨 지정이 없으면 클래스 레벨이 곧 대상입니다(가장 흔한 형태).
                 yield return (methodAttrs == null || methodAttrs.Length == 0)
@@ -226,15 +330,12 @@ namespace muse_dash_2_test
         }
 
         /// <summary>대상을 런타임에 계산하는 패치(TargetMethod/TargetMethods)인지 확인합니다.</summary>
-        private static bool HasDynamicTargets(Type patchClass)
+        internal static bool HasDynamicTargets(Type patchClass)
         {
             foreach (var method in patchClass.GetMethods(
                 BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.DeclaredOnly))
             {
-                if (string.Equals(method.Name, "TargetMethod", StringComparison.Ordinal)
-                    || string.Equals(method.Name, "TargetMethods", StringComparison.Ordinal)
-                    || method.IsDefined(typeof(HarmonyTargetMethod), true)
-                    || method.IsDefined(typeof(HarmonyTargetMethods), true))
+                if (IsDynamicTargetSelector(method))
                 {
                     return true;
                 }
@@ -243,8 +344,16 @@ namespace muse_dash_2_test
             return false;
         }
 
+        internal static bool IsDynamicTargetSelector(MethodInfo method)
+        {
+            return string.Equals(method.Name, "TargetMethod", StringComparison.Ordinal)
+                || string.Equals(method.Name, "TargetMethods", StringComparison.Ordinal)
+                || method.IsDefined(typeof(HarmonyTargetMethod), true)
+                || method.IsDefined(typeof(HarmonyTargetMethods), true);
+        }
+
         /// <summary>여러 [HarmonyPatch] 어트리뷰트를 기준 대상 위에 순서대로 덮어씁니다.</summary>
-        private static PatchTarget Merge(PatchTarget baseTarget, object[] attrs)
+        internal static PatchTarget Merge(PatchTarget baseTarget, object[] attrs)
         {
             PatchTarget result = baseTarget;
 
@@ -263,26 +372,38 @@ namespace muse_dash_2_test
 
         private static bool TargetExists(Type declaringType, string methodName, Type[] argumentTypes, MethodType methodType)
         {
+            return ResolveTargetMethod(declaringType, methodName, argumentTypes, methodType) != null;
+        }
+
+        /// <summary>
+        /// Harmony 규칙에 따라 대상 타입에 직접 선언된 멤버만 찾습니다(DeclaredOnly).
+        /// 부모 클래스로 옮겨진 메서드는 Harmony가 걸지 못하므로 초록불 오진을 막습니다.
+        /// </summary>
+        internal static MethodBase ResolveTargetMethod(Type declaringType, string methodName, Type[] argumentTypes, MethodType methodType)
+        {
             try
             {
+                if (declaringType == null) return null;
                 switch (methodType)
                 {
                     case MethodType.Constructor:
-                        return AccessTools.Constructor(declaringType, argumentTypes) != null;
+                        return AccessTools.DeclaredConstructor(declaringType, argumentTypes);
+                    case MethodType.StaticConstructor:
+                        return declaringType.TypeInitializer;
                     case MethodType.Getter:
-                        return !string.IsNullOrEmpty(methodName) && AccessTools.PropertyGetter(declaringType, methodName) != null;
+                        return !string.IsNullOrEmpty(methodName) ? AccessTools.DeclaredPropertyGetter(declaringType, methodName) : null;
                     case MethodType.Setter:
-                        return !string.IsNullOrEmpty(methodName) && AccessTools.PropertySetter(declaringType, methodName) != null;
+                        return !string.IsNullOrEmpty(methodName) ? AccessTools.DeclaredPropertySetter(declaringType, methodName) : null;
                     default:
-                        if (string.IsNullOrEmpty(methodName)) return false;
-                        return (argumentTypes != null
-                            ? AccessTools.Method(declaringType, methodName, argumentTypes)
-                            : AccessTools.Method(declaringType, methodName)) != null;
+                        if (string.IsNullOrEmpty(methodName)) return null;
+                        return argumentTypes != null
+                            ? AccessTools.DeclaredMethod(declaringType, methodName, argumentTypes)
+                            : AccessTools.DeclaredMethod(declaringType, methodName);
                 }
             }
             catch
             {
-                return false;
+                return null;
             }
         }
     }
