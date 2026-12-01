@@ -44,3 +44,8 @@
    - 호스트 곡에 없는 난이도(0-4 Master 등)로 플레이 시작: 차트 에셋이 없어 `GetMusicDataFromStageInfo` NRE 및 보라색 화면 정지가 발생했습니다.
    - 진행바 트윈 세터(`_MusicProgressInit_b__48_1`)를 정적 이름으로만 패치한 것: 컴파일러 생성 람다 번호 변경 시 전체 패치가 깨졌습니다. 동적 타깃 검색 및 폴백 구조가 필요합니다.
 6. **빌드·배포**: `dotnet build "muse dash 2 test/muse dash 2 test.csproj"` → `$(GamePath)\Mods\muse-dash-2-custom-chart.dll`로 자동 배포(`[AutoDeploy] Successfully deployed` 줄로 확인). 2026-10-27에 1편 어셈블리 참조 + `SkipDeploy`로 경고·오류 0개 컴파일만 확인했습니다. SignatureDumper는 `dotnet build SignatureDumper/SignatureDumper.csproj -f net8.0`, RetargetScanner는 `dotnet build RetargetScanner/RetargetScanner.csproj`(net8.0). 로직 테스트는 `dotnet run --project "muse dash 2 test.LogicTests/muse dash 2 test.LogicTests.csproj"`(게임 경로 불필요, 2026-11-15에 170개 통과·모드도 1편 어셈블리 참조로 경고·오류 0개 컴파일 확인). 2026-10-27에 1편 설치본에서 한 실행 시험의 흔적은 전부 되돌렸습니다: `Mods/muse-dash-2-custom-chart.dll`, `UserData/CallProbe.txt`, 그 세션의 MelonLoader 로그를 지우고 `Latest.log`를 직전 세션(10-26) 로그로 복원. 그 세션 중 1편 게임이 메뉴에서 평소처럼 세이브를 저장했으므로 세이브 파일 시각은 그때로 바뀌었습니다(플레이는 없었음).
+
+## GitHub 릴리스 배포 규칙
+
+- **GitHub 릴리스에 배포할 때는 빌드된 `.dll` 파일 자체를 릴리스 에셋으로 올린다.** zip으로 묶어 올리지 않는다.
+- 여러 DLL이 필요하면 각 `.dll`을 개별 에셋으로 첨부한다. (2026-12-01 사용자 지시)
