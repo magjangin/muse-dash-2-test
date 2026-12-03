@@ -20,25 +20,73 @@ namespace muse_dash_2_test
     public static class SongAudioFiles
     {
         private static readonly string[] BgmKeywords = { "bgm", "battle", "music", "song" };
+        private static readonly char[] PathSeparators = { '\\', '/' };
 
-        /// <summary>곡 폴더(하위 폴더 포함)에서 BGM ogg 경로를 찾습니다. 없거나 읽지 못하면 null입니다.</summary>
-        public static string ResolveBgmOggPath(string songDir)
+        /// <summary>
+        /// 같은 곡 폴더를 다시 탐색하지 않는 유예 시간(ms). 곡 선택 휠을 오가거나 미리듣기→배틀로 넘어갈 때마다
+        /// <c>.ogg</c>/<c>.txt</c> 재귀 스캔 2번이 반복되던 것을 줄입니다. 캐시된 경로는 쓰기 전에 파일이 아직
+        /// 있는지 확인하고, 유예가 지나면 다시 스캔하므로 폴더를 고쳐도 곧 반영됩니다.
+        /// </summary>
+        internal const long CacheTtlMs = 30_000;
+
+        private static readonly System.Collections.Generic.Dictionary<string, (string path, long tickMs, long dirWriteTicks)> ResolveCache =
+            new System.Collections.Generic.Dictionary<string, (string path, long tickMs, long dirWriteTicks)>(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>캐시를 비웁니다(차트 폴더 재로드 등에서 즉시 반영하고 싶을 때).</summary>
+        public static void ClearCache()
+        {
+            lock (ResolveCache) ResolveCache.Clear();
+        }
+
+        /// <summary>곡 폴더에서 BGM ogg 경로를 찾습니다. 없거나 읽지 못하면 null입니다.</summary>
+        public static string ResolveBgmOggPath(string songDir, bool includeSubdirectories = true)
         {
             try
             {
-                if (string.IsNullOrEmpty(songDir) || !Directory.Exists(songDir))
+                if (string.IsNullOrEmpty(songDir))
                 {
                     return null;
                 }
 
-                string[] oggFiles = Directory.GetFiles(songDir, "*.ogg", SearchOption.AllDirectories);
+                string cacheKey = includeSubdirectories ? songDir : songDir + "|top";
+                long now = Environment.TickCount64;
+                bool hasFreshHit = false;
+                (string path, long tickMs, long dirWriteTicks) hit;
+                lock (ResolveCache)
+                {
+                    hasFreshHit = ResolveCache.TryGetValue(cacheKey, out hit)
+                        && now - hit.tickMs < CacheTtlMs;
+                }
+
+                // 양수 캐시 히트는 락 밖에서 File.Exists 1회만 확인하고 즉시 반환합니다(Directory.Exists/GetLastWriteTimeUtc 생략).
+                if (hasFreshHit && hit.path != null)
+                {
+                    if (File.Exists(hit.path)) return hit.path;
+                }
+
+                if (!Directory.Exists(songDir))
+                {
+                    return null;
+                }
+
+                long dirWriteTicks = Directory.GetLastWriteTimeUtc(songDir).Ticks;
+                if (hasFreshHit && hit.path == null && hit.dirWriteTicks == dirWriteTicks)
+                {
+                    return null;
+                }
+
+                SearchOption searchOption = includeSubdirectories ? SearchOption.AllDirectories : SearchOption.TopDirectoryOnly;
+                string[] oggFiles = Directory.GetFiles(songDir, "*.ogg", searchOption);
                 if (oggFiles.Length == 0)
                 {
+                    lock (ResolveCache) ResolveCache[cacheKey] = (null, now, dirWriteTicks);
                     return null;
                 }
 
-                string[] txtFiles = Directory.GetFiles(songDir, "*.txt", SearchOption.AllDirectories);
-                return PickBgmOgg(oggFiles, txtFiles);
+                string[] txtFiles = Directory.GetFiles(songDir, "*.txt", searchOption);
+                string picked = PickBgmOgg(oggFiles, txtFiles);
+                lock (ResolveCache) ResolveCache[cacheKey] = (picked, now, dirWriteTicks);
+                return picked;
             }
             catch (Exception ex)
             {
@@ -64,10 +112,10 @@ namespace muse_dash_2_test
             {
                 foreach (string txtFile in SortedCopy(txtFiles))
                 {
-                    string stem = Path.GetFileNameWithoutExtension(txtFile);
+                    string stem = FileNameWithoutExt(txtFile);
                     foreach (string oggFile in sortedOgg)
                     {
-                        if (string.Equals(Path.GetFileNameWithoutExtension(oggFile), stem, StringComparison.OrdinalIgnoreCase))
+                        if (string.Equals(FileNameWithoutExt(oggFile), stem, StringComparison.OrdinalIgnoreCase))
                         {
                             return oggFile;
                         }
@@ -77,7 +125,7 @@ namespace muse_dash_2_test
 
             foreach (string oggFile in sortedOgg)
             {
-                string lower = Path.GetFileNameWithoutExtension(oggFile).ToLowerInvariant();
+                string lower = FileNameWithoutExt(oggFile).ToLowerInvariant();
                 foreach (string keyword in BgmKeywords)
                 {
                     if (lower.Contains(keyword))
@@ -88,6 +136,14 @@ namespace muse_dash_2_test
             }
 
             return sortedOgg[0];
+        }
+
+        private static string FileNameWithoutExt(string path)
+        {
+            if (string.IsNullOrEmpty(path)) return string.Empty;
+            int sep = path.LastIndexOfAny(PathSeparators);
+            string fileName = sep >= 0 ? path.Substring(sep + 1) : path;
+            return Path.GetFileNameWithoutExtension(fileName);
         }
 
         private static string[] SortedCopy(string[] source)

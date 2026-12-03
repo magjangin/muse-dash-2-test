@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Text;
 
 namespace muse_dash_2_test
 {
@@ -19,6 +20,8 @@ namespace muse_dash_2_test
     public static class NoteSkinRules
     {
         private const string SkeletonDataSuffix = "_SkeletonData";
+        private static readonly char[] InvalidFileNameChars = Path.GetInvalidFileNameChars();
+        private static readonly char[] PathSeparators = { '\\', '/' };
 
         /// <summary>
         /// 스킨 파일 좌표가 원본의 몇 분의 1인지에 대한 관행값입니다. 커스텀 캐릭터 스킨과 같은 관행을 따릅니다.
@@ -48,7 +51,7 @@ namespace muse_dash_2_test
             if (name.Length == 0) return null;
 
             // 세트 이름이 경로를 벗어나지 못하게 합니다(에셋 이름은 게임 데이터지만 파일 경로로 쓰이므로).
-            if (name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || name == "." || name == "..") return null;
+            if (name.IndexOfAny(InvalidFileNameChars) >= 0 || name == "." || name == "..") return null;
 
             return name;
         }
@@ -71,7 +74,9 @@ namespace muse_dash_2_test
                     string trimmed = line.Trim().TrimStart((char)0xFEFF);
                     if (trimmed.Length == 0) continue;
                     if (trimmed.IndexOf(':') >= 0) return fallback; // 페이지 이름 없이 속성 줄부터 나오면 형식이 다릅니다.
-                    string name = Path.GetFileNameWithoutExtension(trimmed);
+                    int lastSep = trimmed.LastIndexOfAny(PathSeparators);
+                    string pageFile = lastSep >= 0 ? trimmed.Substring(lastSep + 1) : trimmed;
+                    string name = Path.GetFileNameWithoutExtension(pageFile);
                     return string.IsNullOrEmpty(name) ? fallback : name;
                 }
             }
@@ -105,6 +110,60 @@ namespace muse_dash_2_test
             }
 
             return missing;
+        }
+
+        /// <summary>
+        /// JSON 스킨 파일 바이트가 난독화·바이너리(<c>.skel</c>)·암호화 형식인지 감지하고, 감지 시 경고 이유를 반환합니다.
+        /// <c>CustomSkinInjector.BuildAsset</c>이 파일을 한 번만 읽어 이 검사와 UTF-8 디코딩에 함께 씁니다.
+        /// </summary>
+        public static bool InspectSkinJsonBytes(byte[] bytes, out string decodedText, out string reason)
+        {
+            decodedText = null;
+            reason = null;
+
+            if (bytes == null || bytes.Length == 0)
+            {
+                decodedText = string.Empty;
+                reason = "파일 크기가 0바이트입니다.";
+                return true;
+            }
+
+            // UTF-8 BOM(EF BB BF)으로 저장된 정상 JSON이 바이너리(0xEF)로 오탐되지 않도록 건너뜁니다.
+            int bomOffset = (bytes.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF) ? 3 : 0;
+            decodedText = Encoding.UTF8.GetString(bytes, bomOffset, bytes.Length - bomOffset);
+
+            // 1. 바이너리 / 암호화 / 비-JSON 헤더 탐색
+            int firstCharIdx = bomOffset;
+            while (firstCharIdx < bytes.Length && (bytes[firstCharIdx] == ' ' || bytes[firstCharIdx] == '\t' || bytes[firstCharIdx] == '\r' || bytes[firstCharIdx] == '\n'))
+            {
+                firstCharIdx++;
+            }
+
+            if (firstCharIdx >= bytes.Length)
+            {
+                reason = "파일에 공백 문자만 있어 유효한 JSON 데이터가 없습니다.";
+                return true;
+            }
+
+            if (bytes[firstCharIdx] != '{' && bytes[firstCharIdx] != '[')
+            {
+                reason = $"JSON 시작 문자가 아닙니다 ('{{' 또는 '[' 대신 0x{bytes[firstCharIdx]:X2} 감지 -> 바이너리 .skel 또는 암호화 파일일 가능성 높음)";
+                return true;
+            }
+
+            // 2. Spine 키 구성 검사 (bones, slots, skins, skeleton)
+            bool hasBones = decodedText.IndexOf("\"bones\"", StringComparison.Ordinal) >= 0 || decodedText.IndexOf("'bones'", StringComparison.Ordinal) >= 0;
+            bool hasSlots = decodedText.IndexOf("\"slots\"", StringComparison.Ordinal) >= 0 || decodedText.IndexOf("'slots'", StringComparison.Ordinal) >= 0;
+            bool hasSkins = decodedText.IndexOf("\"skins\"", StringComparison.Ordinal) >= 0 || decodedText.IndexOf("'skins'", StringComparison.Ordinal) >= 0;
+            bool hasSkeleton = decodedText.IndexOf("\"skeleton\"", StringComparison.Ordinal) >= 0 || decodedText.IndexOf("'skeleton'", StringComparison.Ordinal) >= 0;
+
+            if (!hasBones && !hasSlots && !hasSkins && !hasSkeleton)
+            {
+                reason = "Spine 핵심 필드(\"bones\", \"slots\", \"skins\", \"skeleton\")가 탐색되지 않았습니다. 변형/난독화된 JSON 구조입니다.";
+                return true;
+            }
+
+            return false;
         }
     }
 }

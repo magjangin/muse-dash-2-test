@@ -8,6 +8,19 @@ namespace muse_dash_2_test.LogicTests
             Assert.Equal(GameVersionCheck.Result.Match, GameVersionCheck.Evaluate(" 6.7.0 ", "6.7.0"));
         }
 
+        public static void DescribeBinaryMismatch_SameOrUnreadableOrUnverified_ReturnsNull()
+        {
+            Assert.True(GameVersionCheck.DescribeBinaryMismatch(100, 100) == null);
+            Assert.True(GameVersionCheck.DescribeBinaryMismatch(0, 100) == null);
+            Assert.True(GameVersionCheck.DescribeBinaryMismatch(-1, 100) == null);
+            Assert.True(GameVersionCheck.DescribeBinaryMismatch(12345, GameVersionCheck.VerifiedGameAssemblySize) == null);
+        }
+
+        public static void DescribeBinaryMismatch_Different_ReturnsMessage()
+        {
+            Assert.True(GameVersionCheck.DescribeBinaryMismatch(101, 100) != null);
+        }
+
         public static void Evaluate_MissingTrailingZero_IsMatch()
         {
             Assert.Equal(GameVersionCheck.Result.Match, GameVersionCheck.Evaluate("6.7", "6.7.0"));
@@ -51,6 +64,26 @@ namespace muse_dash_2_test.LogicTests
         {
             Assert.True(GameVersionCheck.TryParseNumericVersion(GameVersionCheck.VerifiedGameVersion, out _),
                 "VerifiedGameVersion은 숫자 버전이어야 비교가 됩니다.");
+        }
+
+        public static void DescribeLoaderMismatch_SameOrAssemblyFourPart_ReturnsNull()
+        {
+            Assert.Null(GameVersionCheck.DescribeLoaderMismatch("0.7.3", "0.7.3"));
+            // typeof(MelonMod).Assembly.GetName().Version은 네 자리(0.7.3.0)로 나옵니다.
+            Assert.Null(GameVersionCheck.DescribeLoaderMismatch("0.7.3.0", "0.7.3"));
+            Assert.Null(GameVersionCheck.DescribeLoaderMismatch(null, "0.7.3"));
+        }
+
+        public static void DescribeLoaderMismatch_Different_MentionsBothVersions()
+        {
+            string text = GameVersionCheck.DescribeLoaderMismatch("0.7.4.0", "0.7.3");
+            Assert.True(text != null && text.Contains("0.7.4") && text.Contains("0.7.3"), text);
+        }
+
+        public static void VerifiedLoaderVersion_IsNumeric()
+        {
+            Assert.True(GameVersionCheck.TryParseNumericVersion(GameVersionCheck.VerifiedLoaderVersion, out _),
+                "VerifiedLoaderVersion은 숫자 버전이어야 비교가 됩니다.");
         }
     }
 }

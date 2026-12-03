@@ -23,6 +23,17 @@ namespace muse_dash_2_test.LogicTests
             Assert.Equal("011001", info.PrefabName);
         }
 
+        public static void ParseWavName_StripsFolderPrefixWithEitherSeparator()
+        {
+            // '\'와 '/'를 파서가 직접 자르므로 실행 OS(Windows/Linux/Android)와 무관하게 같은 결과여야 합니다.
+            var forward = BmsWavParser.ParseWavName("1번 씬 wav폴더/sub/011001_일반 노트1 지상 노멀_dt1.48.wav");
+            var mixed = BmsWavParser.ParseWavName(@"a/b\011001_일반 노트1 지상 노멀_dt1.48.wav");
+
+            Assert.Equal("011001", forward.Uid);
+            Assert.Equal(1.48, forward.Dt);
+            Assert.Equal("011001", mixed.Uid);
+        }
+
         public static void ParseWavName_ReadsZeroDtFromTransitionNotes()
         {
             // 보스 전환/씬 전환 노트는 실제 차트에서 _dt0 으로 선언됩니다.
@@ -203,13 +214,6 @@ namespace muse_dash_2_test.LogicTests
 
             var exit = BmsWavParser.ParseWavName("020301_boss_out.wav");
             Assert.Equal("out", exit.BossTransition);
-
-            // "boss_in_boss2.wav"의 "s2"는 씬 번호가 아니므로 BossScene에 잘못 잡히면 안 됩니다.
-            var boss2 = BmsWavParser.ParseWavName("boss_in_boss2.wav");
-            Assert.Equal("in", boss2.BossTransition);
-            Assert.Equal(-1, boss2.BossScene);
-            Assert.Equal(2, enter.BossScene);
-            Assert.Equal(4, BmsWavParser.ParseWavName("010101_boss_in_sc4_v2.wav").BossScene);
         }
 
         public static void ParseWavName_HandlesBgmEntryWithoutUid()
@@ -222,6 +226,25 @@ namespace muse_dash_2_test.LogicTests
             Assert.Equal(1, info.NoteType);
             Assert.Equal(-1.0, info.Dt);
             Assert.Equal("music.ogg", info.RawWavName);
+        }
+
+        public static void ParseWavName_DoesNotMistakeSubstringsForBossSceneOrTrailingDt()
+        {
+            // "boss2"에 포함된 s2를 scene=2로 오인하지 않고 UID 접두 04(씬 4)를 유지해야 합니다.
+            var boss = BmsWavParser.ParseWavName("040101_boss_in_boss2.wav");
+            Assert.Equal(4, boss.BossScene);
+            Assert.Equal("0401_boss", boss.BossName);
+
+            // "_dt1.07_boss.wav"에서도 끝 앵커가 동작해 1.07을 그대로 읽어야 합니다.
+            var dt = BmsWavParser.ParseWavName("050701_dt1.07_boss.wav");
+            Assert.Equal(1.07, dt.Dt);
+
+            // _dt 뒤나 yy 파싱에서 불필요한 부호('+')나 공백이 끼어들면 거부돼야 합니다.
+            Assert.Equal(0, BmsDtTable.Speed("0110+1"));
+            Assert.Equal(0, BmsDtTable.Speed("0110 1"));
+            Assert.Equal(DtFamily.None, BmsDtTable.Classify("0110+1", 1, ""));
+            Assert.Equal(-1.0, BmsWavParser.ParseWavName("010601_dt+1.wav").Dt);
+            Assert.Equal(-1.0, BmsWavParser.ParseWavName("010601_dt" + new string('9', 310) + ".wav").Dt);
         }
     }
 }

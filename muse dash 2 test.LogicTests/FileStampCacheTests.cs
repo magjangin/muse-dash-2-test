@@ -158,9 +158,9 @@ namespace muse_dash_2_test.LogicTests
         private static void WithTempFile(string content, Action<string> body)
         {
             string path = Path.Combine(Path.GetTempPath(), "mdt-filestampcache-" + Guid.NewGuid().ToString("N") + ".json");
-            File.WriteAllText(path, content);
             try
             {
+                File.WriteAllText(path, content);
                 body(path);
             }
             finally

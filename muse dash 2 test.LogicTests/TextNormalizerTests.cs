@@ -68,6 +68,10 @@ namespace muse_dash_2_test.LogicTests
         public static void Normalize_PreservesQuotedWords()
         {
             Assert.Equal("'Rock' and 'Roll'", TextNormalizer.NormalizeEnglishContractions("'Rock' and 'Roll'"));
+            Assert.Equal("Initial 'D'", TextNormalizer.NormalizeEnglishContractions("Initial 'D'"));
+            Assert.Equal("Project 'S'", TextNormalizer.NormalizeEnglishContractions("Project 'S'"));
+            Assert.Equal("Plan 'T'", TextNormalizer.NormalizeEnglishContractions("Plan 'T'"));
+            Assert.Equal("Sonata in 'D' Minor", TextNormalizer.NormalizeEnglishContractions("Sonata in 'D' Minor"));
         }
 
         public static void Normalize_HandlesNullAndEmpty()

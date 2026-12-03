@@ -22,10 +22,10 @@ namespace muse_dash_2_test
 
     public static class BmsWavParser
     {
-        private static readonly Regex DtRegex = new Regex(@"_dt([0-9]+(?:\.[0-9]+)?)(?:\.wav)?$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
-        private static readonly Regex UidRegex = new Regex(@"^([0-9]{6})", RegexOptions.Compiled);
-        private static readonly Regex BossNameRegex = new Regex(@"([0-9]{4}_boss)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
-        private static readonly Regex BossSceneRegex = new Regex(@"(?<![A-Za-z0-9])(?:scene|sc|s)([0-9]{1,2})(?![A-Za-z0-9])", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+        private static readonly Regex DtRegex = new Regex(@"_dt([0-9]+(?:\.[0-9]+)?)(?=$|[^0-9.])", RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        private static readonly Regex UidRegex = new Regex(@"^([0-9]{6})", RegexOptions.Compiled | RegexOptions.CultureInvariant);
+        private static readonly Regex BossNameRegex = new Regex(@"(?<![0-9])([0-9]{4}_boss)", RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        private static readonly Regex BossSceneRegex = new Regex(@"(?:^|[^a-zA-Z0-9])(?:scene|sc|s)([0-9]{1,2})(?![0-9])", RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
         // 보스를 동반한 발사체/톱니 노트에서 파일명에 _dt 선언이 없을 때 쓰는 기본 선행 표시 시간.
         private const double BossProjectileDefaultDt = 0.7;
@@ -76,6 +76,8 @@ namespace muse_dash_2_test
             { "0911", "boss_far_atk_2" }, { "0912", "boss_far_atk_2" },
         };
 
+        private static readonly char[] FolderSeparators = { '\\', '/' };
+
         public static BmsWavInfo ParseWavName(string wavName)
         {
             if (string.IsNullOrWhiteSpace(wavName))
@@ -84,27 +86,32 @@ namespace muse_dash_2_test
             }
 
             var info = new BmsWavInfo { RawWavName = wavName };
-            string nameWithoutExt = Path.GetFileNameWithoutExtension(wavName);
+            // BMS의 #WAV 값은 Windows에서 만든 채보라 폴더 구분자가 '\'입니다(예: "1번 씬 wav폴더\011001_….wav").
+            // Path.GetFileNameWithoutExtension은 Windows에서만 '\'를 구분자로 봅니다. Linux·Android 런타임에서는
+            // 폴더 이름까지 파일 이름으로 남아 UID를 못 읽었습니다(CI ubuntu에서 23개 실패로 드러남). 두 구분자를 직접 자릅니다.
+            int lastSeparator = wavName.LastIndexOfAny(FolderSeparators);
+            string fileName = lastSeparator >= 0 ? wavName.Substring(lastSeparator + 1) : wavName;
+            string nameWithoutExt = Path.GetFileNameWithoutExtension(fileName);
 
             // 1. Parse UID (6 digits at the start of filename, e.g., 051001)
             var uidMatch = UidRegex.Match(nameWithoutExt);
             if (uidMatch.Success)
             {
                 info.Uid = uidMatch.Groups[1].Value;
-                info.PrefabName = NormalizePrefabName(nameWithoutExt, info.Uid);
             }
 
             // 2. Parse dt (e.g. _dt0.7 or _dt1.2)
             var dtMatch = DtRegex.Match(nameWithoutExt);
             if (dtMatch.Success)
             {
-                if (double.TryParse(dtMatch.Groups[1].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out double parsedDt))
+                if (double.TryParse(dtMatch.Groups[1].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out double parsedDt)
+                    && double.IsFinite(parsedDt))
                 {
                     info.Dt = Math.Round(parsedDt, 3, MidpointRounding.AwayFromZero);
                 }
-
-                info.PrefabName = NormalizePrefabName(nameWithoutExt, info.Uid);
             }
+
+            info.PrefabName = NormalizePrefabName(nameWithoutExt, info.Uid);
 
             // 3. Skeleton mapping for special gameplay notes & audios
             string lowerName = nameWithoutExt.ToLowerInvariant();
@@ -129,11 +136,11 @@ namespace muse_dash_2_test
                     typeResolvedFromUid = true;
                 }
 
-                if (XxyyTransitionMap.ContainsKey(xxyy))
+                ApplyBossTransitionFromXxyy(info, xxyy);
+                if (info.NoteType == 0 && info.BossAction != null)
                 {
                     typeResolvedFromUid = true;
                 }
-                ApplyBossTransitionFromXxyy(info, xxyy);
 
                 // 4. 보스 발사체 (xx=06/07/08, Type 1) 및 보스 톱니 (xx=09, Type 2) 처리
                 if (xx == "06" || xx == "07" || xx == "08" || xx == "09")
@@ -159,7 +166,7 @@ namespace muse_dash_2_test
         private static string SpeedOneProjectileXxyy(string xx, string xxyy)
         {
             if (xx != "06" && xx != "07" && xx != "08") return xxyy;
-            if (!int.TryParse(xxyy.Substring(2, 2), out int yy) || yy < 1 || yy > 6) return xxyy;
+            if (xxyy == null || xxyy.Length < 4 || !int.TryParse(xxyy.AsSpan(2, 2), NumberStyles.None, CultureInfo.InvariantCulture, out int yy) || yy < 1 || yy > 6) return xxyy;
 
             return xx + (yy <= 3 ? "01" : "04");
         }
@@ -217,7 +224,7 @@ namespace muse_dash_2_test
         {
             // 씬 전환 노트(0004xx)는 UID 중간 2자리가 "04"라 아래 샌드백 규칙(Substring(2,2)=="04")과
             // 충돌합니다. prefix "0004"를 가장 먼저 가로채 SceneToggle(type 9)로 고정하고 조기 반환합니다.
-            if (info.Uid != null && info.Uid.StartsWith("0004"))
+            if (info.Uid != null && info.Uid.StartsWith("0004", StringComparison.Ordinal))
             {
                 info.NoteType = 9; // SceneToggle (= NoteTypes.SceneToggle)
                 return;
@@ -250,6 +257,7 @@ namespace muse_dash_2_test
             }
 
             // 여기부터는 UID가 타입을 정하지 못했을 때만 쓰는 이름 기반 추정입니다.
+            // (0002/0003/xx02/xx04/xx17 UID는 위 UID 판정에서 typeResolvedFromUid=true로 이미 확정됨)
             if (typeResolvedFromUid)
             {
                 return;

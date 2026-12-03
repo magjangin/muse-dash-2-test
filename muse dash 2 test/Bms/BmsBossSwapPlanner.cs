@@ -72,9 +72,12 @@ namespace muse_dash_2_test
             }
 
             string rawValue = note.RawValue ?? string.Empty;
-            if (chart.WavInfoCache.TryGetValue(rawValue, out var cachedWavInfo))
+            lock (chart.WavInfoCache)
             {
-                return cachedWavInfo;
+                if (chart.WavInfoCache.TryGetValue(rawValue, out var cachedWavInfo))
+                {
+                    return cachedWavInfo;
+                }
             }
 
             string wavKey = "WAV" + rawValue.ToUpperInvariant();
@@ -90,7 +93,10 @@ namespace muse_dash_2_test
             }
 
             var wavInfo = BmsWavParser.ParseWavName(wavName);
-            chart.WavInfoCache[rawValue] = wavInfo;
+            lock (chart.WavInfoCache)
+            {
+                chart.WavInfoCache[rawValue] = wavInfo;
+            }
             return wavInfo;
         }
 

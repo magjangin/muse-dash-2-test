@@ -55,3 +55,9 @@
   - `ChartFingerprintTests` 등 로직 테스트 **176개** 통과 확인.
 - **2026-12-01 (GitHub 릴리스 배포 규칙 확정)**
   - GitHub 릴리스에 배포할 때는 빌드된 `.dll` 파일 자체를 개별 릴리스 에셋으로 업로드하며, `.zip`으로 묶어 올리지 않음(여러 DLL 필요 시 각각 개별 에셋 첨부).
+- **2026-12-03 (1편 `v0.17.11` 순수 로직·테스트·`SignatureDumper`·`RetargetScanner` 동기화)**
+  - 1편 `v0.17.11` 기준 공유 로직(`Bms/*`, `Hwa/*`, `Spine/*`, `Core/*`) 최신화 및 미이식 순수 코어 모듈 14종(`AccuracyMath`, `AgingCurveAnalyzer`, `CustomContentIds`, `CustomRecordStore.Serialization`, `FeatureGuard`, `ForcePerfectRules`, `JudgmentBarRules`, `OfflineSandboxRules`, `RecordArchive`, `SafeAccess`, `SaveSelectionRules`, `TagRefreshRules`, `TextFileDecoder`, `UnlockAllMasterGuard`) + `ModLogger`/`ModLogMessageHandler` 선이식 (`FeatureGuard`는 `FeatureCheckerResolver` 주입 구조 적용).
+  - `PatchInstaller.TryRegisterPatchMethod`에 `GetMergedFromType` `TypeLoadException` 격리 반영.
+  - `SignatureDumper`에 1편 중첩 타입(`Outer.Inner.cs`)·메타데이터 기본값 방어·`.backup` 안전 교체/롤백·환경변수 지원 반영.
+  - `RetargetScanner`를 1편 `v0.17.11` DLL(`H:\muse dash hwa\Mods\muse-dash-custom-chart.dll`) 기준으로 재추출(**훅 198건[정적 196 + 동적 2], API 참조 482건, 패치 클래스 139개**) 및 1편 `6.7.0` 자체 회귀 검증 통과(문제 0건).
+  - 로직 테스트 **267개** 전체 통과 및 1편 어셈블리 `-p:SkipDeploy=true` 컴파일 경고 0·오류 0 확인.

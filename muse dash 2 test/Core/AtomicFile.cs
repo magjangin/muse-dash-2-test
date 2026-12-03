@@ -25,6 +25,7 @@ namespace muse_dash_2_test
             finally
             {
                 // 성공하면 임시 파일은 이미 이름이 바뀌어 없습니다. 실패했을 때만 남은 찌꺼기를 지웁니다.
+                // 찌꺼기 삭제 실패(일시적 파일 잠금 등)가 원래의 예외를 덮어쓰지 않도록 격리합니다.
                 try
                 {
                     if (File.Exists(tempPath))
@@ -32,12 +33,97 @@ namespace muse_dash_2_test
                         File.Delete(tempPath);
                     }
                 }
-                catch (IOException)
+                catch
                 {
                 }
-                catch (UnauthorizedAccessException)
+            }
+        }
+
+        public static void WriteAllBytes(string path, byte[] bytes)
+        {
+            string tempPath = $"{path}.{Guid.NewGuid():N}.tmp";
+            try
+            {
+                File.WriteAllBytes(tempPath, bytes);
+                File.Move(tempPath, path, overwrite: true);
+            }
+            finally
+            {
+                try
+                {
+                    if (File.Exists(tempPath))
+                    {
+                        File.Delete(tempPath);
+                    }
+                }
+                catch
                 {
                 }
+            }
+        }
+
+        /// <summary>
+        /// 원본을 공유 읽기 모드(<see cref="SharedReadMode"/>)로 읽어 대상 경로에 원자적으로 복사합니다.
+        /// 외부 에디터나 동기화 툴이 원본을 쓰기 공유로 열고 있어도 복사할 수 있고, 쓰기 도중 크래시가 나도 잘린 대상 파일이 남지 않습니다.
+        /// </summary>
+        public static void CopyAtomicShared(string sourcePath, string destinationPath, bool overwrite = true)
+        {
+            if (!overwrite && File.Exists(destinationPath)) return;
+            byte[] bytes = ReadAllBytesShared(sourcePath);
+            if (!overwrite && File.Exists(destinationPath)) return;
+            WriteAllBytes(destinationPath, bytes);
+        }
+
+        private const FileShare SharedReadMode = FileShare.ReadWrite | FileShare.Delete;
+
+        /// <summary>
+        /// 다른 프로세스(에디터, 클라우드 동기화, 백업, 원자적 이름 변경 저장기)가 파일을 열고 있어도 공유 위반 없이 안전하게 바이트를 읽습니다.
+        /// 읽는 도중 다른 프로세스가 파일 끝에 데이터를 덧붙이더라도 초기 길이에 잘리지 않고 EOF까지 읽습니다.
+        /// </summary>
+        public static byte[] ReadAllBytesShared(string path)
+        {
+            using (var fs = new FileStream(path, FileMode.Open, FileAccess.Read, SharedReadMode))
+            {
+                long length = fs.Length;
+                if (length > int.MaxValue) throw new IOException($"파일 크기가 너무 큽니다: {path} ({length} bytes)");
+                byte[] bytes = new byte[(int)length];
+                int totalRead = 0;
+                while (totalRead < bytes.Length)
+                {
+                    int read = fs.Read(bytes, totalRead, bytes.Length - totalRead);
+                    if (read == 0) break;
+                    totalRead += read;
+                }
+
+                if (totalRead < bytes.Length)
+                {
+                    System.Array.Resize(ref bytes, totalRead);
+                    return bytes;
+                }
+
+                // 읽는 사이에 파일이 커졌는지 1바이트만 더 확인합니다(일반적인 고정 크기 파일은 여기서 즉시 EOF = -1).
+                int extra = fs.ReadByte();
+                if (extra < 0) return bytes;
+
+                using (var ms = new MemoryStream(bytes.Length + 4096))
+                {
+                    ms.Write(bytes, 0, bytes.Length);
+                    ms.WriteByte((byte)extra);
+                    fs.CopyTo(ms);
+                    return ms.ToArray();
+                }
+            }
+        }
+
+        /// <summary>
+        /// 다른 프로세스가 파일을 열고 있어도 공유 위반 없이 안전하게 텍스트를 읽습니다.
+        /// </summary>
+        public static string ReadAllTextShared(string path, Encoding encoding = null)
+        {
+            using (var fs = new FileStream(path, FileMode.Open, FileAccess.Read, SharedReadMode))
+            using (var reader = new StreamReader(fs, encoding ?? Encoding.UTF8))
+            {
+                return reader.ReadToEnd();
             }
         }
     }

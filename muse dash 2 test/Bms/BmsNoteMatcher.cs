@@ -53,11 +53,12 @@ namespace muse_dash_2_test
             for (int i = 0; i < rawNotes.Count; i++)
             {
                 var note = rawNotes[i];
-                if (!notesByChannel.ContainsKey(note.Channel))
+                if (!notesByChannel.TryGetValue(note.Channel, out var list))
                 {
-                    notesByChannel[note.Channel] = new List<BmsNote>();
+                    list = new List<BmsNote>();
+                    notesByChannel[note.Channel] = list;
                 }
-                notesByChannel[note.Channel].Add(note);
+                list.Add(note);
             }
 
             // 2. 채널별로 틱 순서대로 순회하며 매칭을 가동합니다.
@@ -92,10 +93,7 @@ namespace muse_dash_2_test
                         {
                             // 홀드 시작 지점 지정
                             activeHoldStart = currentNote;
-                            if (ModLogger.VerboseEnabled)
-                            {
-                                ModLogger.Verbose($"[BmsMatcher] 홀드 시작 등록 완료: Channel={channel}, Tick={currentNote.Tick}");
-                            }
+                            ModLogger.Verbose($"[BmsMatcher] 홀드 시작 등록 완료: Channel={channel}, Tick={currentNote.Tick}");
                         }
                         else
                         {
@@ -107,10 +105,7 @@ namespace muse_dash_2_test
                                 EndNote = currentNote
                             };
                             matchedPairs.Add(pair);
-                            if (ModLogger.VerboseEnabled)
-                            {
-                                ModLogger.Verbose($"[BmsMatcher] ★홀드 매칭 완성★ Channel={channel} | 시작={pair.StartNote.Tick:F3} 틱 ➡️ 끝={pair.EndNote.Tick:F3} 틱 (길이={pair.Duration:F2}초, {pair.LengthInTicks:F2}틱)");
-                            }
+                            ModLogger.Verbose($"[BmsMatcher] ★홀드 매칭 완성★ Channel={channel} | 시작={pair.StartNote.Tick:F3} 틱 ➡️ 끝={pair.EndNote.Tick:F3} 틱 (길이={pair.Duration:F2}초, {pair.LengthInTicks:F2}틱)");
                             
                             // 상태 초기화하여 다음 롱노트 매칭을 준비시킴
                             activeHoldStart = null;
@@ -124,10 +119,7 @@ namespace muse_dash_2_test
                         {
                             // 샌드백 시작 지점 지정
                             activeSandbagStart = currentNote;
-                            if (ModLogger.VerboseEnabled)
-                            {
-                                ModLogger.Verbose($"[BmsMatcher] 샌드백 시작 등록 완료: Channel={channel}, Tick={currentNote.Tick}");
-                            }
+                            ModLogger.Verbose($"[BmsMatcher] 샌드백 시작 등록 완료: Channel={channel}, Tick={currentNote.Tick}");
                         }
                         else
                         {
@@ -139,10 +131,7 @@ namespace muse_dash_2_test
                                 EndNote = currentNote
                             };
                             matchedPairs.Add(pair);
-                            if (ModLogger.VerboseEnabled)
-                            {
-                                ModLogger.Verbose($"[BmsMatcher] ★샌드백 매칭 완성★ Channel={channel} | 시작={pair.StartNote.Tick:F3} 틱 ➡️ 끝={pair.EndNote.Tick:F3} 틱 (연타구간={pair.Duration:F2}초)");
-                            }
+                            ModLogger.Verbose($"[BmsMatcher] ★샌드백 매칭 완성★ Channel={channel} | 시작={pair.StartNote.Tick:F3} 틱 ➡️ 끝={pair.EndNote.Tick:F3} 틱 (연타구간={pair.Duration:F2}초)");
                             
                             activeSandbagStart = null;
                         }

@@ -76,11 +76,43 @@ namespace SignatureDumper
                     var dumper = new AssemblySignatureDumper(options);
                     dumper.Dump();
 
+                    string backupDir = moduleOutputDir + ".backup";
+                    if (Directory.Exists(backupDir))
+                    {
+                        Directory.Delete(backupDir, recursive: true);
+                    }
+
+                    bool movedExisting = false;
                     if (Directory.Exists(moduleOutputDir))
                     {
-                        Directory.Delete(moduleOutputDir, recursive: true);
+                        Directory.Move(moduleOutputDir, backupDir);
+                        movedExisting = true;
                     }
-                    Directory.Move(stagingDir, moduleOutputDir);
+
+                    try
+                    {
+                        Directory.Move(stagingDir, moduleOutputDir);
+                    }
+                    catch
+                    {
+                        if (movedExisting && !Directory.Exists(moduleOutputDir) && Directory.Exists(backupDir))
+                        {
+                            Directory.Move(backupDir, moduleOutputDir);
+                        }
+                        throw;
+                    }
+
+                    if (movedExisting && Directory.Exists(backupDir))
+                    {
+                        try
+                        {
+                            Directory.Delete(backupDir, recursive: true);
+                        }
+                        catch (Exception cleanupEx)
+                        {
+                            Console.Error.WriteLine($"  [경고] 백업 폴더 삭제 실패({backupDir}): {cleanupEx.Message}");
+                        }
+                    }
 
                     Console.WriteLine($"  완료: {targetName}");
                 }
@@ -90,7 +122,14 @@ namespace SignatureDumper
                     Console.Error.WriteLine($"  [실패] {targetName}: {ex.Message} (이전 결과는 그대로 남아 있습니다)");
                     if (Directory.Exists(stagingDir))
                     {
-                        Directory.Delete(stagingDir, recursive: true);
+                        try
+                        {
+                            Directory.Delete(stagingDir, recursive: true);
+                        }
+                        catch (Exception stagingEx)
+                        {
+                            Console.Error.WriteLine($"  [경고] 임시 스테이징 폴더 삭제 실패({stagingDir}): {stagingEx.Message}");
+                        }
                     }
                 }
             }
@@ -110,11 +149,23 @@ namespace SignatureDumper
         {
             // 2편 작업용 사본 경로와 Steam 설치 폴더 이름은 출시 전 추정입니다. 실제 이름을 확인하면 고치십시오
             // (docs/MD2_LAUNCH_CHECKLIST.md 참고).
-            var candidates = new List<string>
+            var candidates = new List<string>();
+
+            string envGamePath = Environment.GetEnvironmentVariable("MUSE_DASH_2_GAME_PATH")
+                ?? Environment.GetEnvironmentVariable("GamePath");
+            if (!string.IsNullOrWhiteSpace(envGamePath))
             {
-                Path.Combine("H:\\muse dash 2 hwa", "MelonLoader", "Il2CppAssemblies"),
-                Path.Combine("H:\\steam", "steamapps", "common", "Muse Dash 2", "MelonLoader", "Il2CppAssemblies")
-            };
+                candidates.Add(Path.Combine(envGamePath.Trim(), "MelonLoader", "Il2CppAssemblies"));
+            }
+
+            candidates.Add(Path.Combine("H:\\muse dash 2 hwa", "MelonLoader", "Il2CppAssemblies"));
+            candidates.Add(Path.Combine("H:\\steam", "steamapps", "common", "Muse Dash 2", "MelonLoader", "Il2CppAssemblies"));
+
+            string programFilesX86 = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86);
+            if (!string.IsNullOrWhiteSpace(programFilesX86))
+            {
+                candidates.Add(Path.Combine(programFilesX86, "Steam", "steamapps", "common", "Muse Dash 2", "MelonLoader", "Il2CppAssemblies"));
+            }
 
             foreach (string candidate in candidates)
             {
@@ -124,7 +175,7 @@ namespace SignatureDumper
                 }
             }
 
-            return Path.Combine("H:\\muse dash 2 hwa", "MelonLoader", "Il2CppAssemblies");
+            return candidates[0];
         }
 
         static void PrintUsage()
@@ -132,10 +183,13 @@ namespace SignatureDumper
             Console.WriteLine("Usage:");
             Console.WriteLine("  SignatureDumper [inputDir] [outputDir] [target1,target2,...]");
             Console.WriteLine();
+            Console.WriteLine("Environment variables (used when inputDir is omitted):");
+            Console.WriteLine("  MUSE_DASH_2_GAME_PATH or GamePath  Game root folder (expects MelonLoader\\Il2CppAssemblies inside)");
+            Console.WriteLine();
             Console.WriteLine("Examples:");
             Console.WriteLine("  SignatureDumper");
-            Console.WriteLine("  SignatureDumper H:\\muse dash 2 hwa\\MelonLoader\\Il2CppAssemblies");
-            Console.WriteLine("  SignatureDumper H:\\muse dash 2 hwa\\MelonLoader\\Il2CppAssemblies H:\\out\\decompiled Assembly-CSharp.dll,Assembly-CSharp-firstpass.dll");
+            Console.WriteLine("  SignatureDumper \"H:\\muse dash 2 hwa\\MelonLoader\\Il2CppAssemblies\"");
+            Console.WriteLine("  SignatureDumper \"H:\\muse dash 2 hwa\\MelonLoader\\Il2CppAssemblies\" \"H:\\out\\decompiled\" Assembly-CSharp.dll,Assembly-CSharp-firstpass.dll");
         }
     }
 }

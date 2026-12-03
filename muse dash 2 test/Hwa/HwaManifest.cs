@@ -3,6 +3,7 @@ namespace muse_dash_2_test
     public class HwaManifest
     {
         public string SourcePath;
+        public string SongRootDirectory;
         public string Uid;
         public string Title;
         public string CustomTitle;

@@ -52,7 +52,20 @@ namespace muse_dash_2_test.LogicTests
 
         public static void Equal(float expected, float actual, string message = null)
         {
-            if (Math.Abs(expected - actual) > FloatTolerance)
+            if (float.IsNaN(expected) != float.IsNaN(actual))
+            {
+                throw new AssertionException(message ?? $"기대값 {expected}, 실제값 {actual}");
+            }
+            if (float.IsNaN(expected)) return;
+            if (float.IsInfinity(expected) || float.IsInfinity(actual))
+            {
+                if (expected != actual)
+                {
+                    throw new AssertionException(message ?? $"기대값 {expected}, 실제값 {actual}");
+                }
+                return;
+            }
+            if (!(Math.Abs(expected - actual) <= FloatTolerance))
             {
                 throw new AssertionException(message ?? $"기대값 {expected}, 실제값 {actual}");
             }
@@ -60,7 +73,20 @@ namespace muse_dash_2_test.LogicTests
 
         public static void Equal(double expected, double actual, string message = null)
         {
-            if (Math.Abs(expected - actual) > FloatTolerance)
+            if (double.IsNaN(expected) != double.IsNaN(actual))
+            {
+                throw new AssertionException(message ?? $"기대값 {expected}, 실제값 {actual}");
+            }
+            if (double.IsNaN(expected)) return;
+            if (double.IsInfinity(expected) || double.IsInfinity(actual))
+            {
+                if (expected != actual)
+                {
+                    throw new AssertionException(message ?? $"기대값 {expected}, 실제값 {actual}");
+                }
+                return;
+            }
+            if (!(Math.Abs(expected - actual) <= FloatTolerance))
             {
                 throw new AssertionException(message ?? $"기대값 {expected}, 실제값 {actual}");
             }

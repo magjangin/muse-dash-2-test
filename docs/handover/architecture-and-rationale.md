@@ -45,7 +45,7 @@
 
 ### `RetargetScanner` 설계
 - **1편 소스가 아닌 배포 DLL 기준 추출**: 1편 패치 대상 문자열 상당수가 `GameBindings` 상수와 메서드 레벨 `[HarmonyPatch]`에 있어 소스 정규식으로는 추적할 수 없습니다. 컴파일된 어트리뷰트(`CustomAttributeData`)에는 상수가 박혀 있고 어트리뷰트 인스턴스를 만들지 않아 모드 코드도 실행되지 않습니다.
-- **API 참조 추출**: 메타데이터 `TypeRef`/`MemberRef` 표에서 뽑아 2편에서 빌드 시 발생할 컴파일 오류 목록을 빌드 전에 후보와 함께 산출합니다. (2026-11-09에 1편 최신 `v0.12.1+` DLL로부터 **훅 169건(정적 167 + 동적 2), API 참조 428건, 패치 클래스 126개**를 추출 완료했습니다.)
+- **API 참조 추출**: 메타데이터 `TypeRef`/`MemberRef` 표에서 뽑아 2편에서 빌드 시 발생할 컴파일 오류 목록을 빌드 전에 후보와 함께 산출합니다. (2026-12-03에 1편 최신 `v0.17.11` DLL로부터 **훅 198건(정적 196 + 동적 2), API 참조 482건, 패치 클래스 139개**를 추출 완료했습니다.)
 - **판정 규칙**: Harmony 규칙(해당 타입에 직접 선언된 멤버만, 인자 미지정 + 오버로드 여럿이면 모호)을 따릅니다. 1편 `PatchHealthCheck`는 부모까지 찾아 부모로 옮겨진 메서드에 초록불을 켰기 때문에 `RetargetScanner`에서는 **"부모 클래스로 이동"** 상태를 별도로 둡니다.
 - **시그니처 비교 및 후보 색인**: 1편 시그니처를 `docs/md1-retarget/hooks.tsv`에 저장해 두므로 이름이 같아도 반환·매개변수·`static`이 바뀌면 **"시그니처 변경"**으로 잡힙니다. 후보 검색 색인에는 게임 어셈블리만 넣고 `UnityEngine` 계열은 이름 조회에만 사용합니다(엔진 타입까지 색인에 넣으면 단서가 엔진 멤버로 덮이고, 반대로 아예 빼면 1편이 훅한 `UnityEngine.AudioSource` 3건이 "타입 없음"으로 오진됨 — 2026-10-27 자체 시험).
 
@@ -53,10 +53,10 @@
 - **난이도별 채보 설계**: `info.txt`에서 `난이도N bms`로 난이도마다 다른 BMS를 지정합니다(`BmsChartSet`). 게임에서 배틀 씬 준비 시 `DBBattleStage.selectedDifficulty`가 채워지므로 배틀에서는 이 값을 쓰고(`ResolveBattleDifficulty`), 메뉴 UI에서는 탭 선택 상태인 `DBMusicTag.selectedDiffTglIndex`를 읽습니다(`ResolveSelectedDifficulty`). 게임이 호스트 곡의 맵(`_map<N>`)을 요구하므로 호스트 곡에 해당 난이도가 없는 경우(예: 0-4 Master) `StageBattleComponent.GetMusicDataFromStageInfo` Prefix에서 맵 이름만 존재하는 난이도로 치환하여 NRE를 방지합니다.
 - **BMS 메타데이터 정규화**: 외부 BMS/`info.txt` 인코딩 변환이나 오타로 인해 발생하는 영문 축약형의 공백 분리(`you'  re`, `don ' t`, `it ’ s` 등)는 `TextNormalizer.NormalizeEnglishContractions`로 파싱 단계에서 교정하여 곡명/결과창/RPC 전체에서 정상 표기를 보장합니다.
 - **강제 퍼펙트 판정표 조작**: 사전 구워진 판정표(`m_TimeNodeOrders`)에서 `result`(`Great`/`Cool` → `Prefect`)만 승격하고 `isPerfectNode` 플래그는 건드리지 않습니다. 게임이 이 플래그를 홀드 완료 트리거로 써서 홀드가 꼬리 첫 칸에서 조기 종료되는 버그를 방지합니다.
-- **게임 무관 순수 로직 선이식 (2026-11-15 선이식, 2026-11-30 `v0.0.2` 보강)**:
-  - 1편 `Bms/*`(10개), `Patches/Hwa/HwaManifest(Loader)` → `Hwa/`, `Spine/NoteSkinRules`·`SkinFolderRules`, `Core/` 9개(`TextNormalizer`, `AtomicFile`, `FileStampCache`, `SongAudioFiles`, `HiddenUnlockText`, `MusicDecimalText`, `PlayRecordMerge`, `GameVersionCheck`, `ChartFingerprint`)를 네임스페이스만 `muse_dash_2_test`로 바꿔 옮겼습니다.
-  - 게임 타입을 참조하지 않으며 로직 테스트 176개(`muse dash 2 test.LogicTests/`)가 전부 통과합니다.
-  - 변경점 2곳: `GameVersionCheck.VerifiedGameVersion`은 `"0.0.0"`(2편 검증 버전 미정)으로 변경했고, `ChartFingerprint.ForUid`는 `HwaResourceManager` 의존이라 제외했습니다(`HwaResourceManager` 이식 시 복원).
+- **게임 무관 순수 로직 선이식 (2026-11-15 선이식, 2026-11-30 `v0.0.2` 보강, 2026-12-03 1편 `v0.17.11` 동기화)**:
+  - 1편 `Bms/*`(10개), `Patches/Media/HwaManifest*` → `Hwa/`, `Patches/Skin/NoteSkinRules`·`SkinFolderRules` → `Spine/`, `Core/` 순수 모듈 25개(`AtomicFile`, `ChartFingerprint`, `FileStampCache`, `GameVersionCheck`, `HiddenUnlockText`, `ModInfo`, `ModLogger`, `ModLogMessageHandler`, `MusicDecimalText`, `PlayRecordMerge`, `SongAudioFiles`, `TextNormalizer`, `AccuracyMath`, `AgingCurveAnalyzer`, `CustomContentIds`, `CustomRecordStore.Serialization`, `FeatureGuard`, `ForcePerfectRules`, `JudgmentBarRules`, `OfflineSandboxRules`, `RecordArchive`, `SafeAccess`, `SaveSelectionRules`, `TagRefreshRules`, `TextFileDecoder`, `UnlockAllMasterGuard` 등; `ModInfo`는 `0.0.2` 유지)를 네임스페이스 `muse_dash_2_test`로 동기화했습니다.
+  - 게임 타입을 참조하지 않으며 로직 테스트 **267개**(`muse dash 2 test.LogicTests/`)가 전부 통과합니다.
+  - 2편 고유 조정 3곳: `GameVersionCheck` 상수는 미확정 기본값(`VerifiedGameVersion = "0.0.0"`, `VerifiedGameAssemblySize = 0L`, `VerifiedLoaderVersion = "0.0.0"`) 유지, `ChartFingerprint.ForUid`는 `HwaResourceManager` 이식 시 복원, `FeatureGuard`는 `ModConfig` 미존재로 `FeatureCheckerResolver` 주입 훅 사용.
   - `BmsHostMaps`·`BmsDtTable`처럼 1편 게임 값(맵 이름 규칙, dt 표)을 전제로 한 파일은 출시 후 값을 다시 확인해야 합니다.
 
 ---
@@ -67,7 +67,7 @@
 - **1편 6.7.0 검증 결과**: 1편 모드(패치 126개)와 함께 돌려 `WelcomeSelect::*` 26개 대상의 호출 순서·씬 요약을 확인했습니다(인자 값 기록은 인자 있는 메서드가 호출되지 않아 미확인).
 - **이식 대상 전체 목록**:
   - 1편 `H:\source\repos\muse dash test\docs\muse-dash-2\MD2_TAG_RETARGET_MAP.md`의 "1편 훅 전체 목록"(MD2 이름 칸)
-  - [docs/md1-retarget/hooks.tsv](../../docs/md1-retarget/hooks.tsv) (169건), [api-refs.tsv](../../docs/md1-retarget/api-refs.tsv) (428건), [patch-files.tsv](../../docs/md1-retarget/patch-files.tsv)
+  - [docs/md1-retarget/hooks.tsv](../../docs/md1-retarget/hooks.tsv) (198건), [api-refs.tsv](../../docs/md1-retarget/api-refs.tsv) (482건), [patch-files.tsv](../../docs/md1-retarget/patch-files.tsv) (139개)
 - **이식 순서** ([docs/MD2_LAUNCH_CHECKLIST.md](../../docs/MD2_LAUNCH_CHECKLIST.md) 6장):
   1. 세이브 정화 · 서버 차단
   2. 곡 DB

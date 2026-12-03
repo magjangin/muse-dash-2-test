@@ -50,16 +50,19 @@ namespace muse_dash_2_test
             if (uid != null && uid.StartsWith("0004", StringComparison.Ordinal)) return DtFamily.FixedEvent;
             if (noteType == 9) return DtFamily.FixedEvent;
 
-            string xx = uid != null && uid.Length >= 4 ? uid.Substring(2, 2) : null;
-            int motionGroup = MotionGroup(uid);
-            bool projectile = (xx == "06" || xx == "07" || xx == "08") && (motionGroup == 0 || motionGroup == 1);
+            bool hasXx = uid != null && uid.Length >= 4;
+            bool hasYy = TryParseYy(uid, out int yy);
+            int motionGroup = hasYy ? (yy - 1) / 3 : -1;
+            bool projectile = hasXx
+                && uid[2] == '0' && (uid[3] == '6' || uid[3] == '7' || uid[3] == '8')
+                && (motionGroup == 0 || motionGroup == 1);
             if (projectile) return DtFamily.BossProjectile;
 
             // 보스 등장·퇴장·원거리 시작/끝(xx=01, boss_in/out/swap)은 dt=0인 빈 트리거입니다.
             if (noteType == 0 && !string.IsNullOrWhiteSpace(bossAction)) return DtFamily.FixedEvent;
-            if (xx == "01") return DtFamily.FixedEvent;
+            if (hasXx && uid[2] == '0' && uid[3] == '1') return DtFamily.FixedEvent;
 
-            if (Speed(uid) == 0) return DtFamily.None;
+            if (!hasYy) return DtFamily.None;
 
             switch (noteType)
             {
@@ -68,7 +71,7 @@ namespace muse_dash_2_test
             }
 
             // 보스 톱니(xx=09)는 공식 곡 dt가 발사체와 같아 보이지만(0.667, 속도 2) 실기 확정값이 없습니다.
-            if (xx == "09") return DtFamily.None;
+            if (hasXx && uid[2] == '0' && uid[3] == '9') return DtFamily.None;
 
             return DtFamily.Normal;
         }
@@ -77,15 +80,12 @@ namespace muse_dash_2_test
         public static int Speed(string uid)
             => TryParseYy(uid, out int yy) ? (yy - 1) % 3 + 1 : 0;
 
-        private static int MotionGroup(string uid)
-            => TryParseYy(uid, out int yy) ? (yy - 1) / 3 : -1;
-
         private static bool TryParseYy(string uid, out int yy)
         {
             yy = 0;
             if (uid == null || uid.Length < 6) return false;
-            if (uid.StartsWith("0004", StringComparison.Ordinal) || uid.Substring(2, 2) == "01") return false;
-            return int.TryParse(uid.Substring(4, 2), NumberStyles.Integer, CultureInfo.InvariantCulture, out yy) && yy >= 1 && yy <= 18;
+            if (uid.StartsWith("0004", StringComparison.Ordinal) || (uid[2] == '0' && uid[3] == '1')) return false;
+            return int.TryParse(uid.AsSpan(4, 2), NumberStyles.None, CultureInfo.InvariantCulture, out yy) && yy >= 1 && yy <= 18;
         }
 
         /// <summary>
@@ -142,6 +142,31 @@ namespace muse_dash_2_test
                 default: return "권장표 밖";
             }
         }
+
+        /// <summary>
+        /// 'dt를 권장 표로 고치기 = 비활성화'일 때 로그에 남길 보정 대상 요약 키를 만듭니다.
+        /// 로케일과 무관하게 마침표 소수점(<see cref="CultureInfo.InvariantCulture"/>)을 쓰고,
+        /// WAV 이름에 <c>_dt</c>를 적지 않은 노트(음수)는 <c>_dt-1</c> 대신 <c>_dt(미지정)</c>으로 표시합니다.
+        /// </summary>
+        public static string FormatFixCandidate(string uid, DtFamily family, int speed, double actualDt, double recommendedDt)
+        {
+            string familyWithSpeed = DescribeWithSpeed(family, speed);
+            string actualText = actualDt < 0.0 ? "_dt(미지정)" : "_dt" + Format(actualDt);
+            return $"uid={uid}, {familyWithSpeed}: {actualText} → 권장 {Format(recommendedDt)}";
+        }
+
+        /// <summary>
+        /// 차터 허용 범위를 벗어난 노트의 경고 요약 키를 만듭니다(로케일 무관 마침표 소수점).
+        /// </summary>
+        public static string FormatOffender(string uid, DtFamily family, int speed, double actualDt, string expected)
+        {
+            string familyWithSpeed = DescribeWithSpeed(family, speed);
+            string actualText = actualDt < 0.0 ? "_dt(미지정)" : "_dt" + Format(actualDt);
+            return $"uid={uid}, {familyWithSpeed}, {actualText} (허용 {expected})";
+        }
+
+        private static string DescribeWithSpeed(DtFamily family, int speed)
+            => speed > 0 ? $"{Describe(family)} 속도 {speed}" : Describe(family);
 
         private static double[] TableFor(DtFamily family, string uid)
         {

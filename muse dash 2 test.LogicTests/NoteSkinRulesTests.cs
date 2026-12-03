@@ -58,6 +58,8 @@ namespace muse_dash_2_test.LogicTests
             Assert.Equal("fb", NoteSkinRules.AtlasTextureName("\n\n", "fb"));
             Assert.Equal("fb", NoteSkinRules.AtlasTextureName("size: 2,2\n", "fb"));
             Assert.Equal("page", NoteSkinRules.AtlasTextureName("﻿page.png\n", "fb"));
+            Assert.Equal("0411_road", NoteSkinRules.AtlasTextureName("sub\\0411_road.png\nsize: 2,2\n", "fb"));
+            Assert.Equal("0411_road", NoteSkinRules.AtlasTextureName("sub/0411_road.png\nsize: 2,2\n", "fb"));
         }
 
         public static void RuntimeScale_DoublesOriginalLikeCharacterSkins()
@@ -91,6 +93,44 @@ namespace muse_dash_2_test.LogicTests
             var have = new HashSet<string> { "Out_G" };
             var missing = NoteSkinRules.FindMissingAnimations(new[] { "out_g" }, have.Contains);
             Assert.Equal(1, missing.Count);
+        }
+
+        public static void InspectSkinJsonBytes_AcceptsValidJsonIncludingUtf8Bom()
+        {
+            const string validJson = "{\n  \"skeleton\": { \"spine\": \"3.8.99\" },\n  \"bones\": [ { \"name\": \"root\" } ]\n}";
+            Assert.False(NoteSkinRules.InspectSkinJsonBytes(System.Text.Encoding.UTF8.GetBytes(validJson), out string decoded, out string reason));
+            Assert.Equal(validJson, decoded);
+            Assert.Null(reason);
+
+            byte[] bom = new System.Text.UTF8Encoding(true).GetPreamble();
+            byte[] body = System.Text.Encoding.UTF8.GetBytes("  \r\n" + validJson);
+            byte[] withBom = new byte[bom.Length + body.Length];
+            System.Buffer.BlockCopy(bom, 0, withBom, 0, bom.Length);
+            System.Buffer.BlockCopy(body, 0, withBom, bom.Length, body.Length);
+
+            Assert.False(NoteSkinRules.InspectSkinJsonBytes(withBom, out string bomDecoded, out string bomReason));
+            Assert.True(bomDecoded.Contains("\"bones\""));
+            Assert.Null(bomReason);
+        }
+
+        public static void InspectSkinJsonBytes_RejectsEmptyWhitespaceBinaryAndObfuscatedJson()
+        {
+            Assert.True(NoteSkinRules.InspectSkinJsonBytes(null, out _, out string nullReason));
+            Assert.NotNull(nullReason);
+
+            Assert.True(NoteSkinRules.InspectSkinJsonBytes(System.Array.Empty<byte>(), out _, out string emptyReason));
+            Assert.NotNull(emptyReason);
+
+            Assert.True(NoteSkinRules.InspectSkinJsonBytes(System.Text.Encoding.UTF8.GetBytes("  \t\r\n "), out _, out string wsReason));
+            Assert.NotNull(wsReason);
+
+            // 바이너리 .skel / 비-JSON 헤더 (0x08 길이 바이트 + "3.8")
+            Assert.True(NoteSkinRules.InspectSkinJsonBytes(new byte[] { 0x08, 0x33, 0x2E, 0x38 }, out _, out string binReason));
+            Assert.True(binReason.Contains("0x08"));
+
+            // JSON이지만 Spine 핵심 필드가 없는 난독화 구조
+            Assert.True(NoteSkinRules.InspectSkinJsonBytes(System.Text.Encoding.UTF8.GetBytes("{ \"a\": 1, \"b\": [] }"), out _, out string obfReason));
+            Assert.NotNull(obfReason);
         }
     }
 }

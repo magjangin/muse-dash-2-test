@@ -1,8 +1,7 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
-using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -27,11 +26,13 @@ namespace muse_dash_2_test
                 throw new ArgumentException("filePath is null or empty.", nameof(filePath));
             }
 
-            using (var fs = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
-            using (var sr = new StreamReader(fs, Encoding.UTF8))
+            // UTF-8만 가정하면 CP949·Shift-JIS로 저장된 BMS의 #TITLE·#WAV 파일 이름이 대체 문자로 깨집니다(TextFileDecoder 참고).
+            string text = TextFileDecoder.ReadAllText(filePath, out string encodingName);
+            if (TextFileDecoder.IsLegacyEncoding(encodingName))
             {
-                return ParseText(sr.ReadToEnd(), filePath);
+                ModLogger.Verbose($"[BmsParser] UTF-8이 아닌 BMS를 {encodingName}(으)로 읽었습니다: {filePath}");
             }
+            return ParseText(text, filePath);
         }
 
         public static BmsChart ParseText(string text, string sourcePath = null)
@@ -47,6 +48,7 @@ namespace muse_dash_2_test
             var bpmDefinitions = new Dictionary<string, float>(StringComparer.OrdinalIgnoreCase);
             float defaultBpm = 120f;
             bool sawNonPositiveHeaderBpm = false;
+            bool sawMeasureLengthChannel = false;
 
             using (var reader = new StringReader(text))
             {
@@ -54,7 +56,7 @@ namespace muse_dash_2_test
                 while ((rawLine = reader.ReadLine()) != null)
                 {
                     var trimmedLine = rawLine.Trim();
-                    if (trimmedLine.Length == 0 || trimmedLine[0] != '#' || IsCommentLine(trimmedLine))
+                    if (trimmedLine.Length == 0 || trimmedLine[0] != '#')
                     {
                         continue;
                     }
@@ -64,10 +66,7 @@ namespace muse_dash_2_test
                     var line = StripComments(trimmedLine).Trim();
 
                     // Check TryParseMeasureLine first as 95%+ lines in BMS are measure lines
-                    if (line.Length >= 7
-                        && char.IsDigit(line[1]) && char.IsDigit(line[2]) && char.IsDigit(line[3])
-                        && line.IndexOf(':') > 0
-                        && TryParseMeasureLine(line, out int measure, out int channel, out string data))
+                    if (TryParseMeasureLine(line, out int measure, out int channel, out string data))
                     {
                         measureEvents.Add(new RawMeasureEvent
                         {
@@ -78,49 +77,50 @@ namespace muse_dash_2_test
                         continue;
                     }
 
-                    if (line.StartsWith("#BPM", StringComparison.OrdinalIgnoreCase))
+                    if (TryParseHeaderBpm(line, out float headerBpm))
                     {
-                        if (TryParseHeaderBpm(line, out float headerBpm))
+                        // #BPM 0을 받아들이면 아래 시간 계산이 60 / 0이 되어 모든 노트 시간이 무한대가 됩니다.
+                        if (headerBpm > 0f)
                         {
-                            // #BPM 0을 받아들이면 아래 시간 계산이 60 / 0이 되어 모든 노트 시간이 무한대가 됩니다.
-                            if (headerBpm > 0f)
-                            {
-                                defaultBpm = headerBpm;
-                            }
-                            else
-                            {
-                                sawNonPositiveHeaderBpm = true;
-                            }
-                            continue;
+                            defaultBpm = headerBpm;
                         }
+                        else
+                        {
+                            sawNonPositiveHeaderBpm = true;
+                        }
+                        continue;
+                    }
 
-                        if (TryParseBpmAlias(line, out string bpmKey, out float bpmValue))
-                        {
-                            if (bpmValue > 0f)
-                            {
-                                bpmDefinitions[bpmKey] = bpmValue;
-                            }
-                            else
-                            {
-                                ModLogger.Warning(
-                                    $"[BmsParser] 0 이하인 #BPM{bpmKey} 정의를 무시했습니다: {sourcePath ?? "(경로 없음)"}. "
-                                    + "0보다 큰 값을 적어 주세요.");
-                            }
-                            continue;
-                        }
+                    if (TryParseBpmAlias(line, out string bpmKey, out float bpmValue))
+                    {
+                        bpmDefinitions[bpmKey] = bpmValue;
+                        continue;
+                    }
+
+                    if (IsMeasureLengthLine(line))
+                    {
+                        sawMeasureLengthChannel = true;
+                        continue;
                     }
 
                     if (TryParseMetadata(trimmedLine, out string metaKey, out string metaValue))
                     {
-                        string normalizedMetaValue = TextNormalizer.NormalizeEnglishContractions(metaValue);
-                        metadata[metaKey] = normalizedMetaValue;
+                        bool isDisplayMetadata =
+                            string.Equals(metaKey, "TITLE", StringComparison.OrdinalIgnoreCase)
+                            || string.Equals(metaKey, "ARTIST", StringComparison.OrdinalIgnoreCase)
+                            || string.Equals(metaKey, "SUBTITLE", StringComparison.OrdinalIgnoreCase)
+                            || string.Equals(metaKey, "GENRE", StringComparison.OrdinalIgnoreCase);
+                        string storedMetaValue = isDisplayMetadata
+                            ? TextNormalizer.NormalizeEnglishContractions(metaValue)
+                            : metaValue;
+                        metadata[metaKey] = storedMetaValue;
                         if (string.Equals(metaKey, "TITLE", StringComparison.OrdinalIgnoreCase))
                         {
-                            chart.Title = normalizedMetaValue;
+                            chart.Title = storedMetaValue;
                         }
                         else if (string.Equals(metaKey, "ARTIST", StringComparison.OrdinalIgnoreCase))
                         {
-                            chart.Artist = normalizedMetaValue;
+                            chart.Artist = storedMetaValue;
                         }
                         continue;
                     }
@@ -154,6 +154,10 @@ namespace muse_dash_2_test
                 {
                     sawDirectBpmChannel = true;
                 }
+                else if (evt.Channel == 0x02)
+                {
+                    sawMeasureLengthChannel = true;
+                }
             }
 
             // 채널 03(직접 BPM 변경)은 지원하지 않습니다. BPM 변경은 #BPMxx 선언 + 채널 08로 적어 주세요.
@@ -163,6 +167,12 @@ namespace muse_dash_2_test
                 ModLogger.Warning(
                     $"[BmsParser] 채널 03(직접 BPM 변경)은 지원하지 않아 무시했습니다: {sourcePath ?? "(경로 없음)"}. "
                     + "BPM 변경은 '#BPMxx nnn' 선언과 채널 08로 적어 주세요.");
+            }
+
+            if (sawMeasureLengthChannel)
+            {
+                ModLogger.Warning(
+                    $"[BmsParser] 채널 02(변박/마디 길이)는 지원하지 않아 기본 4/4로 처리했습니다: {sourcePath ?? "(경로 없음)"}.");
             }
 
             // 무한대 노트 시간은 모드가 게임 노트 값(Decimal)으로 옮기는 순간 예외가 되어 차트 주입이 통째로 실패합니다.
@@ -196,8 +206,12 @@ namespace muse_dash_2_test
                     : left.Order.CompareTo(right.Order);
             });
 
-            // O(N + M) single sweep to calculate time for all notes (LINQ OrderBy/ThenBy로 안정 정렬 보장)
-            notes = notes.OrderBy(n => n.Tick).ThenBy(n => n.Channel).ToList();
+            // O(N + M) single sweep to calculate time for all notes
+            notes.Sort((left, right) =>
+            {
+                int tickCompare = left.Tick.CompareTo(right.Tick);
+                return tickCompare != 0 ? tickCompare : left.Channel.CompareTo(right.Channel);
+            });
             float time = 0f;
             float currentTick = 0f;
             float currentBpm = (bpmChanges.Count > 0 && bpmChanges[0].Bpm > 0f) ? bpmChanges[0].Bpm : defaultBpm;

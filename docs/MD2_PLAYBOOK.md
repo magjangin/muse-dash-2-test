@@ -3,7 +3,7 @@
 [체크리스트](MD2_LAUNCH_CHECKLIST.md)가 "무엇을 빠뜨리지 않을까"라면, 이 문서는 "**어떻게 빨리 결정하고, 빨리 만들고, 빨리 확인할까**"입니다.
 핵심은 세 가지입니다.
 
-1. **보고서로 일을 나눕니다.** 덤프를 손으로 뒤지기 전에 `RetargetScanner check`로 1편 훅 169건·게임 API 참조 428건의 상태를 한 번에 봅니다.
+1. **보고서로 일을 나눕니다.** 덤프를 손으로 뒤지기 전에 `RetargetScanner check`로 1편 훅 198건·게임 API 참조 482건의 상태를 한 번에 봅니다.
 2. **재빌드 없이 관찰합니다.** 후보 메서드는 `UserData/CallProbe.txt`에 적고 게임만 다시 켜서 호출 순서와 인자를 봅니다.
 3. **기능마다 "확인 신호"를 미리 정해 둡니다.** 무엇이 보이면 끝인지 정해 두지 않으면 같은 기능을 몇 번이고 다시 봅니다.
 
@@ -34,7 +34,7 @@
 "RetargetScanner/bin/Debug/net8.0/RetargetScanner.exe" check docs/md1-retarget "H:\muse dash 2 hwa\MelonLoader\Il2CppAssemblies" scratch/retarget-report.md
 ```
 
-`docs/md1-retarget/`에는 1편 최신 v0.12.1+ 배포 DLL에서 뽑은 목록이 들어 있습니다(2026-11-09, 1편 6.7.0으로 자체 시험해 정적 훅 167/167·API 428/428 "그대로", 런타임 대상 2건). 1편 v0.12.0에서 추가된 `StageBattleComponent.GetMusicDataFromStageInfo` 훅 및 v0.12.1의 진행바 람다 동적 타깃 폴백까지 모두 포함되어 있습니다. 1편 모드를 더 고치면 7장 명령으로 다시 뽑으십시오.
+`docs/md1-retarget/`에는 1편 최신 v0.17.11 배포 DLL에서 뽑은 목록이 들어 있습니다(2026-12-03, 1편 6.7.0으로 자체 시험해 정적 훅 196/196·API 482/482 "그대로", 런타임 대상 2건). `v0.17.x`의 오프라인 네트워크 재시도 차단(`Private_SendRequest`), 구매 시각 우회(`GetEarliestPurchaseUnixTime`), 레디고 생략 싱크(`OnStageStart`), 세이브 정화(`DataManager.Save`), `Bad Apple!!` 머티리얼 오버라이드(`ReplaceBadApple`) 등이 모두 포함되어 있습니다. 1편 모드를 더 고치면 7장 명령으로 다시 뽑으십시오.
 
 | 보고서 상태 | 뜻 | 할 일 | 예상 시간 |
 |---|---|---|---|
@@ -55,7 +55,7 @@
 
 **규모 판단**: 보고서 요약에서 🔴 UI 계층(1편 훅 목록 표의 위험도) 훅 대부분이 "타입 없음 / 단서 없음"이면 2편 UI는 재설계된 것입니다. 그 주에는 UI 기능(태그 아이콘, 곡 선택 화면 텍스트, 결과 배너)을 통째로 미루고 데이터 계층(곡 DB, 차트, 정확도)만 옮깁니다.
 
-1편 패치 클래스가 어느 파일에 있는지는 `docs/md1-retarget/patch-files.tsv`(1편 커밋 `7453ef0` 기준)에 있습니다.
+1편 패치 클래스가 어느 파일에 있는지는 `docs/md1-retarget/patch-files.tsv`(1편 `v0.17.11` 기준 139개)에 있습니다.
 
 ---
 

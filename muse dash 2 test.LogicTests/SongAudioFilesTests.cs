@@ -42,5 +42,33 @@ namespace muse_dash_2_test.LogicTests
             SongAudioFiles.PickBgmOgg(oggFiles, null);
             Assert.Equal(@"C:\b.ogg", oggFiles[0]);
         }
+
+        public static void ResolveBgmOggPath_CachesAndDropsDeletedFile()
+        {
+            string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "sat_" + System.Guid.NewGuid().ToString("N"));
+            System.IO.Directory.CreateDirectory(dir);
+            try
+            {
+                SongAudioFiles.ClearCache();
+                string a = System.IO.Path.Combine(dir, "a.ogg");
+                System.IO.File.WriteAllText(a, "x");
+                Assert.Equal(a, SongAudioFiles.ResolveBgmOggPath(dir));
+
+                // 유예 안에서는 새 파일이 생겨도 캐시된 결과를 돌려줍니다(디렉터리 재스캔 생략).
+                string bgm = System.IO.Path.Combine(dir, "bgm.ogg");
+                System.IO.File.WriteAllText(bgm, "x");
+                Assert.Equal(a, SongAudioFiles.ResolveBgmOggPath(dir));
+
+                // 캐시된 파일이 사라지면 즉시 다시 스캔합니다.
+                System.IO.File.Delete(a);
+                Assert.Equal(bgm, SongAudioFiles.ResolveBgmOggPath(dir));
+            }
+            finally
+            {
+                SongAudioFiles.ClearCache();
+                try { if (System.IO.Directory.Exists(dir)) System.IO.Directory.Delete(dir, true); }
+                catch (System.IO.IOException) { }
+            }
+        }
     }
 }

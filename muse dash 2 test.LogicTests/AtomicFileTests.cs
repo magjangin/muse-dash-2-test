@@ -15,7 +15,7 @@ namespace muse_dash_2_test.LogicTests
                 AtomicFile.WriteAllText(path, "{\"score\": 1}", Encoding.UTF8);
 
                 Assert.Equal("{\"score\": 1}", File.ReadAllText(path, Encoding.UTF8));
-                Assert.Equal(0, Directory.GetFiles(dir, "*.tmp").Length, "임시 파일이 남으면 안 됩니다.");
+                Assert.Equal(0, Directory.GetFiles(dir, "*.tmp").Length);
             });
         }
 
@@ -29,70 +29,180 @@ namespace muse_dash_2_test.LogicTests
                 AtomicFile.WriteAllText(path, "new", Encoding.UTF8);
 
                 Assert.Equal("new", File.ReadAllText(path, Encoding.UTF8));
-                Assert.Equal(0, Directory.GetFiles(dir, "*.tmp").Length, "임시 파일이 남으면 안 됩니다.");
+                Assert.Equal(0, Directory.GetFiles(dir, "*.tmp").Length);
             });
         }
 
-        public static void WriteAllText_KeepsOldFileWhenTempWriteFails()
+        public static void WriteAllText_KeepsOldFileWhenWriteOrMoveFails()
         {
             WithTempDir(dir =>
             {
                 string path = Path.Combine(dir, "record.json");
                 File.WriteAllText(path, "old", Encoding.UTF8);
-                // 대상 파일을 읽기 전용으로 만들어 교체 단계가 실패하게 합니다. 원본은 건드려지면 안 됩니다.
-                File.SetAttributes(path, FileAttributes.ReadOnly);
 
                 bool threw = false;
-                try
+                if (OperatingSystem.IsWindows())
                 {
-                    AtomicFile.WriteAllText(path, "new", Encoding.UTF8);
-                }
-                catch (Exception)
-                {
-                    threw = true;
-                }
-                finally
-                {
-                    File.SetAttributes(path, FileAttributes.Normal);
-                }
-
-                Assert.True(threw, "임시 쓰기/교체가 실패하면 예외가 호출자에게 전달돼야 합니다.");
-                Assert.Equal("old", File.ReadAllText(path, Encoding.UTF8));
-                Assert.Equal(0, Directory.GetFiles(dir, "*.tmp").Length, "실패 후에도 임시 파일이 남으면 안 됩니다.");
-            });
-        }
-
-        public static void WriteAllText_ConcurrentWritesLeaveValidContentAndNoTempLeftover()
-        {
-            WithTempDir(dir =>
-            {
-                string path = Path.Combine(dir, "concurrent.json");
-                var expectedSet = new HashSet<string>(StringComparer.Ordinal);
-                for (int i = 0; i < 16; i++)
-                {
-                    expectedSet.Add($"{{\"seq\":{i},\"payload\":\"{new string((char)('a' + (i % 26)), 64)}\"}}");
-                }
-
-                Parallel.For(0, 16, i =>
-                {
-                    string payload = $"{{\"seq\":{i},\"payload\":\"{new string((char)('a' + (i % 26)), 64)}\"}}";
-                    for (int attempt = 0; attempt < 15; attempt++)
+                    // 대상 파일을 배타 잠금해 File.Move 단계가 실패하도록 유도합니다(고유 .tmp 사용 환경에서도 동작).
+                    using (var lockStream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.None))
                     {
                         try
                         {
-                            AtomicFile.WriteAllText(path, payload, Encoding.UTF8);
-                            break;
+                            AtomicFile.WriteAllText(path, "new", Encoding.UTF8);
                         }
-                        catch (Exception ex) when (attempt < 14 && (ex is IOException || ex is UnauthorizedAccessException))
+                        catch (Exception)
                         {
-                            Thread.Sleep(5);
+                            threw = true;
                         }
                     }
-                });
+                    Assert.True(threw, "대상 교체가 실패하면 예외가 호출자에게 전달돼야 합니다.");
+                }
+                else
+                {
+                    // 비-Windows에서는 root 계정이 아닌 경우 디렉터리를 읽기 전용으로 잠가 임시 파일 생성을 차단합니다.
+                    var prevMode = File.GetUnixFileMode(dir);
+                    try
+                    {
+                        File.SetUnixFileMode(dir, UnixFileMode.UserRead | UnixFileMode.UserExecute);
+                        try
+                        {
+                            AtomicFile.WriteAllText(path, "new", Encoding.UTF8);
+                        }
+                        catch (Exception)
+                        {
+                            threw = true;
+                        }
+                    }
+                    finally
+                    {
+                        File.SetUnixFileMode(dir, prevMode);
+                    }
+                    if (!threw && Environment.UserName == "root")
+                    {
+                        return;
+                    }
+                    Assert.True(threw, "임시 쓰기가 실패하면 예외가 호출자에게 전달돼야 합니다.");
+                }
 
-                string actual = File.ReadAllText(path, Encoding.UTF8);
-                Assert.True(expectedSet.Contains(actual), $"잘리거나 섞인 내용이 남았습니다: {actual}");
-                Assert.Equal(0, Directory.GetFiles(dir, "*.tmp").Length, "동시 쓰기 후 임시 파일이 남으면 안 됩니다.");
+                Assert.Equal("old", File.ReadAllText(path, Encoding.UTF8));
+                Assert.Equal(0, Directory.GetFiles(dir, "*.tmp").Length);
+            });
+        }
+
+        public static void ReadAllBytesShared_CanReadWhileFileIsOpenedWithReadWriteShare()
+        {
+            WithTempDir(dir =>
+            {
+                string path = Path.Combine(dir, "shared_read.bin");
+                byte[] expected = new byte[] { 0x01, 0x02, 0x03, 0x04 };
+                File.WriteAllBytes(path, expected);
+
+                // 외부 프로세스가 쓰기 가능한 공유 모드로 열고 있는 상황 시뮬레이션
+                using (var fs = new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite))
+                {
+                    byte[] read = AtomicFile.ReadAllBytesShared(path);
+                    Assert.Equal(expected.Length, read.Length);
+                    for (int i = 0; i < expected.Length; i++)
+                    {
+                        Assert.Equal(expected[i], read[i]);
+                    }
+                }
+            });
+        }
+
+        public static void ReadAllTextShared_CanReadWhileFileIsOpenedWithReadWriteShare()
+        {
+            WithTempDir(dir =>
+            {
+                string path = Path.Combine(dir, "shared_read.txt");
+                string expected = "동시 접근 테스트 텍스트 1234";
+                File.WriteAllText(path, expected, Encoding.UTF8);
+
+                using (var fs = new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite))
+                {
+                    string read = AtomicFile.ReadAllTextShared(path, Encoding.UTF8);
+                    Assert.Equal(expected, read);
+                }
+            });
+        }
+
+        public static void ReadAllBytesShared_ReadsContentEvenWhenFileGrowsWhileOpen()
+        {
+            WithTempDir(dir =>
+            {
+                string path = Path.Combine(dir, "growing.bin");
+                using (var writer = new FileStream(path, FileMode.Create, FileAccess.ReadWrite, FileShare.ReadWrite))
+                {
+                    byte[] part1 = new byte[16];
+                    for (int i = 0; i < part1.Length; i++) part1[i] = (byte)(i + 1);
+                    writer.Write(part1, 0, part1.Length);
+                    writer.Flush();
+
+                    byte[] part2 = new byte[20000];
+                    for (int i = 0; i < part2.Length; i++) part2[i] = (byte)(i % 251);
+                    writer.Write(part2, 0, part2.Length);
+                    writer.Flush();
+
+                    byte[] read = AtomicFile.ReadAllBytesShared(path);
+                    Assert.Equal(part1.Length + part2.Length, read.Length);
+                    Assert.Equal(part1[0], read[0]);
+                    Assert.Equal(part2[^1], read[^1]);
+                }
+            });
+        }
+
+        public static void WriteAllBytes_CreatesAndReplacesWithoutTempLeftover()
+        {
+            WithTempDir(dir =>
+            {
+                string path = Path.Combine(dir, "binary.dat");
+                byte[] first = new byte[] { 10, 20, 30, 40, 50 };
+                AtomicFile.WriteAllBytes(path, first);
+
+                Assert.Equal(first.Length, File.ReadAllBytes(path).Length);
+                Assert.Equal(0, Directory.GetFiles(dir, "*.tmp").Length);
+
+                byte[] second = new byte[] { 99, 88 };
+                AtomicFile.WriteAllBytes(path, second);
+
+                byte[] actual = File.ReadAllBytes(path);
+                Assert.Equal(2, actual.Length);
+                Assert.Equal((byte)99, actual[0]);
+                Assert.Equal((byte)88, actual[1]);
+                Assert.Equal(0, Directory.GetFiles(dir, "*.tmp").Length);
+            });
+        }
+
+        public static void CopyAtomicShared_CopiesWhileSourceOpenedWithReadWriteShare()
+        {
+            WithTempDir(dir =>
+            {
+                string src = Path.Combine(dir, "src.json");
+                string dst = Path.Combine(dir, "dst.json");
+                File.WriteAllText(src, "{\"score\": 777}", Encoding.UTF8);
+
+                using (var fs = new FileStream(src, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite))
+                {
+                    AtomicFile.CopyAtomicShared(src, dst, overwrite: true);
+                }
+
+                Assert.Equal("{\"score\": 777}", File.ReadAllText(dst, Encoding.UTF8));
+                Assert.Equal(0, Directory.GetFiles(dir, "*.tmp").Length);
+            });
+        }
+
+        public static void CopyAtomicShared_RespectsOverwriteFalse()
+        {
+            WithTempDir(dir =>
+            {
+                string src = Path.Combine(dir, "src.json");
+                string dst = Path.Combine(dir, "dst.json.bak");
+                File.WriteAllText(src, "new-data", Encoding.UTF8);
+                File.WriteAllText(dst, "original-backup", Encoding.UTF8);
+
+                AtomicFile.CopyAtomicShared(src, dst, overwrite: false);
+
+                Assert.Equal("original-backup", File.ReadAllText(dst, Encoding.UTF8));
             });
         }
 

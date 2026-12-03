@@ -1,6 +1,6 @@
 # muse dash 2 test — Project Instructions
 
-*Muse Dash 2* 커스텀 차트·보존 모드 (`v0.0.2` 선이식 뼈대, 2026-11-30 테스트 176개 통과).
+*Muse Dash 2* 커스텀 차트·보존 모드 (`v0.0.2` 선이식 뼈대, 2026-12-03 테스트 267개 통과).
 - **게임 버전·런타임**: 미확정 (2027년 여름 목표 — 지스타 2026 현장 후기 제보, 2026-12-25 보도 사실상 무산, 근거: [docs/MD2_LAUNCH_CHECKLIST.md](docs/MD2_LAUNCH_CHECKLIST.md)). 출시일에 Steam Build ID·Depot/Manifest ID를 기록하고 독립 사본 `H:\muse dash 2 hwa`(예정) 사용. (1편 기준: `reference/md1-6.7.0-signatures/`, Il2Cpp · Unity `2019.4.41f1` · MelonLoader `0.7.3`)
 
 ## 핵심 불변 규칙 (Always-On Invariants)
@@ -16,7 +16,7 @@
 
 - **모드 빌드 & 배포**: `dotnet build "muse dash 2 test/muse dash 2 test.csproj"` → `$(GamePath)\Mods\muse-dash-2-custom-chart.dll` (`[AutoDeploy] Successfully deployed`)
 - **컴파일만 확인**: `dotnet build "muse dash 2 test/muse dash 2 test.csproj" -p:SkipDeploy=true`
-- **로직 테스트 (176개)**: `dotnet run --project "muse dash 2 test.LogicTests/muse dash 2 test.LogicTests.csproj"` (게임 경로 불필요)
+- **로직 테스트 (267개)**: `dotnet run --project "muse dash 2 test.LogicTests/muse dash 2 test.LogicTests.csproj"` (게임 경로 불필요)
 - **독립 콘솔 툴**: `dotnet build SignatureDumper/SignatureDumper.csproj -f net8.0` / `dotnet build RetargetScanner/RetargetScanner.csproj`
 
 ## 문서 라우팅 테이블
@@ -27,8 +27,8 @@
 | 기능 이식 | [docs/MD2_PLAYBOOK.md](docs/MD2_PLAYBOOK.md) | 기능별 결정표, 이식 루프, 확인 신호, 실측 기록 |
 | 데모/이벤트 | [docs/MD2_DEMO_EVENT_CHECKLIST.md](docs/MD2_DEMO_EVENT_CHECKLIST.md) | 데모·체험 이벤트 빌드 점검 절차 |
 | 안드로이드 | [docs/MD2_ANDROID_PORT_GUIDE.md](docs/MD2_ANDROID_PORT_GUIDE.md) | PC 완성 후 Frida Gadget 이식 가이드 및 Dead Ends |
-| 1편 리타겟 | [docs/md1-retarget/hooks.tsv](docs/md1-retarget/hooks.tsv) | 1편 v0.12.1+ 훅 169건 ([api-refs.tsv](docs/md1-retarget/api-refs.tsv) 428건, [patch-files.tsv](docs/md1-retarget/patch-files.tsv)) |
+| 1편 리타겟 | [docs/md1-retarget/hooks.tsv](docs/md1-retarget/hooks.tsv) | 1편 v0.17.11 훅 198건 ([api-refs.tsv](docs/md1-retarget/api-refs.tsv) 482건, [patch-files.tsv](docs/md1-retarget/patch-files.tsv) 139개) |
 | 설계·보존 | [docs/handover/architecture-and-rationale.md](docs/handover/architecture-and-rationale.md) | 경로 동기화, `PatchInstaller`/`RetargetScanner`/`CallProbe` 설계, 차트·판정·선이식, 3단계 DRM 우회 |
-| 이력·Dead Ends | [docs/handover/dead-ends-and-history.md](docs/handover/dead-ends-and-history.md) | 막다른 길 7건, 2026-10-27~12-01 감사·검증·원복 이력 |
+| 이력·Dead Ends | [docs/handover/dead-ends-and-history.md](docs/handover/dead-ends-and-history.md) | 막다른 길 7건, 2026-10-27~12-03 감사·검증·원복·동기화 이력 |
 | 빌드·스크립트 | [docs/handover/build-tools-and-scripts.md](docs/handover/build-tools-and-scripts.md) | 콘솔 툴 경계, `scripts/*.ps1` 목록·실행법, 릴리스 규칙 |
 | 1편 저장소 | `H:\source\repos\muse dash test` | `AGENTS.md`, `docs/guides/CHECKLIST.md`, `docs/muse-dash-2/MD2_TAG_RETARGET_MAP.md` |

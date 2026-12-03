@@ -24,6 +24,7 @@ namespace muse_dash_2_test
         /// </summary>
         public static int[] AvailableDifficulties(IReadOnlyList<string> levels)
         {
+            if (levels == null || levels.Count == 0) return Array.Empty<int>();
             var available = new List<int>();
             for (int i = 0; i < levels.Count; i++)
             {

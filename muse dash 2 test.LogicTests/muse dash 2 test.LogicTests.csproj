@@ -10,24 +10,40 @@
   </PropertyGroup>
 
   <!--
-    1편 LogicTests를 옮긴 것입니다(2026-11-15).
+    1편 LogicTests를 옮긴 것입니다(2026-11-15, 2026-12-03 v0.17.11 기준 확장).
     모드 DLL은 Il2CppAssemblies를 참조해 게임 밖에서 로드할 수 없으므로, ProjectReference 대신
-    게임과 무관한 순수 로직 소스만 링크해서 함께 컴파일합니다(MelonLogger/ModLogger는 MelonLoggerStub.cs가 대신합니다).
+    게임과 무관한 순수 로직 소스만 링크해서 함께 컴파일합니다(MelonLogger는 MelonLoggerStub.cs가 대신합니다).
     게임 경로가 없어도 빌드·실행됩니다.
   -->
   <ItemGroup>
     <Compile Include="..\muse dash 2 test\Bms\*.cs" Link="UnderTest\%(Filename)%(Extension)" />
     <Compile Include="..\muse dash 2 test\Hwa\*.cs" Link="UnderTest\%(Filename)%(Extension)" />
     <Compile Include="..\muse dash 2 test\Spine\*.cs" Link="UnderTest\%(Filename)%(Extension)" />
-    <!-- Core 폴더 전체는 MelonLoader를 쓰는 ModLogger 등이 섞여 있어 순수 로직만 골라 링크합니다. -->
+    <!-- Core 폴더에서 게임 의존성이 없는 순수 로직만 골라 링크합니다. -->
     <Compile Include="..\muse dash 2 test\Core\PlayRecordMerge.cs" Link="UnderTest\%(Filename)%(Extension)" />
     <Compile Include="..\muse dash 2 test\Core\MusicDecimalText.cs" Link="UnderTest\%(Filename)%(Extension)" />
     <Compile Include="..\muse dash 2 test\Core\SongAudioFiles.cs" Link="UnderTest\%(Filename)%(Extension)" />
     <Compile Include="..\muse dash 2 test\Core\HiddenUnlockText.cs" Link="UnderTest\%(Filename)%(Extension)" />
     <Compile Include="..\muse dash 2 test\Core\FileStampCache.cs" Link="UnderTest\%(Filename)%(Extension)" />
     <Compile Include="..\muse dash 2 test\Core\AtomicFile.cs" Link="UnderTest\%(Filename)%(Extension)" />
+    <Compile Include="..\muse dash 2 test\Core\RecordArchive.cs" Link="UnderTest\%(Filename)%(Extension)" />
+    <Compile Include="..\muse dash 2 test\Core\TextFileDecoder.cs" Link="UnderTest\%(Filename)%(Extension)" />
     <Compile Include="..\muse dash 2 test\Core\TextNormalizer.cs" Link="UnderTest\%(Filename)%(Extension)" />
     <Compile Include="..\muse dash 2 test\Core\GameVersionCheck.cs" Link="UnderTest\%(Filename)%(Extension)" />
+    <Compile Include="..\muse dash 2 test\Core\AccuracyMath.cs" Link="UnderTest\%(Filename)%(Extension)" />
+    <Compile Include="..\muse dash 2 test\Core\AgingCurveAnalyzer.cs" Link="UnderTest\%(Filename)%(Extension)" />
+    <Compile Include="..\muse dash 2 test\Core\ForcePerfectRules.cs" Link="UnderTest\%(Filename)%(Extension)" />
+    <Compile Include="..\muse dash 2 test\Core\JudgmentBarRules.cs" Link="UnderTest\%(Filename)%(Extension)" />
+    <Compile Include="..\muse dash 2 test\Core\CustomRecordStore.Serialization.cs" Link="UnderTest\%(Filename)%(Extension)" />
+    <Compile Include="..\muse dash 2 test\Core\CustomContentIds.cs" Link="UnderTest\%(Filename)%(Extension)" />
     <Compile Include="..\muse dash 2 test\Core\ChartFingerprint.cs" Link="UnderTest\%(Filename)%(Extension)" />
+    <Compile Include="..\muse dash 2 test\Core\SafeAccess.cs" Link="UnderTest\%(Filename)%(Extension)" />
+    <Compile Include="..\muse dash 2 test\Core\UnlockAllMasterGuard.cs" Link="UnderTest\%(Filename)%(Extension)" />
+    <Compile Include="..\muse dash 2 test\Core\SaveSelectionRules.cs" Link="UnderTest\%(Filename)%(Extension)" />
+    <Compile Include="..\muse dash 2 test\Core\TagRefreshRules.cs" Link="UnderTest\%(Filename)%(Extension)" />
+    <Compile Include="..\muse dash 2 test\Core\FeatureGuard.cs" Link="UnderTest\%(Filename)%(Extension)" />
+    <Compile Include="..\muse dash 2 test\Core\OfflineSandboxRules.cs" Link="UnderTest\%(Filename)%(Extension)" />
+    <Compile Include="..\muse dash 2 test\Core\ModLogger.cs" Link="UnderTest\%(Filename)%(Extension)" />
+    <Compile Include="..\muse dash 2 test\Core\ModLogMessageHandler.cs" Link="UnderTest\%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

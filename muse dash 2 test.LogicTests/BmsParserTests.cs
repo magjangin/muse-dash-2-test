@@ -170,29 +170,6 @@ namespace muse_dash_2_test.LogicTests
             Assert.Equal(2.5f, chart.Notes[0].Time);
         }
 
-        public static void ParseText_AcceptsBase36BpmAliasAndIgnoresWavListInCellWidth()
-        {
-            var chart = BmsParser.ParseText("""
-                #BPM 120
-                #BPM0G 240
-                #WAV01 011001_ground.wav
-                #WAVLIST external_list.txt
-                #WAVEXT extra_config
-                #00108:0G
-                #00113:01000100
-                """);
-
-            Assert.Equal(240f, chart.BpmDefinitions["0G"]);
-            Assert.Equal(2, chart.BpmChanges.Count);
-            Assert.Equal(1.0f, chart.BpmChanges[1].Tick);
-            Assert.Equal(240f, chart.BpmChanges[1].Bpm);
-            Assert.Equal(2, chart.Notes.Count);
-            Assert.Equal("01", chart.Notes[0].RawValue);
-            Assert.Equal("01", chart.Notes[1].RawValue);
-            Assert.Equal(2.0f, chart.Notes[0].Time);
-            Assert.Equal(2.5f, chart.Notes[1].Time);
-        }
-
         public static void ParseText_StripsSlashAndSemicolonComments()
         {
             var chart = BmsParser.ParseText("""
@@ -267,10 +244,9 @@ namespace muse_dash_2_test.LogicTests
         public static void ParseFile_ReadsChartFromDiskAndKeepsSourcePath()
         {
             string path = Path.Combine(Path.GetTempPath(), $"md-logic-tests-{Guid.NewGuid():N}.bms");
-            File.WriteAllText(path, "#TITLE Disk Chart\n#BPM 120\n#00113:01\n", Encoding.UTF8);
-
             try
             {
+                File.WriteAllText(path, "#TITLE Disk Chart\n#BPM 120\n#00113:01\n", Encoding.UTF8);
                 var chart = BmsParser.ParseFile(path);
 
                 Assert.Equal("Disk Chart", chart.Title);
@@ -279,7 +255,7 @@ namespace muse_dash_2_test.LogicTests
             }
             finally
             {
-                File.Delete(path);
+                if (File.Exists(path)) File.Delete(path);
             }
         }
 
@@ -327,6 +303,58 @@ namespace muse_dash_2_test.LogicTests
                     Math.Abs(expected - note.Time) < 1e-4f,
                     $"노트 시각이 참조 구현과 다릅니다: tick={note.Tick}, sweep={note.Time}, calculateTime={expected}");
             }
+        }
+        // #WAVETABLE 등 WAV 접두를 가진 비-WAV 헤더가 있어도 2자리 셀 폭을 유지해야 합니다.
+        public static void ParseText_IgnoresNonWavPrefixMetadataWhenDetectingCellWidth()
+        {
+            var chart = BmsParser.ParseText("""
+                #BPM 120
+                #WAVETABLE custom_wavetable_data
+                #WAV01 sample.wav
+                #00113:01000100
+                """);
+
+            Assert.Equal(2, chart.Notes.Count);
+            Assert.Equal("01", chart.Notes[0].RawValue);
+            Assert.Equal("01", chart.Notes[1].RawValue);
+            Assert.Equal(1.0f, chart.Notes[0].Tick);
+            Assert.Equal(1.5f, chart.Notes[1].Tick);
+        }
+
+        public static void ParseText_SupportsBase36BpmAliasesAndPreservesWavApostrophesAndIgnoresMeasureLength()
+        {
+            var chart = BmsParser.ParseText("""
+                #TITLE Initial 'D' Track
+                #BPM 120
+                #BPM0G 180
+                #BPMZZ:240
+                #WAV01 010101_you'  re.wav
+                #00102:0.75
+                #00108:0GZZ
+                #00113:0101
+                """);
+
+            Assert.Equal("Initial 'D' Track", chart.Title);
+            Assert.Equal(180f, chart.BpmDefinitions["0G"]);
+            Assert.Equal(240f, chart.BpmDefinitions["ZZ"]);
+            Assert.Equal(3, chart.BpmChanges.Count);
+            Assert.Equal("010101_you'  re.wav", chart.Metadata["WAV01"]);
+            Assert.Equal(2, chart.Notes.Count);
+        }
+
+        public static void ParseText_RejectsOverflowNonFiniteHeaderAndAliasBpm()
+        {
+            var chart = BmsParser.ParseText("""
+                #BPM 1000000000000000000000000000000000000000
+                #BPM01 1000000000000000000000000000000000000000
+                #00108:01
+                #00113:01
+                """);
+
+            Assert.Equal(120f, chart.DefaultBpm);
+            Assert.Equal(0, chart.BpmDefinitions.Count);
+            Assert.True(float.IsFinite(chart.Notes[0].Time));
+            Assert.True(chart.Notes[0].Time > 0f);
         }
     }
 }

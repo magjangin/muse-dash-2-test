@@ -1,8 +1,6 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Security.Cryptography;
-using System.Text;
 
 namespace muse_dash_2_test
 {
@@ -20,23 +18,18 @@ namespace muse_dash_2_test
     public static class ChartFingerprint
     {
         /// <summary>BMS가 없는 슬롯의 지문입니다. "아직 지문을 안 적던 시절의 기록"(빈 값)과 구분해야 하므로 별도 표식을 씁니다.</summary>
-        public const string NoChart = "none";
-
-        private sealed class CacheEntry
-        {
-            public long Length;
-            public long LastWriteUtcTicks;
-            public string Fingerprint;
-        }
+        public const string NoChart = CustomRecordStore.NoChartFingerprint;
 
         // 곡 선택/준비 패널은 한 세션에 기록을 수십 번 다시 읽습니다(실측 86회).
-        // 매번 46KB짜리 BMS를 해시하지 않도록 경로별로 캐시하고, 크기·수정시각이 바뀌면 다시 계산합니다.
-        private static readonly Dictionary<string, CacheEntry> Cache =
-            new Dictionary<string, CacheEntry>(StringComparer.OrdinalIgnoreCase);
+        // 매번 46KB짜리 BMS를 해시하지 않도록 경로별로 캐시하고, 크기·수정시각이 바뀌거나 삭제되면 갱신합니다.
+        private static FileStampCache<string> Cache = new FileStampCache<string>();
+        private static readonly object CacheResetLock = new object();
 
         // 1편의 ForUid(uid, difficulty)는 HwaResourceManager(게임 곡 DB에 묶인 클래스)에서 채보를 찾아
         // ForFile을 부르는 얇은 함수라 빼 두었습니다. HwaResourceManager를 옮길 때 같이 되살리십시오.
         // 1편 원본: H:\source\repos\muse dash test\muse dash test\Core\ChartFingerprint.cs
+
+        private const string LowerHexChars = "0123456789abcdef";
 
         /// <summary>
         /// BMS 파일 내용의 SHA-256 앞 16자리를 돌려줍니다. 파일이 없으면 <see cref="NoChart"/>,
@@ -46,40 +39,15 @@ namespace muse_dash_2_test
         {
             try
             {
-                if (string.IsNullOrEmpty(path) || !File.Exists(path)) return NoChart;
+                if (string.IsNullOrEmpty(path)) return NoChart;
 
-                var info = new FileInfo(path);
-                lock (Cache)
+                FileStampCache<string> activeCache;
+                lock (CacheResetLock)
                 {
-                    if (Cache.TryGetValue(path, out CacheEntry cached)
-                        && cached.Length == info.Length
-                        && cached.LastWriteUtcTicks == info.LastWriteTimeUtc.Ticks)
-                    {
-                        return cached.Fingerprint;
-                    }
+                    activeCache = Cache;
                 }
 
-                string fingerprint;
-                using (var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
-                using (var sha = SHA256.Create())
-                {
-                    byte[] hash = sha.ComputeHash(stream);
-                    var sb = new StringBuilder(16);
-                    for (int i = 0; i < 8; i++) sb.Append(hash[i].ToString("x2"));
-                    fingerprint = sb.ToString();
-                }
-
-                lock (Cache)
-                {
-                    Cache[path] = new CacheEntry
-                    {
-                        Length = info.Length,
-                        LastWriteUtcTicks = info.LastWriteTimeUtc.Ticks,
-                        Fingerprint = fingerprint,
-                    };
-                }
-
-                return fingerprint;
+                return activeCache.GetOrLoad(path, ComputeFileFingerprint, out _) ?? NoChart;
             }
             catch (Exception ex)
             {
@@ -88,14 +56,31 @@ namespace muse_dash_2_test
             }
         }
 
+        private static string ComputeFileFingerprint(string path)
+        {
+            using (var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+            using (var sha = SHA256.Create())
+            {
+                byte[] hash = sha.ComputeHash(stream);
+                char[] hex = new char[16];
+                for (int i = 0; i < 8; i++)
+                {
+                    byte b = hash[i];
+                    hex[i * 2] = LowerHexChars[b >> 4];
+                    hex[i * 2 + 1] = LowerHexChars[b & 0x0F];
+                }
+                return new string(hex);
+            }
+        }
+
         /// <summary>
         /// 메모리에 캐시된 모든 파일 지문(해시) 기록을 초기화합니다.
         /// </summary>
         public static void ClearCache()
         {
-            lock (Cache)
+            lock (CacheResetLock)
             {
-                Cache.Clear();
+                Cache = new FileStampCache<string>();
             }
         }
     }

@@ -74,5 +74,61 @@ namespace muse_dash_2_test.LogicTests
             Assert.True(HwaManifestLoader.TryParseManifestLine("곡제목 = https://example.com/a:b", out _, out var value));
             Assert.Equal("https://example.com/a:b", value);
         }
+
+        public static void LoadHwaManifest_PrefersInfoTxtAndRequiresHostIdentity()
+        {
+            string tempDir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "md2_manifest_test_" + System.Guid.NewGuid().ToString("N"));
+            System.IO.Directory.CreateDirectory(tempDir);
+            try
+            {
+                // 핵심 숙주 키(가져올곡/곡제목/아티스트)가 모두 비어 있으면 null
+                string infoPath = System.IO.Path.Combine(tempDir, "info.txt");
+                System.IO.File.WriteAllText(infoPath, "커스텀곡제목 = 테스트\n씬번호 = 5\n");
+                Assert.Null(HwaManifestLoader.LoadHwaManifest(tempDir));
+
+                // info.txt가 info1.txt(및 하위 폴더 txt)보다 우선이며, uid와 가져올곡(Title) 매핑 확인
+                string info1Path = System.IO.Path.Combine(tempDir, "info1.txt");
+                System.IO.File.WriteAllText(info1Path, "uid = 0-1\n가져올곡 = 차순위숙주\n커스텀곡제목 = 차순위\n");
+                System.IO.File.WriteAllText(infoPath, "uid = 0-0\n가져올곡 = 최우선숙주\n커스텀곡제목 = 최우선\n");
+
+                var loaded = HwaManifestLoader.LoadHwaManifest(tempDir);
+                Assert.NotNull(loaded);
+                Assert.Equal("0-0", loaded.Uid);
+                Assert.Equal("최우선숙주", loaded.Title);
+                Assert.Equal("최우선", loaded.CustomTitle);
+            }
+            finally
+            {
+                try { if (System.IO.Directory.Exists(tempDir)) System.IO.Directory.Delete(tempDir, true); }
+                catch (System.IO.IOException) { }
+            }
+        }
+
+        public static void LoadHwaManifest_PrefersRootOverAlphabeticallyEarlierSubfolderAndParsesCustomArtistAndRejectsNonFinite()
+        {
+            string tempDir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "md2_manifest_depth_" + System.Guid.NewGuid().ToString("N"));
+            string subDir = System.IO.Path.Combine(tempDir, "a_backup");
+            System.IO.Directory.CreateDirectory(subDir);
+            try
+            {
+                // 하위 폴더(a_backup/info.txt)가 알파벳순으로 앞서도 루트 info.txt가 우선 선택돼야 합니다.
+                System.IO.File.WriteAllText(System.IO.Path.Combine(subDir, "info.txt"), "uid = 0-1\n가져올곡 = 백업곡\n");
+                System.IO.File.WriteAllText(System.IO.Path.Combine(tempDir, "info.txt"),
+                    "uid = 0-2\n가져올곡 = 루트곡\n커스텀 곡 아티스트 = 테스트아티스트\ndelay = NaN\noffset = Infinity\n");
+
+                var loaded = HwaManifestLoader.LoadHwaManifest(tempDir);
+                Assert.NotNull(loaded);
+                Assert.Equal("0-2", loaded.Uid);
+                Assert.Equal("루트곡", loaded.Title);
+                Assert.Equal("테스트아티스트", loaded.CustomArtist);
+                Assert.Null(loaded.Delay);
+                Assert.Null(loaded.Offset);
+            }
+            finally
+            {
+                try { if (System.IO.Directory.Exists(tempDir)) System.IO.Directory.Delete(tempDir, true); }
+                catch (System.IO.IOException) { }
+            }
+        }
     }
 }

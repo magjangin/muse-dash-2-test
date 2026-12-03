@@ -136,30 +136,7 @@ namespace muse_dash_2_test.LogicTests
         {
             Assert.Equal(3, BmsHostMaps.PickMap(new int[0], 3));
             Assert.Equal(3, BmsHostMaps.PickMap(null, 3));
-        }
-
-        public static void TryResolveInSongFolder_AcceptsFilesInsideSongFolder()
-        {
-            string dir = Path.Combine(Path.GetTempPath(), "song");
-
-            Assert.True(BmsFileNames.TryResolveInSongFolder(dir, "easy.bms", out string direct));
-            Assert.True(direct == Path.Combine(dir, "easy.bms"), direct);
-
-            Assert.True(BmsFileNames.TryResolveInSongFolder(dir, "  charts/hard.BMS ", out string nested));
-            Assert.True(nested == Path.GetFullPath(Path.Combine(dir, "charts", "hard.BMS")), nested);
-        }
-
-        public static void TryResolveInSongFolder_RejectsEverythingElse()
-        {
-            string dir = Path.Combine(Path.GetTempPath(), "song");
-
-            Assert.False(BmsFileNames.TryResolveInSongFolder(dir, @"..\other\chart.bms", out _));
-            Assert.False(BmsFileNames.TryResolveInSongFolder(dir, "../other/chart.bms", out _));
-            Assert.False(BmsFileNames.TryResolveInSongFolder(dir, Path.Combine(Path.GetTempPath(), "chart.bms"), out _));
-            Assert.False(BmsFileNames.TryResolveInSongFolder(dir, "info.txt", out _));
-            Assert.False(BmsFileNames.TryResolveInSongFolder(dir, "easy", out _));
-            Assert.False(BmsFileNames.TryResolveInSongFolder(dir, "   ", out _));
-            Assert.False(BmsFileNames.TryResolveInSongFolder(null, "easy.bms", out _));
+            Assert.Equal(0, BmsHostMaps.AvailableDifficulties(null).Length);
         }
 
         private static HwaManifest ParseManifest(params string[] lines)

@@ -9,13 +9,16 @@ namespace muse_dash_2_test
     // BMS 한 줄을 토큰으로 해석하는 저수준 헬퍼 모음(정규식 매칭, 셀 폭/제로셀 판정, 주석 제거 등).
     public static partial class BmsParser
     {
-        private static readonly Regex HeaderBpmRegex = new Regex(@"^#BPM\s+(-?[0-9]+(?:\.[0-9]+)?)\s*$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+        private static readonly Regex HeaderBpmRegex = new Regex(@"^#BPM\s+([0-9]+(?:\.[0-9]+)?)\s*$", RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         // 표준 BMS는 "#BPM01 240"처럼 공백으로 값을 적습니다. 모드의 경고문과 BMS_PARSING.md도 그렇게 안내하므로
         // 공백 구분을 ':'/'=' 구분과 함께 받습니다. ':'와 '='만 받던 시절에는 이 줄이 일반 메타데이터로 새어 나가
         // 채널 08이 참조할 선언이 사라졌고, BPM 변경이 경고 없이 없던 일이 됐습니다.
-        private static readonly Regex BpmAliasRegex = new Regex(@"^#BPM([0-9A-Za-z]{2})(?:\s*[:=]\s*|\s+)(-?[0-9]+(?:\.[0-9]+)?)\s*$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
-        private static readonly Regex MeasureLineRegex = new Regex(@"^#(?<measure>\d{3})(?<channel>[0-9A-Fa-f]{2})\s*:\s*(?<data>[0-9A-Za-z\s]+)$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
-        private static readonly Regex MetadataRegex = new Regex(@"^#(?<key>[A-Za-z0-9_]+)\s+(?<value>.+)$", RegexOptions.Compiled);
+        private static readonly Regex BpmAliasRegex = new Regex(@"^#BPM([0-9A-Za-z]{2})(?:\s*[:=]\s*|\s+)([0-9]+(?:\.[0-9]+)?)\s*$", RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        private static readonly Regex MeasureLineRegex = new Regex(@"^#(?<measure>\d{3})(?<channel>[0-9A-Fa-f]{2})\s*:\s*(?<data>[0-9A-Za-z\s]+)$", RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        private static readonly Regex MeasureLengthLineRegex = new Regex(@"^#\d{3}02\s*:", RegexOptions.Compiled | RegexOptions.CultureInvariant);
+        private static readonly Regex MetadataRegex = new Regex(@"^#(?<key>[A-Za-z0-9_]+)\s+(?<value>.+)$", RegexOptions.Compiled | RegexOptions.CultureInvariant);
+
+        private static bool IsMeasureLengthLine(string line) => MeasureLengthLineRegex.IsMatch(line);
 
         private static bool TryParseHeaderBpm(string line, out float bpm)
         {
@@ -26,7 +29,8 @@ namespace muse_dash_2_test
                 return false;
             }
 
-            return float.TryParse(match.Groups[1].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out bpm);
+            return float.TryParse(match.Groups[1].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out bpm)
+                && float.IsFinite(bpm);
         }
 
         private static bool TryParseBpmAlias(string line, out string key, out float bpm)
@@ -41,7 +45,8 @@ namespace muse_dash_2_test
             }
 
             key = match.Groups[1].Value.ToUpperInvariant();
-            return float.TryParse(match.Groups[2].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out bpm);
+            return float.TryParse(match.Groups[2].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out bpm)
+                && float.IsFinite(bpm);
         }
 
         private static bool TryParseMetadata(string line, out string key, out string value)
@@ -120,11 +125,18 @@ namespace muse_dash_2_test
                 }
 
                 string rawKey = key.Substring(3);
-                // BMS #WAVxx (2자리) 또는 #WAVxxx (3자리) 36진수 슬롯만 셀 폭에 반영합니다.
-                // #WAVLIST / #WAVEXT / #WAVCMD 같은 확장 지시어는 슬롯이 아니므로 건너뜁니다.
-                if ((rawKey.Length == 2 || (rawKey.Length == 3 && !IsReservedWavDirectiveSuffix(rawKey)))
-                    && IsBase36Id(rawKey)
-                    && rawKey.Length > width)
+                // BMS 표준에서 WAV 키는 2자리 또는 3자리 영숫자(Base36)입니다.
+                // #WAVETABLE 등 WAV로 시작하는 임의의 비-WAV 헤더 키로 인해 셀 폭이 4 이상으로 오판되는 것을 방지합니다.
+                if (rawKey.Length != 2 && rawKey.Length != 3)
+                {
+                    continue;
+                }
+                if (!IsAlphanumeric(rawKey))
+                {
+                    continue;
+                }
+
+                if (rawKey.Length > width)
                 {
                     width = rawKey.Length;
                 }
@@ -133,21 +145,11 @@ namespace muse_dash_2_test
             return width;
         }
 
-        private static bool IsReservedWavDirectiveSuffix(string rawKey)
+        private static bool IsAlphanumeric(string str)
         {
-            return string.Equals(rawKey, "EXT", StringComparison.OrdinalIgnoreCase)
-                || string.Equals(rawKey, "CMD", StringComparison.OrdinalIgnoreCase);
-        }
-
-        private static bool IsBase36Id(string text)
-        {
-            for (int i = 0; i < text.Length; i++)
+            for (int i = 0; i < str.Length; i++)
             {
-                char ch = text[i];
-                bool ok = (ch >= '0' && ch <= '9')
-                    || (ch >= 'A' && ch <= 'Z')
-                    || (ch >= 'a' && ch <= 'z');
-                if (!ok) return false;
+                if (!char.IsLetterOrDigit(str[i])) return false;
             }
             return true;
         }
@@ -172,6 +174,22 @@ namespace muse_dash_2_test
                 return string.Empty;
             }
 
+            // 표준 BMS 마디 데이터는 이미 공백 없는 대문자 영숫자([0-9A-Z])이므로, 그대로면 StringBuilder·문자열 할당을 건너뜁니다.
+            bool alreadyNormalized = true;
+            for (int i = 0; i < data.Length; i++)
+            {
+                char ch = data[i];
+                if (!((ch >= '0' && ch <= '9') || (ch >= 'A' && ch <= 'Z')))
+                {
+                    alreadyNormalized = false;
+                    break;
+                }
+            }
+            if (alreadyNormalized)
+            {
+                return data;
+            }
+
             var builder = new StringBuilder(data.Length);
             for (int i = 0; i < data.Length; i++)
             {
@@ -183,13 +201,6 @@ namespace muse_dash_2_test
             }
 
             return builder.ToString();
-        }
-
-        /// <summary>줄 전체가 주석('//' 또는 ';'로 시작)인지 판정합니다. 앞뒤 공백을 걷어 낸 줄을 넘겨 주세요.</summary>
-        private static bool IsCommentLine(string trimmedLine)
-        {
-            return trimmedLine.StartsWith("//", StringComparison.Ordinal)
-                || trimmedLine.StartsWith(";", StringComparison.Ordinal);
         }
 
         /// <summary>
