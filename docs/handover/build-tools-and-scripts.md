@@ -9,7 +9,7 @@
 | 대상 | 명령 | 비고 |
 |---|---|---|
 | **모드 빌드 & 배포** | `dotnet build "muse dash 2 test/muse dash 2 test.csproj"` | `$(GamePath)\Mods\muse-dash-2-custom-chart.dll` 자동 배포 (`[AutoDeploy] Successfully deployed` 로그로 확인) |
-| **배포 없이 컴파일만 확인** | `dotnet build "muse dash 2 test/muse dash 2 test.csproj" -p:SkipDeploy=true` | 다른 게임 경로로 컴파일만 확인할 때 필수 (1편 `Mods`에 2편 DLL 배포 방지) |
+| **배포 없이 컴파일만 확인** | `dotnet build "muse dash 2 test/muse dash 2 test.csproj" -p:SkipDeploy=true` | 다른 게임 경로로 컴파일만 확인할 때 필수 (1편 `Mods`에 2편 DLL 배포 방지). 2편 출시 전에는 `-p:GamePath="H:\muse dash hwa"`도 함께 줍니다. 빼면 기본 경로 `H:\muse dash 2 hwa`가 없어 오류 47개(2026-12-07 실측) |
 | **로직 테스트 (267개)** | `dotnet run --project "muse dash 2 test.LogicTests/muse dash 2 test.LogicTests.csproj"` | 게임 경로 불필요 (`AccuracyMathTests`, `AgingCurveAnalyzerTests`, `TextFileDecoderTests` 등 267개 통과, 2026-12-03 기준) |
 | **SignatureDumper** | `dotnet build SignatureDumper/SignatureDumper.csproj -f net8.0` | 독립 콘솔 툴 (`net472` / `net8.0` 멀티타깃) |
 | **RetargetScanner** | `dotnet build RetargetScanner/RetargetScanner.csproj` | 독립 콘솔 툴 (`net8.0`), 덤프를 수동 검색하기 전 `RetargetScanner check` 보고서부터 확인 |
