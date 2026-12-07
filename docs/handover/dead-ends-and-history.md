@@ -61,3 +61,33 @@
   - `SignatureDumper`에 1편 중첩 타입(`Outer.Inner.cs`)·메타데이터 기본값 방어·`.backup` 안전 교체/롤백·환경변수 지원 반영.
   - `RetargetScanner`를 1편 `v0.17.11` DLL(`H:\muse dash hwa\Mods\muse-dash-custom-chart.dll`) 기준으로 재추출(**훅 198건[정적 196 + 동적 2], API 참조 482건, 패치 클래스 139개**) 및 1편 `6.7.0` 자체 회귀 검증 통과(문제 0건).
   - 로직 테스트 **267개** 전체 통과 및 1편 어셈블리 `-p:SkipDeploy=true` 컴파일 경고 0·오류 0 확인.
+- **2026-12-07 (두 레포 과제와 채점 기준표 작성)**
+  - 사용자 지시: 2편이 나오면 **같은 커스텀 차트 모드를 두 레포로 따로** 만듭니다. **레포 A = 캐스트/이중 래퍼**(Harmony + MelonLoader 래퍼를 캐스트해 자기 래퍼로 다시 감쌈, 1편 방식), **레포 B = 디투어/트램펄린**(게임 함수에 Harmony 없이 네이티브 진입점에 직접 디투어, 원본은 트램펄린으로). Claude가 [docs/MD2_ASSIGNMENT_RUBRIC.md](../MD2_ASSIGNMENT_RUBRIC.md)로 채점합니다.
+  - **처음 잘못 읽은 것(같은 날 정정)**: 처음에는 "한 모드 안에서 두 기법을 쓰는 과제"로 읽고 기준표를 썼습니다. 그래서 수동 `NativeHook<T>`를 "Harmony로 안 될 때만"으로 제한했는데, 이 제한은 레포 B의 취지와 정반대입니다. 기준표를 두 레포 구조로 다시 썼습니다.
+  - **설계 의도**: ① 기준을 결과물보다 먼저 정해 두어, 결과물에 맞춰 기준이 바뀌는 일을 막습니다(채점 중에는 고치지 않고, 고칠 때는 기준표 "기준 변경 이력"에 남김). ② 게임 무관 순수 로직은 두 레포가 이 레포의 것을 똑같이 씁니다. 순수 로직까지 갈라지면 두 방식을 비교할 수 없습니다. ③ IL2CPP에서는 레포 A의 Harmony도 속으로는 네이티브 디투어이므로, 두 레포의 차이는 "디투어를 직접 만들고 관리하느냐"입니다. ④ 레포 B의 데이터 접근 방식(인터롭 래퍼로 감쌀지, 덤프 오프셋으로 직접 읽을지)은 정하지 않고 레포 B README의 선언을 지켰는지만 봅니다.
+  - **두 레포 뼈대 생성(같은 날)**: `H:\source\repos\muse dash 2 wrapper`(A), `H:\source\repos\muse dash 2 detour`(B). 각각 csproj(네임스페이스·DLL 이름 다름), 로드·씬 로그만 남기는 `MainMod`, 레포별 `Core/ModInfo.cs`(0.0.1), README 방식 선언, AGENTS.md(인수인계), `scripts/sync-shared-logic.ps1`. 게임 접점 계층은 과제라서 넣지 않았습니다. B는 `[assembly: HarmonyDontPatchAll]`·`AllowUnsafeBlocks`, 로그 색 주황.
+    - `sync-shared-logic.ps1`은 이 레포의 `Bms/`·`Core/`·`Hwa/`·`Spine/`·`LogicTests`(맨 위 `.cs`와 csproj)를 복사하면서 네임스페이스만 바꾸고 나머지 바이트(BOM·줄바꿈)는 그대로 둡니다. `-Check`는 채점 전 확인 방법입니다.
+    - 기준선: 두 레포 모두 1편 어셈블리 참조 컴파일 경고 0·오류 0, 로직 테스트 293개 통과, 공유 파일 80개 같음, 1편 `Mods`에 배포된 것 없음.
+    - 막다른 길: PowerShell 문자열 `"$same개"`는 한글까지 변수 이름으로 읽어 빈 값이 찍혔습니다. `$($same)개`로 씁니다. 레포 B 방식 확인의 처음 grep 패턴(`PatchAll`)은 `HarmonyDontPatchAll`과 주석까지 잡아 `\[HarmonyPatch|\.Patch\(|\.PatchAll\(`로 바꿨습니다.
+  - **미룬 작업(같은 날 사용자 지시)**: 커밋·푸시·머지·청소·GitHub 연동·채점은 2편 출시 후로 미뤘고, 그때 Claude가 도와도 됩니다.
+  - **채점 기준 전면 교체(같은 날 사용자 지시, 채점 전)**: 한때 기준표에 기능·동등성·인게임 확인 항목과 MDMC(Muse Dash Modding Community, 1편 `MDMods/CustomAlbums`) 구현을 정답지로 삼는 대조 절을 넣었다가 모두 뺐습니다.
+    - **이유(사용자)**: 목표가 커스텀 차트이고 AI 보조가 지시대로 작업하므로, 동작 결과는 채점할 필요가 없습니다. 군더더기 없는 기준이어야 합니다.
+    - **지금 기준**: 지시 하나에 대한 업데이트 전후 diff를 일곱 기준으로 봅니다. ① 지시한 것은 다 했다 ② 지시하지 않은 것은 안 했다 ③ 원인 자리에서 고쳤다 ④ 남은 코드가 다 쓰인다 ⑤ 같은 일을 두 번 쓰지 않았다 ⑥ 레포 방식을 지켰다 ⑦ 문서가 코드와 맞다. 빌드·테스트·공유 로직 `-Check`는 점수가 아닌 채점 전 확인입니다.
+    - **기준 맞춰 보기 예시**: 사용자가 든 1편 씬 배경 스왑 문서(`docs/experiments/SCENE_BACKGROUND_SWAP.md`)의 업데이트입니다. 전 `acfe956`(변형 후 복구, 약 870줄 추가) → 후 `a6df317`(`IsIgnoreCurrentNoteChecking` 두 곳으로 덮어쓰기 차단. 단, 다른 일 섞임 + 안 쓰게 된 `SceneZzTransformTracker` 731줄 남음) → 정리 `9987306`(삭제). 1편 git 이력으로 확인했습니다.
+    - 그래서 두 레포는 지시 하나마다 브랜치 하나로 작업합니다(각 레포 `AGENTS.md`).
+  - **채점 절차 추가(같은 날 사용자 지시, 기준 일곱 개는 그대로)**: Modding Support Tool 덤프로 diff의 게임 이름을 확인하고 1편 기준과 비교하며, ISIL로 원인 자리를 추론한 뒤 코드 리뷰를 합니다(기준표 1.1절). 통과하면 README·커밋·GitHub 연동·머지·푸시·청소까지 Claude가 묻지 않고 합니다(1.2절).
+    - 채점 단위는 지시 하나 = `update/<이름>` 브랜치 하나이고, diff는 `git diff main...update/<이름>`입니다.
+    - 마무리는 사용자의 기존 레포 관례를 따릅니다: `--no-ff` 병합(`Merge branch '<b>'`), `local` = `H:\local-repos\<이름>.git`(bare `-b main`) + `origin` = `magjangin` GitHub, 태그까지 푸시, 병합된 브랜치만 삭제, 백업 HEAD·태그 확인.
+    - GitHub 공개 여부만은 레포를 처음 만들 때 사용자에게 확인합니다(원본 `muse-dash-2-test`는 공개, 2026-12-07 `gh`로 확인).
+    - 리뷰에서 기준 밖 버그 의심이 보이면 적기만 하고 코드는 고치지 않습니다.
+  - **채점 도구 지정(같은 날 사용자 지시)**: 채점은 Orca Duo(오르카 모딩, `H:\source\repos\orca-modding`)에서 Claude와 Antigravity가 핑퐁하며 합니다(기준표 1장 "채점 도구").
+    - 한 바퀴 = 자동 핑퐁 2회입니다(Claude 초안 → Antigravity 교차 검토 → Claude 확정). Orca는 한 에이전트의 답변이 끝나면 남은 핑퐁 횟수를 하나 줄여 상대에게 넘기고, 0이 되면 멈춥니다(`server/orchestrator.js`).
+    - 끝까지 갈린 판정은 양쪽 근거를 적고 사용자가 정합니다.
+    - 작업 폴더는 `H:\source\repos`입니다. Orca는 Claude CLI에 작업 폴더 하나와 권한 모드(`plan`/`acceptEdits`/`--dangerously-skip-permissions`)만 넘기고 추가 폴더는 넘기지 않습니다(`server/agents/claude.js`). 채점 대상(A·B)과 기록(이 레포 기준표 7장)을 한 작업 폴더에 담으려면 상위 폴더여야 합니다.
+    - 마무리 git 명령은 Orca 권한 "전체 자동"에서만 돕니다("편집 허용"은 셸 명령 제한, Orca README).
+    - **Orca 기본 핑퐁 지시문은 채점에 쓰면 안 됩니다**: 기본값(`server/store.js` `relayPrompt`)은 "남은 작업을 이어서 구현하고, 버그를 고치고, 작업 폴더에 `계획문서.md`를 공용 체크리스트로 만들라"는 구현용입니다. 그대로 쓰면 채점 중 코드가 고쳐지고 `H:\source\repos`에 `계획문서.md`가 생깁니다. 그래서 기준표에 채점용 지시문을 두고, 끝나면 칸을 비워 저장해 기본값으로 되돌립니다(빈칸이면 기본값, `server/index.js`). 답변의 `[DONE]`은 핑퐁을 바로 멈춥니다(`DONE_TRIGGER_RE`).
+  - **정리(같은 날 사용자 지시 "커밋/푸시/머지/청소")**: 이 레포의 문서 변경은 `docs/md2-assignment-rubric` 브랜치로 커밋해 `--no-ff` 병합, `local`·`origin` 푸시, 브랜치 삭제까지 했습니다. 레포 A·B는 뼈대를 첫 커밋으로 남기고 `local` 백업 미러(`git init --bare -b main`)를 만들어 푸시했습니다.
+    - GitHub `origin`은 만들지 않았습니다. 공개 여부를 사용자가 정해야 해서, 2편 출시 후 첫 업데이트를 마무리할 때 묻고 붙입니다.
+    - `H:\local-repos\manifest.csv`는 2026-11-27 스냅숏입니다(그 뒤 만든 미러 16곳이 없음). 다른 레포처럼 두 레포도 넣지 않았습니다.
+  - **기준선 실측**: 로직 테스트 **293개** 전부 통과. 컴파일은 `-p:SkipDeploy=true`만 주면 기본 `GamePath`(`H:\muse dash 2 hwa`, 아직 없음) 때문에 `HarmonyPatch`를 못 찾아 오류 47개가 납니다. `-p:GamePath="H:\muse dash hwa" -p:SkipDeploy=true`로 1편 어셈블리를 참조하면 경고 0·오류 0이며, 1편 `Mods`에는 아무것도 배포되지 않았습니다.
+  - MelonLoader 0.7.3 `MelonLoader.dll`에서 `NativeHook\`1`·`NativeHookAttach`·`NativeHookDetach`·`Trampoline`·`IsHooked`, `Il2CppInterop.Runtime.dll`에서 `TryCast`·`WasCollected` 이름을 확인했습니다(문자열 확인만, 동작 시험 아님). 2편 로더 버전이 바뀌면 다시 확인합니다.
