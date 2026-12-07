@@ -27,6 +27,7 @@
 | 기능 이식 | [docs/MD2_PLAYBOOK.md](docs/MD2_PLAYBOOK.md) | 기능별 결정표, 이식 루프, 확인 신호, 실측 기록 |
 | 데모/이벤트 | [docs/MD2_DEMO_EVENT_CHECKLIST.md](docs/MD2_DEMO_EVENT_CHECKLIST.md) | 데모·체험 이벤트 빌드 점검 절차 |
 | 안드로이드 | [docs/MD2_ANDROID_PORT_GUIDE.md](docs/MD2_ANDROID_PORT_GUIDE.md) | PC 완성 후 Frida Gadget 이식 가이드 및 Dead Ends |
+| 1편 캐릭터 포팅 | [docs/MD2_MD1_CHARACTER_PORTING.md](docs/MD2_MD1_CHARACTER_PORTING.md) | Spine 기반 1편→2편 캐릭터 외형·애니메이션·음성·슬롯 포팅 가능성 및 실측 체크리스트 |
 | 1편 리타겟 | [docs/md1-retarget/hooks.tsv](docs/md1-retarget/hooks.tsv) | 1편 v0.17.11 훅 198건 ([api-refs.tsv](docs/md1-retarget/api-refs.tsv) 482건, [patch-files.tsv](docs/md1-retarget/patch-files.tsv) 139개) |
 | 설계·보존 | [docs/handover/architecture-and-rationale.md](docs/handover/architecture-and-rationale.md) | 경로 동기화, `PatchInstaller`/`RetargetScanner`/`CallProbe` 설계, 차트·판정·선이식, 3단계 DRM 우회 |
 | 이력·Dead Ends | [docs/handover/dead-ends-and-history.md](docs/handover/dead-ends-and-history.md) | 막다른 길 7건, 2026-10-27~12-03 감사·검증·원복·동기화 이력 |

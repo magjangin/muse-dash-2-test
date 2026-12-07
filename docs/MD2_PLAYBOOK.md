@@ -187,3 +187,15 @@ grep -E "PatchInstaller|PatchHealth|\[Scene\]|trampoline|Exception|Error" "H:/mu
 | 2편 없이 컴파일만 | `-p:GamePath="H:\muse dash hwa" -p:SkipDeploy=true` 추가 |
 | 본문(ISIL) | 체크리스트 4장 Cpp2IL |
 | 함수 하나 의사코드 | `H:\source\repos\rea-hwa\tools\pe_slice.py --dll "<GameAssembly.dll>" --rva <RVA> --out <조각.dll>` → REA `open_binary`(ghidra) → `procedure_pseudo_code`. RVA는 `ilspycmd -t <타입>`으로 `cpp2il_out`에서 |
+
+---
+
+## 8. 2편 전용 아이디어·추가 기능 후보
+
+출시 후 핵심 커스텀 차트·보존 기능이 안정화된 뒤 검토할 2편 전용 아이디어입니다(2026-12-07 기록).
+
+- **왼쪽 상단 6하트 HUD 숨김 + 1편식 `250` 체력바 복원**: 2편 배틀 HUD의 왼쪽 상단 하트 6개 컨테이너를 비활성화(`SetActive(false)` 또는 `CanvasGroup.alpha = 0`)하고, 캐릭터 머리 위에 1편 스타일의 초록 체력바 + `250` 숫자 오버레이를 표시.
+  - 내부 로직 선택지: (A) 피격·회복·사망 판정을 Harmony로 가로채 실제 `HP = 250` 체계(캐릭터별 최대 하트 수에 비례한 `200/250/300` 확장 옵션 포함)로 동작, (B) 게임 내부 하트 판정은 유지하고 남은 하트 비율만 `0~250`으로 환산 표시.
+- **숨긴 상단 하트 자리에 `made in 화영왕` 시그니처 배지 표시**: 하트 6개 컨테이너의 `RectTransform` 위치·앵커를 그대로 재사용해 `made in 화영왕` 텍스트(게임 내 한글 폰트) 또는 투명 PNG 배지(`tag_icon.png`와 동일한 내장 리소스 + 외부 교체 구조)를 배치.
+- **1편 캐릭터 포팅**: Spine 기반 외형 덮어쓰기 → 애니메이션 매핑·보이스 → 독립 슬롯/스킬 재현 3단계 전략. 상세 분석은 [MD2_MD1_CHARACTER_PORTING.md](MD2_MD1_CHARACTER_PORTING.md) 참고.
+- 위 HUD·커스터마이징 기능들은 `ModConfig`에서 개별 ON/OFF 가능하도록 설계.
