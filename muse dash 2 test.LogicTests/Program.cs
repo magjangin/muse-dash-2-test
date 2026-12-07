@@ -32,11 +32,19 @@ namespace muse_dash_2_test.LogicTests
                 {
                     failures.Add($"{name}: {ex.InnerException.Message}");
                     Console.WriteLine($"[FAIL] {name} - {ex.InnerException.Message}");
+                    if (ex.InnerException is not AssertionException && !string.IsNullOrEmpty(ex.InnerException.StackTrace))
+                    {
+                        Console.WriteLine(ex.InnerException.StackTrace);
+                    }
                 }
                 catch (Exception ex)
                 {
                     failures.Add($"{name}: {ex.Message}");
                     Console.WriteLine($"[FAIL] {name} - {ex.Message}");
+                    if (ex is not AssertionException && !string.IsNullOrEmpty(ex.StackTrace))
+                    {
+                        Console.WriteLine(ex.StackTrace);
+                    }
                 }
             }
 
@@ -71,12 +79,22 @@ namespace muse_dash_2_test.LogicTests
             foreach (var type in types)
             {
                 var allCandidateMethods = type
-                    .GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.DeclaredOnly)
+                    .GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance | BindingFlags.DeclaredOnly)
                     .Where(method => !method.IsSpecialName)
                     .OrderBy(method => method.MetadataToken);
 
                 foreach (var candidate in allCandidateMethods)
                 {
+                    if (!candidate.IsStatic)
+                    {
+                        if (candidate.IsPublic)
+                        {
+                            throw new InvalidOperationException(
+                                $"[ERROR] 테스트 메서드 '{type.Name}.{candidate.Name}'가 static이 아닙니다. 테스트 클래스의 메서드는 static으로 작성하세요.");
+                        }
+                        continue;
+                    }
+
                     int paramCount = candidate.GetParameters().Length;
 
                     // public static void Foo(int)처럼 매개변수 있는 메서드를 테스트로 잘못 작성했을 때도

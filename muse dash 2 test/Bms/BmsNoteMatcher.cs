@@ -113,7 +113,7 @@ namespace muse_dash_2_test
                     }
 
                     // ❷ 샌드백(멀티히트) 시작 및 끝 매칭 처리
-                    if (isSandbag)
+                    else if (isSandbag)
                     {
                         if (activeSandbagStart == null)
                         {

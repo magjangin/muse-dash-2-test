@@ -1,6 +1,6 @@
 # muse dash 2 test — Project Instructions
 
-*Muse Dash 2* 커스텀 차트·보존 모드 (`v0.0.2` 선이식 뼈대, 2026-12-03 테스트 267개 통과).
+*Muse Dash 2* 커스텀 차트·보존 모드 (`v0.0.2` 선이식 뼈대, 2026-12-06 테스트 293개 통과).
 - **게임 버전·런타임**: 미확정 (2027년 여름 목표 — 지스타 2026 현장 후기 제보, 2026-12-25 보도 사실상 무산, 근거: [docs/MD2_LAUNCH_CHECKLIST.md](docs/MD2_LAUNCH_CHECKLIST.md)). 출시일에 Steam Build ID·Depot/Manifest ID를 기록하고 독립 사본 `H:\muse dash 2 hwa`(예정) 사용. (1편 기준: `reference/md1-6.7.0-signatures/`, Il2Cpp · Unity `2019.4.41f1` · MelonLoader `0.7.3`)
 
 ## 핵심 불변 규칙 (Always-On Invariants)
@@ -16,7 +16,7 @@
 
 - **모드 빌드 & 배포**: `dotnet build "muse dash 2 test/muse dash 2 test.csproj"` → `$(GamePath)\Mods\muse-dash-2-custom-chart.dll` (`[AutoDeploy] Successfully deployed`)
 - **컴파일만 확인**: `dotnet build "muse dash 2 test/muse dash 2 test.csproj" -p:SkipDeploy=true`
-- **로직 테스트 (267개)**: `dotnet run --project "muse dash 2 test.LogicTests/muse dash 2 test.LogicTests.csproj"` (게임 경로 불필요)
+- **로직 테스트 (293개)**: `dotnet run --project "muse dash 2 test.LogicTests/muse dash 2 test.LogicTests.csproj"` (게임 경로 불필요)
 - **독립 콘솔 툴**: `dotnet build SignatureDumper/SignatureDumper.csproj -f net8.0` / `dotnet build RetargetScanner/RetargetScanner.csproj`
 
 ## 문서 라우팅 테이블

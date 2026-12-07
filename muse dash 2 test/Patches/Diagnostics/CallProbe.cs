@@ -77,7 +77,7 @@ namespace muse_dash_2_test
             }
             catch (Exception ex)
             {
-                if (ModLogger.VerboseEnabled) ModLogger.Verbose($"[CallProbe] 기록 실패: {ex.Message}");
+                if (ModLogger.CurrentLogLevel >= ModLogLevel.Verbose) ModLogger.Verbose($"[CallProbe] 기록 실패: {ex.Message}");
             }
         }
 

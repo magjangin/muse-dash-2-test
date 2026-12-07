@@ -32,6 +32,10 @@
     <Compile Include="..\muse dash 2 test\Core\GameVersionCheck.cs" Link="UnderTest\%(Filename)%(Extension)" />
     <Compile Include="..\muse dash 2 test\Core\AccuracyMath.cs" Link="UnderTest\%(Filename)%(Extension)" />
     <Compile Include="..\muse dash 2 test\Core\AgingCurveAnalyzer.cs" Link="UnderTest\%(Filename)%(Extension)" />
+    <Compile Include="..\muse dash 2 test\Core\AgingCurveModels.cs" Link="UnderTest\%(Filename)%(Extension)" />
+    <Compile Include="..\muse dash 2 test\Core\CustomQuizQuestionParser.cs" Link="UnderTest\%(Filename)%(Extension)" />
+    <Compile Include="..\muse dash 2 test\Core\EmbeddedResource.cs" Link="UnderTest\%(Filename)%(Extension)" />
+    <Compile Include="..\muse dash 2 test\Core\LogFormatRules.cs" Link="UnderTest\%(Filename)%(Extension)" />
     <Compile Include="..\muse dash 2 test\Core\ForcePerfectRules.cs" Link="UnderTest\%(Filename)%(Extension)" />
     <Compile Include="..\muse dash 2 test\Core\JudgmentBarRules.cs" Link="UnderTest\%(Filename)%(Extension)" />
     <Compile Include="..\muse dash 2 test\Core\CustomRecordStore.Serialization.cs" Link="UnderTest\%(Filename)%(Extension)" />

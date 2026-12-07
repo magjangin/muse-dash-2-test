@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 
 namespace muse_dash_2_test
 {
@@ -15,11 +16,14 @@ namespace muse_dash_2_test
         {
             if (index < 0) throw new ArgumentOutOfRangeException(nameof(index));
             // 앨범 UID(1999-0)와의 충돌 방지를 위해 곡 인덱스는 1부터 시작하게 합니다.
-            return VirtualSongPrefix + (index + 1);
+            return VirtualSongPrefix + (index + 1).ToString(CultureInfo.InvariantCulture);
         }
 
         public static bool IsVirtualSong(string uid) =>
-            !string.IsNullOrEmpty(uid) && uid.StartsWith(VirtualSongPrefix, StringComparison.Ordinal) && !string.Equals(uid, AlbumUid, StringComparison.Ordinal);
+            !string.IsNullOrEmpty(uid)
+            && uid.Length > VirtualSongPrefix.Length
+            && uid.StartsWith(VirtualSongPrefix, StringComparison.Ordinal)
+            && !string.Equals(uid, AlbumUid, StringComparison.Ordinal);
 
         public static bool IsVirtualContent(string uid) =>
             !string.IsNullOrEmpty(uid) && uid.StartsWith(VirtualSongPrefix, StringComparison.Ordinal);

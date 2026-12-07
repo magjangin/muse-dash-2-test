@@ -40,7 +40,7 @@ namespace muse_dash_2_test
             }
             if (key == AlbumUidKey || key == MusicUidKey)
             {
-                return CustomContentIds.IsVirtualContent(valueText);
+                return CustomContentIds.IsVirtualContent(valueText.Trim());
             }
             return false;
         }

@@ -248,11 +248,61 @@ namespace muse_dash_2_test.LogicTests
             Assert.True(AgingCurveAnalyzer.IsStarLevelEligible(" 6 ", 0, out int s6Trim) && s6Trim == 6);
             Assert.True(AgingCurveAnalyzer.IsStarLevelEligible("", 6, out int s6Num) && s6Num == 6);
 
-            Assert.False(AgingCurveAnalyzer.IsStarLevelEligible("7", 7, out int s7) && s7 == 7);
+            Assert.False(AgingCurveAnalyzer.IsStarLevelEligible("7", 7, out int s7));
+            Assert.Equal(7, s7);
             Assert.False(AgingCurveAnalyzer.IsStarLevelEligible("11", 11, out _));
             Assert.False(AgingCurveAnalyzer.IsStarLevelEligible("?", 0, out _));
             Assert.False(AgingCurveAnalyzer.IsStarLevelEligible("", 0, out _));
             Assert.False(AgingCurveAnalyzer.IsStarLevelEligible("-1", -1, out _));
+        }
+
+        public static void HandlesNullSamplesMissPenaltyChordBurstAndAutoWithForcePerfect()
+        {
+            // 1) Samples == null 일 때 표본 부족으로 안전하게 처리
+            var nullReport = AgingCurveAnalyzer.Analyze(new AgingCurveInput { Samples = null });
+            Assert.True(nullReport.IsInsufficientSamples);
+            Assert.Equal(0, nullReport.SampleCount);
+
+            // 2) 동시타(time == prevTime)가 섞여도 연타 버스트 카운트가 누락되지 않음
+            var burstSamples = new List<AgingHitSample>();
+            for (int i = 0; i < 12; i++)
+            {
+                float t = 1.0f + (i * 0.1f);
+                burstSamples.Add(new AgingHitSample(t, 2f, AgingHitGrade.Perfect));
+                burstSamples.Add(new AgingHitSample(t, -2f, AgingHitGrade.Perfect)); // 동시타
+            }
+            var burstReport = AgingCurveAnalyzer.Analyze(new AgingCurveInput
+            {
+                Samples = burstSamples,
+                TotalPerfect = 24,
+                Accuracy = 1.0f,
+                IsAllPerfect = true,
+            });
+            Assert.True(burstReport.UsedBurstMetric);
+            Assert.True(burstReport.BurstScore >= 80, $"동시타 버스트 점수 부족: {burstReport.BurstScore}");
+
+            // 3) Miss 포함 판정 vs FC
+            var missReport = AgingCurveAnalyzer.Analyze(new AgingCurveInput
+            {
+                Samples = burstSamples,
+                TotalPerfect = 24,
+                TotalMiss = 5,
+                Accuracy = 0.82f,
+                IsFullCombo = false,
+                IsAllPerfect = false,
+            });
+            Assert.True(missReport.OverallScore < burstReport.OverallScore);
+
+            // 4) UsedAutoPlay && UsedForcePerfect 둘 다 켜진 경우 AutoPlay가 우선되며 ForcePerfect 플래그도 유지
+            var bothReport = AgingCurveAnalyzer.Analyze(new AgingCurveInput
+            {
+                Samples = burstSamples,
+                UsedAutoPlay = true,
+                UsedForcePerfect = true,
+                Accuracy = 1.0f,
+            });
+            Assert.True(bothReport.IsAutoPlayDetected);
+            Assert.True(bothReport.IsForcePerfectDetected);
         }
     }
 }

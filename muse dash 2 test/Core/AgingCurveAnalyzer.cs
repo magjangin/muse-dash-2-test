@@ -4,84 +4,6 @@ using System.Globalization;
 
 namespace muse_dash_2_test
 {
-    public enum AgingHitGrade
-    {
-        Cool = 2,
-        Great = 3,
-        Perfect = 4,
-    }
-
-    /// <summary>
-    /// 한 번의 노트 타격에서 수집한 타이밍·등급 표본입니다.
-    /// </summary>
-    public readonly struct AgingHitSample
-    {
-        public float NoteTimeSec { get; }
-        public float OffsetMs { get; }
-        public AgingHitGrade Grade { get; }
-
-        public AgingHitSample(float noteTimeSec, float offsetMs, AgingHitGrade grade)
-        {
-            NoteTimeSec = noteTimeSec;
-            OffsetMs = offsetMs;
-            Grade = grade;
-        }
-    }
-
-    /// <summary>
-    /// 에이징 커브 진단 분석기에 전달하는 판정·표본 입력입니다.
-    /// </summary>
-    public sealed class AgingCurveInput
-    {
-        public IReadOnlyList<AgingHitSample> Samples { get; set; }
-        public int TotalPerfect { get; set; } = -1;
-        public int TotalGreat { get; set; } = -1;
-        public int TotalCool { get; set; } = -1;
-        public int TotalMiss { get; set; } = -1;
-        public float Accuracy { get; set; } = float.NaN;
-        public bool IsFullCombo { get; set; }
-        public bool IsAllPerfect { get; set; }
-        public bool UsedAutoPlay { get; set; }
-        public bool UsedForcePerfect { get; set; }
-    }
-
-    /// <summary>
-    /// 에이징 커브 진단서 결과 모델입니다.
-    /// </summary>
-    public sealed class AgingCurveReport
-    {
-        public bool IsSpecialResult { get; set; }
-        public bool IsAutoPlayDetected { get; set; }
-        public bool IsForcePerfectDetected { get; set; }
-        public bool IsInsufficientSamples { get; set; }
-
-        public int PhysicalAge { get; set; }
-        public string AgeDisplay { get; set; }
-        public string RankGrade { get; set; }
-        public string DiagnosisTitle { get; set; }
-        public string DoctorNote { get; set; }
-
-        public int OverallScore { get; set; }
-        public int ReactionScore { get; set; }
-        public int PrecisionScore { get; set; }
-        public int StaminaScore { get; set; }
-        public int BurstScore { get; set; }
-
-        public int SampleCount { get; set; }
-        public int EarlyCount { get; set; }
-        public int JustCount { get; set; }
-        public int LateCount { get; set; }
-
-        public float MeanOffsetMs { get; set; }
-        public float MeanAbsOffsetMs { get; set; }
-        public float StdDevMs { get; set; }
-        public float UnstableRate { get; set; }
-        public float StaminaDeltaMs { get; set; }
-        public float BurstRatioOrAccuracy { get; set; }
-        public bool UsedBurstMetric { get; set; }
-        public float DisplayAccuracyPercent { get; set; }
-    }
-
     /// <summary>
     /// 게임 비의존 순수 에이징 커브 분석 엔진입니다.
     /// 타격 오차 편향, 분산(UR), 후반부 지구력 저하, 고밀도 연타 처리력을 종합해 피지컬 나이와 진단명을 산출합니다.
@@ -193,7 +115,7 @@ namespace muse_dash_2_test
 
             if (safeInput.UsedAutoPlay)
             {
-                return BuildAutoPlayReport(sorted.Count, stats, displayAccuracy);
+                return BuildAutoPlayReport(sorted.Count, stats, displayAccuracy, safeInput.UsedForcePerfect);
             }
 
             if (sorted.Count < MinimumSampleCount)
@@ -253,13 +175,13 @@ namespace muse_dash_2_test
             };
         }
 
-        private static AgingCurveReport BuildAutoPlayReport(int sampleCount, SampleStats stats, float displayAccuracy)
+        private static AgingCurveReport BuildAutoPlayReport(int sampleCount, SampleStats stats, float displayAccuracy, bool usedForcePerfect)
         {
             return new AgingCurveReport
             {
                 IsSpecialResult = true,
                 IsAutoPlayDetected = true,
-                IsForcePerfectDetected = false,
+                IsForcePerfectDetected = usedForcePerfect,
                 IsInsufficientSamples = false,
                 PhysicalAge = 0,
                 AgeDisplay = "0세 (AI)",
@@ -321,17 +243,31 @@ namespace muse_dash_2_test
 
         private static List<AgingHitSample> FilterAndSortSamples(IReadOnlyList<AgingHitSample> raw)
         {
-            var list = new List<AgingHitSample>(raw != null ? raw.Count : 0);
-            if (raw == null) return list;
+            if (raw == null || raw.Count == 0)
+            {
+                return new List<AgingHitSample>(0);
+            }
 
+            var indexed = new List<(AgingHitSample Sample, int Index)>(raw.Count);
             for (int i = 0; i < raw.Count; i++)
             {
                 AgingHitSample s = raw[i];
                 if (!float.IsFinite(s.NoteTimeSec) || !float.IsFinite(s.OffsetMs)) continue;
-                list.Add(s);
+                indexed.Add((s, i));
             }
 
-            list.Sort((a, b) => a.NoteTimeSec.CompareTo(b.NoteTimeSec));
+            // 동일 시각(동시치기) 입력 순서가 보존되도록 원래 인덱스를 2차 비교 키로 둡니다.
+            indexed.Sort((a, b) =>
+            {
+                int cmp = a.Sample.NoteTimeSec.CompareTo(b.Sample.NoteTimeSec);
+                return cmp != 0 ? cmp : a.Index.CompareTo(b.Index);
+            });
+
+            var list = new List<AgingHitSample>(indexed.Count);
+            for (int i = 0; i < indexed.Count; i++)
+            {
+                list.Add(indexed[i].Sample);
+            }
             return list;
         }
 
@@ -426,14 +362,31 @@ namespace muse_dash_2_test
             int burstPerfect = 0;
             double burstAbsSum = 0d;
 
-            for (int i = 1; i < sorted.Count; i++)
+            if (sorted.Count > 1)
             {
-                float dt = sorted[i].NoteTimeSec - sorted[i - 1].NoteTimeSec;
-                if (dt > 0.001f && dt <= BurstIntervalSec)
+                float currentGroupTime = sorted[0].NoteTimeSec;
+                float prevDistinctNoteTime = float.NaN;
+
+                for (int i = 1; i < sorted.Count; i++)
                 {
-                    burstTotal++;
-                    if (sorted[i].Grade == AgingHitGrade.Perfect) burstPerfect++;
-                    burstAbsSum += Math.Abs(sorted[i].OffsetMs);
+                    float noteTime = sorted[i].NoteTimeSec;
+                    if (noteTime - currentGroupTime > 0.001f)
+                    {
+                        prevDistinctNoteTime = currentGroupTime;
+                        currentGroupTime = noteTime;
+                    }
+
+                    // 동시치기(dt == 0) 쌍의 두 번째 노트도 직전 박자 시각과 비교해 연타 처리 표본으로 공정하게 집계합니다.
+                    if (!float.IsNaN(prevDistinctNoteTime))
+                    {
+                        float dt = noteTime - prevDistinctNoteTime;
+                        if (dt > 0.001f && dt <= BurstIntervalSec)
+                        {
+                            burstTotal++;
+                            if (sorted[i].Grade == AgingHitGrade.Perfect) burstPerfect++;
+                            burstAbsSum += Math.Abs(sorted[i].OffsetMs);
+                        }
+                    }
                 }
             }
 

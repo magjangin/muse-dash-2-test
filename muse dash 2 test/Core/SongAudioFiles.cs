@@ -66,6 +66,7 @@ namespace muse_dash_2_test
 
                 if (!Directory.Exists(songDir))
                 {
+                    lock (ResolveCache) ResolveCache.Remove(cacheKey);
                     return null;
                 }
 
@@ -107,30 +108,35 @@ namespace muse_dash_2_test
             }
 
             string[] sortedOgg = SortedCopy(oggFiles);
+            string[] oggStems = new string[sortedOgg.Length];
+            for (int i = 0; i < sortedOgg.Length; i++)
+            {
+                oggStems[i] = FileNameWithoutExt(sortedOgg[i]);
+            }
 
             if (txtFiles != null && txtFiles.Length > 0)
             {
                 foreach (string txtFile in SortedCopy(txtFiles))
                 {
                     string stem = FileNameWithoutExt(txtFile);
-                    foreach (string oggFile in sortedOgg)
+                    for (int i = 0; i < sortedOgg.Length; i++)
                     {
-                        if (string.Equals(FileNameWithoutExt(oggFile), stem, StringComparison.OrdinalIgnoreCase))
+                        if (string.Equals(oggStems[i], stem, StringComparison.OrdinalIgnoreCase))
                         {
-                            return oggFile;
+                            return sortedOgg[i];
                         }
                     }
                 }
             }
 
-            foreach (string oggFile in sortedOgg)
+            for (int i = 0; i < sortedOgg.Length; i++)
             {
-                string lower = FileNameWithoutExt(oggFile).ToLowerInvariant();
+                string lower = oggStems[i].ToLowerInvariant();
                 foreach (string keyword in BgmKeywords)
                 {
                     if (lower.Contains(keyword))
                     {
-                        return oggFile;
+                        return sortedOgg[i];
                     }
                 }
             }

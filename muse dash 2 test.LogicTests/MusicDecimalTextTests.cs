@@ -65,5 +65,12 @@ namespace muse_dash_2_test.LogicTests
         {
             Assert.Equal(3.5, MusicDecimalText.Parse("3.5"));
         }
+
+        public static void Parse_RejectsNonFiniteStrings()
+        {
+            Assert.Equal(0.0, MusicDecimalText.Parse("NaN", CultureInfo.InvariantCulture));
+            Assert.Equal(0.0, MusicDecimalText.Parse("Infinity", CultureInfo.InvariantCulture));
+            Assert.Equal(0.0, MusicDecimalText.Parse("-Infinity", CultureInfo.InvariantCulture));
+        }
     }
 }

@@ -12,6 +12,15 @@ namespace muse_dash_2_test.LogicTests
             Assert.Equal(@"C:\hwa\곡\info.ogg", picked);
         }
 
+        public static void PickBgmOgg_MatchesStemCaseInsensitivelyAcrossMultipleFiles()
+        {
+            string picked = SongAudioFiles.PickBgmOgg(
+                new[] { @"C:\hwa\곡\bgm.ogg", @"C:\hwa\곡\Z_Track.ogg", @"C:\hwa\곡\other.ogg" },
+                new[] { @"C:\hwa\곡\readme.txt", @"C:\hwa\곡\z_track.txt" });
+
+            Assert.Equal(@"C:\hwa\곡\Z_Track.ogg", picked);
+        }
+
         public static void PickBgmOgg_FallsBackToKeywordThenFirstByName()
         {
             // txt와 이름이 같은 ogg가 없으면 키워드가 든 파일을, 그것도 없으면 이름순 첫 파일을 고릅니다.

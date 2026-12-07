@@ -59,5 +59,29 @@ namespace muse_dash_2_test.LogicTests
             var polluted = new Dictionary<string, string> { { SaveSelectionRules.MusicUidKey, "1999-2" } };
             Assert.Equal("0-0", SaveSelectionRules.ReplacementFor(SaveSelectionRules.MusicUidKey, polluted));
         }
+
+        public static void ModValues_WithWhitespaceAreStillDetected()
+        {
+            Assert.True(SaveSelectionRules.PointsToModContent(SaveSelectionRules.TagIndexKey, " 1999 "));
+            Assert.True(SaveSelectionRules.PointsToModContent(SaveSelectionRules.AlbumUidKey, " 1999-0 "));
+            Assert.True(SaveSelectionRules.PointsToModContent(SaveSelectionRules.MusicUidKey, "\t1999-12\r\n"));
+        }
+
+        public static void AnyModValue_DetectsTagIndexAndAlbumUidEvenWithWhitespace()
+        {
+            Assert.True(SaveSelectionRules.AnyPointsToModContent(new Dictionary<string, string>
+            {
+                { SaveSelectionRules.TagIndexKey, " 1999 " },
+                { SaveSelectionRules.AlbumUidKey, "music_package_0" },
+                { SaveSelectionRules.MusicUidKey, "0-0" },
+            }));
+            Assert.True(SaveSelectionRules.AnyPointsToModContent(new Dictionary<string, string>
+            {
+                { SaveSelectionRules.TagIndexKey, "0" },
+                { SaveSelectionRules.AlbumUidKey, " 1999-0 " },
+                { SaveSelectionRules.MusicUidKey, "0-0" },
+            }));
+            Assert.False(SaveSelectionRules.AnyPointsToModContent(null));
+        }
     }
 }

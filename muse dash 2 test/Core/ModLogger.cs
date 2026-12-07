@@ -10,7 +10,7 @@ namespace muse_dash_2_test
     {
         /// <summary>모든 로그를 끕니다.</summary>
         Silent = 0,
-        /// <summary>치명적인 오류 및 예외 로그만 출력합니다. (UMPC 기본값: 프레임 렉 최소화)</summary>
+        /// <summary>치명적인 오류 및 예외 로그만 출력합니다. (UMPC 기본값: 프레임 렉 최소화, <see cref="ModConfig"/> 참고)</summary>
         Error = 1,
         /// <summary>경고 및 오류 로그만 출력합니다.</summary>
         Warning = 2,
@@ -25,7 +25,7 @@ namespace muse_dash_2_test
     /// UMPC에서는 디스크 I/O 및 콘솔 렌더링 병목으로 인한 순간적인 렉(Stuttering)을 방지하기 위해 일반 정보 로그를 억제합니다.
     ///
     /// <para><b>이 모드의 로그는 전부 이 클래스를 거칩니다.</b> <c>MelonLogger</c>를 직접 부르지 마십시오.
-    /// 1편에서 <c>MelonLogger.Msg/Warning/Error</c>를 Harmony Prefix로 전역 가로채 음소거하려다,
+    /// 예전에는 <c>MelonLogger.Msg/Warning/Error</c>를 Harmony Prefix로 전역 가로채 음소거했지만,
     /// MelonLoader 0.7.3의 HarmonyX가 순수 관리 메서드를 디투어하는 경로에서
     /// <c>ILHookExtensions.GetCurrentTarget</c> NRE로 터져 <c>PatchAll</c>이 통째로 중단됐습니다
     /// (IL2CPP 대상 패치는 Il2CppInterop의 네이티브 경로를 타므로 멀쩡했고, 관리 메서드 패치만 실패했습니다).
@@ -33,18 +33,15 @@ namespace muse_dash_2_test
     /// </summary>
     public static class ModLogger
     {
+        private static volatile ModLogLevel currentLogLevel = ModLogLevel.Info;
+
         /// <summary>
         /// 현재 적용된 로그 레벨입니다.
         /// </summary>
-        public static ModLogLevel CurrentLogLevel { get; set; } = ModLogLevel.Info;
-
-        /// <summary>
-        /// Verbose 로그 활성 여부 호환 프로퍼티입니다.
-        /// </summary>
-        public static bool VerboseEnabled
+        public static ModLogLevel CurrentLogLevel
         {
-            get => CurrentLogLevel >= ModLogLevel.Verbose;
-            set => CurrentLogLevel = value ? ModLogLevel.Verbose : ModLogLevel.Info;
+            get => currentLogLevel;
+            set => currentLogLevel = value;
         }
 
         /// <summary>
@@ -106,6 +103,15 @@ namespace muse_dash_2_test
             if (CurrentLogLevel >= ModLogLevel.Error)
             {
                 MelonLogger.Error(msg);
+            }
+        }
+
+        /// <summary><c>$"..."</c> 전용 오버로드입니다. Error가 꺼져 있으면(Silent) 문자열을 만들지 않습니다.</summary>
+        public static void Error(ref ModLogMessageHandler<ErrorLogLevel> msg)
+        {
+            if (msg.IsEnabled)
+            {
+                MelonLogger.Error(msg.ToStringAndClear());
             }
         }
 

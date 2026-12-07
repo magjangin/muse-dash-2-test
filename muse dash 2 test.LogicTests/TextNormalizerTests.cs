@@ -94,5 +94,14 @@ namespace muse_dash_2_test.LogicTests
             Assert.Equal("you're my star", chart.Title);
             Assert.Equal("don't cry", chart.Artist);
         }
+
+        public static void Normalize_PreservesOpeningSingleQuotesBeforeContractionWords()
+        {
+            Assert.Equal("'hello' world", TextNormalizer.NormalizeEnglishContractions("'hello' world"));
+            Assert.Equal("'re' is opening quote", TextNormalizer.NormalizeEnglishContractions("'re' is opening quote"));
+            Assert.Equal("Theme 'Re:Zero'", TextNormalizer.NormalizeEnglishContractions("Theme 'Re:Zero'"));
+            Assert.Equal("It's 'Re:Zero'", TextNormalizer.NormalizeEnglishContractions("It'  s 'Re:Zero'"));
+            Assert.Equal("'I'm here'", TextNormalizer.NormalizeEnglishContractions("'I ' m here'"));
+        }
     }
 }

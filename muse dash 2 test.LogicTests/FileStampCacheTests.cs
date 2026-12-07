@@ -155,6 +155,18 @@ namespace muse_dash_2_test.LogicTests
             });
         }
 
+        public static void GetOrLoad_IgnoresNullOrBlankPaths()
+        {
+            var cache = new FileStampCache<Box>();
+            int calls = 0;
+
+            Assert.Null(cache.GetOrLoad(null, _ => { calls++; return new Box(); }, out bool loadedNull));
+            Assert.False(loadedNull);
+            Assert.Null(cache.GetOrLoad("   ", _ => { calls++; return new Box(); }, out bool loadedBlank));
+            Assert.False(loadedBlank);
+            Assert.Equal(0, calls);
+        }
+
         private static void WithTempFile(string content, Action<string> body)
         {
             string path = Path.Combine(Path.GetTempPath(), "mdt-filestampcache-" + Guid.NewGuid().ToString("N") + ".json");

@@ -356,5 +356,19 @@ namespace muse_dash_2_test.LogicTests
             Assert.True(float.IsFinite(chart.Notes[0].Time));
             Assert.True(chart.Notes[0].Time > 0f);
         }
+
+        public static void ParseText_IgnoresNonPositiveAliasBpm()
+        {
+            var chart = BmsParser.ParseText("""
+                #BPM 120
+                #BPM01 0
+                #BPM02:-60
+                #00108:01
+                #00113:01
+                """);
+
+            Assert.Equal(0, chart.BpmDefinitions.Count);
+            Assert.Equal(2.0f, chart.Notes[0].Time);
+        }
     }
 }

@@ -246,5 +246,16 @@ namespace muse_dash_2_test.LogicTests
             Assert.Equal(-1.0, BmsWavParser.ParseWavName("010601_dt+1.wav").Dt);
             Assert.Equal(-1.0, BmsWavParser.ParseWavName("010601_dt" + new string('9', 310) + ".wav").Dt);
         }
+
+        public static void ParseWavName_MarksNormalMonstersAsTypeResolvedFromUid()
+        {
+            // xx=10..16, 18 일반 몬스터(단, zz=00 제외)는 파일명에 hold/ghost/heart 키워드가 있어도 일반 노트(1)로 확정되어야 합니다.
+            foreach (string uid in new[] { "011001", "021101", "031201", "041301", "051401", "061501", "071601", "081801" })
+            {
+                var info = BmsWavParser.ParseWavName($"{uid}_hold_ghost_heart_score.wav");
+                Assert.NotNull(info);
+                Assert.Equal(1, info.NoteType, $"UID {uid}는 일반 노트로 고정돼야 합니다.");
+            }
+        }
     }
 }

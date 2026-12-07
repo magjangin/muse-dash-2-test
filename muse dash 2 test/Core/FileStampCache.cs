@@ -35,6 +35,7 @@ namespace muse_dash_2_test
         public T GetOrLoad(string path, Func<string, T> load, out bool loaded)
         {
             loaded = false;
+            if (string.IsNullOrWhiteSpace(path)) return null;
 
             var info = new FileInfo(path);
             if (!info.Exists)
@@ -63,9 +64,12 @@ namespace muse_dash_2_test
             {
                 if (value == null)
                 {
-                    entries.Remove(path);
+                    if (!entries.TryGetValue(path, out Entry existing) || existing.LastWriteUtcTicks <= lastWriteUtcTicks)
+                    {
+                        entries.Remove(path);
+                    }
                 }
-                else
+                else if (!entries.TryGetValue(path, out Entry existing) || existing.LastWriteUtcTicks <= lastWriteUtcTicks)
                 {
                     entries[path] = new Entry
                     {
@@ -86,6 +90,7 @@ namespace muse_dash_2_test
         /// </summary>
         public void Invalidate(string path)
         {
+            if (string.IsNullOrWhiteSpace(path)) return;
             lock (entries)
             {
                 entries.Remove(path);

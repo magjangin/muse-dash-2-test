@@ -53,10 +53,10 @@
 - **난이도별 채보 설계**: `info.txt`에서 `난이도N bms`로 난이도마다 다른 BMS를 지정합니다(`BmsChartSet`). 게임에서 배틀 씬 준비 시 `DBBattleStage.selectedDifficulty`가 채워지므로 배틀에서는 이 값을 쓰고(`ResolveBattleDifficulty`), 메뉴 UI에서는 탭 선택 상태인 `DBMusicTag.selectedDiffTglIndex`를 읽습니다(`ResolveSelectedDifficulty`). 게임이 호스트 곡의 맵(`_map<N>`)을 요구하므로 호스트 곡에 해당 난이도가 없는 경우(예: 0-4 Master) `StageBattleComponent.GetMusicDataFromStageInfo` Prefix에서 맵 이름만 존재하는 난이도로 치환하여 NRE를 방지합니다.
 - **BMS 메타데이터 정규화**: 외부 BMS/`info.txt` 인코딩 변환이나 오타로 인해 발생하는 영문 축약형의 공백 분리(`you'  re`, `don ' t`, `it ’ s` 등)는 `TextNormalizer.NormalizeEnglishContractions`로 파싱 단계에서 교정하여 곡명/결과창/RPC 전체에서 정상 표기를 보장합니다.
 - **강제 퍼펙트 판정표 조작**: 사전 구워진 판정표(`m_TimeNodeOrders`)에서 `result`(`Great`/`Cool` → `Prefect`)만 승격하고 `isPerfectNode` 플래그는 건드리지 않습니다. 게임이 이 플래그를 홀드 완료 트리거로 써서 홀드가 꼬리 첫 칸에서 조기 종료되는 버그를 방지합니다.
-- **게임 무관 순수 로직 선이식 (2026-11-15 선이식, 2026-11-30 `v0.0.2` 보강, 2026-12-03 1편 `v0.17.11` 동기화)**:
-  - 1편 `Bms/*`(10개), `Patches/Media/HwaManifest*` → `Hwa/`, `Patches/Skin/NoteSkinRules`·`SkinFolderRules` → `Spine/`, `Core/` 순수 모듈 25개(`AtomicFile`, `ChartFingerprint`, `FileStampCache`, `GameVersionCheck`, `HiddenUnlockText`, `ModInfo`, `ModLogger`, `ModLogMessageHandler`, `MusicDecimalText`, `PlayRecordMerge`, `SongAudioFiles`, `TextNormalizer`, `AccuracyMath`, `AgingCurveAnalyzer`, `CustomContentIds`, `CustomRecordStore.Serialization`, `FeatureGuard`, `ForcePerfectRules`, `JudgmentBarRules`, `OfflineSandboxRules`, `RecordArchive`, `SafeAccess`, `SaveSelectionRules`, `TagRefreshRules`, `TextFileDecoder`, `UnlockAllMasterGuard` 등; `ModInfo`는 `0.0.2` 유지)를 네임스페이스 `muse_dash_2_test`로 동기화했습니다.
-  - 게임 타입을 참조하지 않으며 로직 테스트 **267개**(`muse dash 2 test.LogicTests/`)가 전부 통과합니다.
-  - 2편 고유 조정 3곳: `GameVersionCheck` 상수는 미확정 기본값(`VerifiedGameVersion = "0.0.0"`, `VerifiedGameAssemblySize = 0L`, `VerifiedLoaderVersion = "0.0.0"`) 유지, `ChartFingerprint.ForUid`는 `HwaResourceManager` 이식 시 복원, `FeatureGuard`는 `ModConfig` 미존재로 `FeatureCheckerResolver` 주입 훅 사용.
+- **게임 무관 순수 로직 선이식 (2026-11-15 선이식, 2026-11-30 `v0.0.2` 보강, 2026-12-03 `v0.17.11` 동기화, 2026-12-06 1편 `v0.17.23` 동기화)**:
+  - 1편 `Bms/*`(11개: `BmsGimmickNotes` 포함), `Patches/Media/HwaManifest*` → `Hwa/`, `Patches/Skin/NoteSkinRules`·`SkinFolderRules` → `Spine/`, `Core/` 순수·로더 전용 모듈(`AgingCurveModels`, `CustomQuizQuestionParser`, `EmbeddedResource`, `LogFormatRules`, `ModConfig` 등 추가)을 네임스페이스 `muse_dash_2_test`로 동기화했습니다.
+  - 게임 타입을 참조하지 않으며 로직 테스트 **293개**(`muse dash 2 test.LogicTests/`)가 전부 통과합니다.
+  - 2편 고유 조정 4곳: `GameVersionCheck` 상수는 미확정 기본값(`VerifiedGameVersion = "0.0.0"`, `VerifiedGameAssemblySize = 0L`, `VerifiedLoaderVersion = "0.0.0"`) 유지, `ChartFingerprint.ForUid`는 `HwaResourceManager` 이식 시 복원, `FeatureGuard`는 `FeatureCheckerResolver` 주입 훅 + `ResetForTests()` 유지, `ModConfig`의 `DeviceDetector.IsUmpc` 분기는 `DeviceDetector` 이식 시 복원.
   - `BmsHostMaps`·`BmsDtTable`처럼 1편 게임 값(맵 이름 규칙, dt 표)을 전제로 한 파일은 출시 후 값을 다시 확인해야 합니다.
 
 ---

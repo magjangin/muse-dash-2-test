@@ -9,6 +9,7 @@ namespace muse_dash_2_test.LogicTests
     internal static class Assert
     {
         private const float FloatTolerance = 1e-4f;
+        private const double DoubleTolerance = 1e-9;
 
         public static void True(bool condition, string message = null)
         {
@@ -86,7 +87,7 @@ namespace muse_dash_2_test.LogicTests
                 }
                 return;
             }
-            if (!(Math.Abs(expected - actual) <= FloatTolerance))
+            if (!(Math.Abs(expected - actual) <= DoubleTolerance))
             {
                 throw new AssertionException(message ?? $"기대값 {expected}, 실제값 {actual}");
             }

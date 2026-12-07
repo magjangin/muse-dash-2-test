@@ -50,5 +50,29 @@ namespace muse_dash_2_test
 
             return false;
         }
+
+        /// <summary>
+        /// 오프라인 샌드박스에서 차단해야 하는 외부 공식·텔레메트리 호스트 URL인지 판별합니다.
+        /// </summary>
+        public static bool ShouldBlockHostUrl(string url)
+        {
+            if (string.IsNullOrWhiteSpace(url)) return false;
+            return url.IndexOf("peropero.net", StringComparison.OrdinalIgnoreCase) >= 0
+                || url.IndexOf("thinkingdata", StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        /// <summary>
+        /// <c>StandardNetworkRequest.m_Url</c>은 <c>musedash/v1/approved_version</c> 같은 상대 경로가 들어오고
+        /// 실제 호스트는 하위 계층에서 붙으므로, 호스트 일치뿐 아니라 스킴 없는 상대 경로도 함께 차단합니다.
+        /// </summary>
+        public static bool ShouldBlockStandardRequestUrl(string url)
+        {
+            if (string.IsNullOrWhiteSpace(url)) return false;
+            if (ShouldBlockHostUrl(url)) return true;
+
+            string trimmed = url.TrimStart();
+            return !trimmed.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
+                && !trimmed.StartsWith("https://", StringComparison.OrdinalIgnoreCase);
+        }
     }
 }

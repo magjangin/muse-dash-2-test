@@ -157,7 +157,7 @@ namespace muse_dash_2_test.LogicTests
             Assert.Equal("00C", pairs[0].StartNote.RawValue);
             Assert.Equal("00B", pairs[0].EndNote.RawValue);
             Assert.Equal(0.5f, pairs[0].LengthInTicks);
-            Assert.Equal(0.5f * MeasureSeconds, pairs[0].Duration);
+            Assert.Equal((float)(0.5 * MeasureSeconds), pairs[0].Duration);
         }
 
         public static void RealChart_KeepsDeclaredProjectileDtOnBothMarkers()

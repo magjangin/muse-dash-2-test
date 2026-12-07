@@ -1,3 +1,4 @@
+using System;
 using System.Text.RegularExpressions;
 
 namespace muse_dash_2_test
@@ -13,16 +14,17 @@ namespace muse_dash_2_test
         private static readonly char[] ApostropheChars = { '\'', '’', '＇', '`', '´' };
 
         // 1. 일반 축약형 접미사: 're, 've, 'll, 'd, 'm, 's
-        // 패턴: 단어 + 0개 이상 공백 + 따옴표 계열 + 0개 이상 공백 + 축약어 접미사
+        // 따옴표 앞에 공백이 있을 때는 뒤에도 공백이 있는 경우("you ' re")만 교정해 "Theme 'Re:Zero'" 등 여는 인용구 훼손을 막습니다.
         private static readonly Regex ContractionSuffixRegex = new Regex(
-            @"\b([A-Za-z]+)\s*['’＇`´]\s*(re|ve|ll|d|m|s)\b(?!['’＇`´])",
-            RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+            @"\b([A-Za-z]+)(?:\s+['’＇`´]\s+|['’＇`´]\s*)(re|ve|ll|d|m|s)\b(?!['’＇`´])",
+            RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant,
+            TimeSpan.FromMilliseconds(100));
 
         // 2. 부정 축약형 n't (don't, can't, won't, didn't, isn't, aren't 등):
-        // 패턴: n으로 끝나는 단어 + 0개 이상 공백 + 따옴표 계열 + 0개 이상 공백 + t/T
         private static readonly Regex NegativeContractionRegex = new Regex(
-            @"\b([A-Za-z]+?n)\s*['’＇`´]\s*(t)\b(?!['’＇`´])",
-            RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+            @"\b([A-Za-z]+?n)(?:\s+['’＇`´]\s+|['’＇`´]\s*)(t)\b(?!['’＇`´])",
+            RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant,
+            TimeSpan.FromMilliseconds(100));
 
         /// <summary>
         /// 텍스트 내 영문 축약형의 비정상적 공백 분리(예: "you'   re" -> "you're", "don ' t" -> "don't")를

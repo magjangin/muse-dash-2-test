@@ -42,13 +42,13 @@ namespace muse_dash_2_test
             if (string.IsNullOrEmpty(raw)) return 0.0;
 
             // ToString()이 쓴 문화권으로 먼저 되돌립니다.
-            if (double.TryParse(raw, NumberStyles.Float, primaryCulture, out double parsed))
+            if (double.TryParse(raw, NumberStyles.Float, primaryCulture, out double parsed) && double.IsFinite(parsed))
             {
                 return parsed;
             }
 
             // 문자열을 만든 런타임과 읽는 런타임의 문화권이 어긋난 경우를 위한 2차 시도.
-            if (double.TryParse(raw, NumberStyles.Float, CultureInfo.InvariantCulture, out parsed))
+            if (double.TryParse(raw, NumberStyles.Float, CultureInfo.InvariantCulture, out parsed) && double.IsFinite(parsed))
             {
                 return parsed;
             }

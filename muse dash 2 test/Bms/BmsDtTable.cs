@@ -47,6 +47,8 @@ namespace muse_dash_2_test
 
         public static DtFamily Classify(string uid, int noteType, string bossAction)
         {
+            if (noteType == 51 || string.Equals(uid, "001102", StringComparison.Ordinal)) return DtFamily.None;
+            if (noteType >= 10 || BmsGimmickNotes.IsTriggerUid(uid)) return DtFamily.FixedEvent;
             if (uid != null && uid.StartsWith("0004", StringComparison.Ordinal)) return DtFamily.FixedEvent;
             if (noteType == 9) return DtFamily.FixedEvent;
 
@@ -54,6 +56,7 @@ namespace muse_dash_2_test
             bool hasYy = TryParseYy(uid, out int yy);
             int motionGroup = hasYy ? (yy - 1) / 3 : -1;
             bool projectile = hasXx
+                && !(uid[0] == '0' && uid[1] == '0')
                 && uid[2] == '0' && (uid[3] == '6' || uid[3] == '7' || uid[3] == '8')
                 && (motionGroup == 0 || motionGroup == 1);
             if (projectile) return DtFamily.BossProjectile;
@@ -84,7 +87,7 @@ namespace muse_dash_2_test
         {
             yy = 0;
             if (uid == null || uid.Length < 6) return false;
-            if (uid.StartsWith("0004", StringComparison.Ordinal) || (uid[2] == '0' && uid[3] == '1')) return false;
+            if (BmsGimmickNotes.IsNoLaneSpeedZeroPrefixUid(uid) || (uid[2] == '0' && uid[3] == '1')) return false;
             return int.TryParse(uid.AsSpan(4, 2), NumberStyles.None, CultureInfo.InvariantCulture, out yy) && yy >= 1 && yy <= 18;
         }
 

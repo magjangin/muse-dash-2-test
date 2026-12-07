@@ -11,6 +11,7 @@ namespace muse_dash_2_test
         ModLogLevel Level { get; }
     }
 
+    public struct ErrorLogLevel : IModLogLevelTag { public ModLogLevel Level => ModLogLevel.Error; }
     public struct InfoLogLevel : IModLogLevelTag { public ModLogLevel Level => ModLogLevel.Info; }
     public struct WarningLogLevel : IModLogLevelTag { public ModLogLevel Level => ModLogLevel.Warning; }
     public struct VerboseLogLevel : IModLogLevelTag { public ModLogLevel Level => ModLogLevel.Verbose; }

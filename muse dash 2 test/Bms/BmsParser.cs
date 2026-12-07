@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
-using System.Text;
 using System.Text.RegularExpressions;
 
 namespace muse_dash_2_test
@@ -48,6 +47,7 @@ namespace muse_dash_2_test
             var bpmDefinitions = new Dictionary<string, float>(StringComparer.OrdinalIgnoreCase);
             float defaultBpm = 120f;
             bool sawNonPositiveHeaderBpm = false;
+            bool sawNonPositiveBpmAlias = false;
             bool sawMeasureLengthChannel = false;
 
             using (var reader = new StringReader(text))
@@ -93,7 +93,14 @@ namespace muse_dash_2_test
 
                     if (TryParseBpmAlias(line, out string bpmKey, out float bpmValue))
                     {
-                        bpmDefinitions[bpmKey] = bpmValue;
+                        if (bpmValue > 0f)
+                        {
+                            bpmDefinitions[bpmKey] = bpmValue;
+                        }
+                        else
+                        {
+                            sawNonPositiveBpmAlias = true;
+                        }
                         continue;
                     }
 
@@ -182,6 +189,13 @@ namespace muse_dash_2_test
                 ModLogger.Warning(
                     $"[BmsParser] 0 이하인 #BPM 줄을 무시했습니다 (적용 BPM: {defaultBpm.ToString("0.###", CultureInfo.InvariantCulture)}): {sourcePath ?? "(경로 없음)"}. "
                     + "'#BPM 120'처럼 0보다 큰 값을 적어 주세요.");
+            }
+
+            if (sawNonPositiveBpmAlias)
+            {
+                ModLogger.Warning(
+                    $"[BmsParser] 0 이하인 #BPMxx 별칭 줄을 무시했습니다: {sourcePath ?? "(경로 없음)"}. "
+                    + "'#BPM01 120'처럼 0보다 큰 값을 적어 주세요.");
             }
 
             var notes = new List<BmsNote>();
