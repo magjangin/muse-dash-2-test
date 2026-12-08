@@ -28,11 +28,17 @@
 ## 2. 설계 의도 (Design Rationale)
 
 ### 경로, 스냅샷 및 덤프 비교
-- **작업용 사본 경로 동기화**: `H:\muse dash 2 hwa`는 1편 `H:\muse dash hwa` 관례를 따른 **추정**입니다. `muse dash 2 test/muse dash 2 test.csproj`의 `GamePath`, `SignatureDumper/Program.cs` 후보 경로, `scripts/*.ps1` 기본값이 모두 이 경로를 씁니다. 경로가 바뀌면 세 곳을 함께 수정해야 합니다.
+- **작업용 사본 경로 동기화**: `H:\muse dash 2 hwa`는 1편 `H:\muse dash hwa` 관례를 따른 **추정**입니다. 두 과제 레포 csproj의 `GamePath`, `SignatureDumper/Program.cs` 후보 경로, `UpdateAuditor/PreChecks.cs`의 `DefaultGamePath`, `scripts/*.ps1` 기본값이 모두 이 경로를 씁니다. 경로가 바뀌면 모두 함께 수정해야 합니다.
 - **신규 1편 스냅샷(`reference/md1-6.7.0-signatures/`) 사용 이유**: 1편 `Decompiled/`는 예전 덤퍼 출력이라 같은 `6.7.0`끼리도 `params Int32[]` ↔ `int[]` 차이 3건이 발생했습니다. 2편 덤프와 동일한 덤퍼(`SignatureDumper`)로 뜬 기준이어야 차이가 곧 게임 변경을 의미합니다.
 - **`compare_dumps.ps1` 어셈블리 폴더 키 포함**: 기본으로 어셈블리 폴더까지 키에 넣습니다. 빼면 1편 `firstpass`와 `spine-unity`의 같은 이름 타입(`Il2CppSpine\Unity\MecanimTranslator` 등)이 겹쳐 가짜 차이가 납니다(2026-10-27 자체 시험).
 
-### 모드 뼈대 및 안전성
+### 감사 툴 레포 (2026-12-08)
+- **이 레포가 DLL을 만들지 않는 이유**: 모드는 두 과제 레포가 서로 다른 방식으로 만들고, 이 레포는 그 업데이트를 감사하는 자리입니다. 여기에도 모드가 있으면 `Mods/`에 세 번째 DLL이 끼어들 수 있고, 감사하는 쪽과 감사받는 쪽이 섞입니다(사용자 지시).
+- **`UpdateAuditor`가 판정하는 범위**: 채점 기준표가 grep 식으로 정의한 기준 6과, 점수가 아닌 2장 "채점 전 확인"만 판정합니다. 1~5·7은 지시문을 읽어야 해서 후보("참고")만 적고 Orca 핑퐁에 넘깁니다. 기계 판정이 사람 판정을 덮어쓰지 않게 하려는 것입니다.
+- **임시 worktree를 쓰는 이유**: 전·후 커밋을 둘 다 빌드해 경고·오류 수를 비교해야 하고, 작업자 체크아웃(다른 세션이 쓰고 있을 수 있음)을 건드리면 안 됩니다. worktree 폴더 이름을 레포 이름과 같게 두는 것은 동기화 스크립트가 폴더 이름으로 네임스페이스를 정하기 때문입니다. 원본도 커밋에서 새로 꺼내는 이유는 막다른 길 9번(줄바꿈).
+- **영어 MSBuild 출력**: `DOTNET_CLI_UI_LANGUAGE=en`으로 부르고 `warning XX0000`/`error XX0000` 줄을 셉니다. 한국어 출력은 형식이 달라 세지 못합니다. MSBuild가 같은 진단을 두 번 찍으므로 같은 줄은 한 번만 셉니다.
+
+### 모드 뼈대 및 안전성 (과거 기록 — 2026-12-08 이 레포에서 지움, 커밋 `8ce112a`)
 - **`PatchInstaller` · `PatchHealthCheck` 선구축**: 출시 직후 핫픽스로 게임 멤버가 바뀌면, 깨진 패치가 걸려 게임 원본까지 멈추는 대신 해당 클래스만 빠지고 로그가 남도록 합니다(1편 `6.7.0` 업데이트 대응 및 `v0.12.1`에서 검증).
   - `PatchInstaller`는 다중 타깃 패치에서 일부 타깃이 사라져도 살아남은 정상 타깃에는 개별 패치를 적용(`ApplySurvivingMethodPatches`)하고 `Prepare() == false`인 패치 클래스를 제외합니다.
   - 단, 패치 메서드 자체의 JIT만 검사하므로 패치 메서드가 호출하는 **하위 헬퍼 메서드나 대리자의 JIT 실패**는 사전에 잡지 못합니다. 따라서 버전 변경 위험이 있는 게임 멤버 접근은 별도 헬퍼 메서드로 빼고 본문에서 `try/catch`로 감싸되, Prefix의 `catch`는 반드시 `return true`로 원본을 실행시킵니다.
@@ -64,7 +70,7 @@
 
 ## 3. 핵심 훅 현황 및 이식 순서
 
-- **현재 모드 패치 상태**: 게임 기능 훅은 아직 없습니다. 뼈대의 유일한 패치는 `CallProbe`(`[HarmonyPatch]` + `Prepare()` + `TargetMethods()`, `Prefix(MethodBase __originalMethod, object[] __args)`, 대상 목록 `UserData/CallProbe.txt`)입니다.
+- **현재 모드 패치 상태**: 이 레포에는 모드가 없습니다(2026-12-08). 두 과제 레포도 게임 접점 계층이 없는 뼈대입니다. 지우기 전 뼈대의 유일한 패치는 `CallProbe`(`[HarmonyPatch]` + `Prepare()` + `TargetMethods()`, `Prefix(MethodBase __originalMethod, object[] __args)`, 대상 목록 `UserData/CallProbe.txt`)입니다.
 - **1편 6.7.0 검증 결과**: 1편 모드(패치 126개)와 함께 돌려 `WelcomeSelect::*` 26개 대상의 호출 순서·씬 요약을 확인했습니다(인자 값 기록은 인자 있는 메서드가 호출되지 않아 미확인).
 - **이식 대상 전체 목록**:
   - 1편 `H:\source\repos\muse dash test\docs\muse-dash-2\MD2_TAG_RETARGET_MAP.md`의 "1편 훅 전체 목록"(MD2 이름 칸)

@@ -3,6 +3,20 @@
 이 프로젝트의 주요 변경 사항을 기록합니다.
 뮤즈대시 2는 미출시 상태(2027년 여름 목표)이므로 첫 인게임 검증 전까지는 GitHub Release 및 git 태그를 생성하지 않습니다.
 
+## [감사 툴 레포 전환] - 2026-12-08
+
+이 레포는 더 이상 모드 DLL을 만들지 않습니다. 모드 버전 번호(`0.0.2`)는 여기서 끝나고, 이후 모드 버전은 두 과제 레포가 따로 매깁니다.
+
+### 추가
+- `UpdateAuditor`: 과제 레포(A `muse dash 2 wrapper`, B `muse dash 2 detour`)의 업데이트 브랜치를 채점 기준표의 기계적인 부분으로 감사하는 독립 콘솔. 임시 worktree로 전·후 빌드 경고·오류 비교, 로직 테스트, 공유 로직 비교, 기준 6 grep, 숫자 세 개, 기준 2·4·7 참고 신호를 보고 6장 양식 초안을 씁니다.
+- `UpdateAuditor.Tests`: 16개.
+
+### 제거
+- 모드 csproj(`muse-dash-2-custom-chart.dll`), `MainMod.cs`, `Core/ModInfo.cs`, `Patches/Diagnostics/`(`PatchInstaller`·`PatchHealthCheck`·`CallProbe`). 커밋 `8ce112a`에 마지막으로 있습니다.
+
+### 변경 (과제 레포)
+- 레포 A DLL 이름 `muse dash 2 test`, 레포 B DLL 이름 `muse dash 2 detour`(사용자 지정).
+
 ## [0.0.2] - 2026-11-30
 
 ### 개선 (모드 뼈대 · 진단)

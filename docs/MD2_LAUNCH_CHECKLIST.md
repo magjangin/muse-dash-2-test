@@ -2,6 +2,8 @@
 
 출시 예정: **2027년 여름 목표 (지스타 2026 현장 후기 제보, 미확정)**. 2026-05 게임 소식 계정들이 BitSummit 스폰서 페이지를 인용해 퍼뜨렸던 2026-12-25 설은 peropero 공식 발표가 없었고, 2026-11-15 확인 시 Steam 상점(app 4839390)은 날짜 없이 "출시 예정", GameFAQs는 TBA였습니다. 이어 2026-11-19 지스타 2026 현장 시연 후기(아이패드 시연, 한국어 음성 확인, 곡 선택 후 로딩 20~30초 등)에서 내년 여름 출시 목표라는 내용이 전해져 올겨울 출시는 사실상 무산된 것으로 봅니다. Steam 찜 알림과 peropero 공식 채널(X·Bilibili)을 보고, 확정되면 이 줄과 README·AGENTS.md를 같이 고칩니다. 아래 일정은 전부 "출시 당일·D+1" 같은 상대 기준이라 날짜가 바뀌어도 순서는 그대로입니다.
 
+> **2026-12-08 구조 변경**: 이 레포는 모드 DLL을 만들지 않습니다. 모드는 레포 A(`H:\source\repos\muse dash 2 wrapper`, `muse dash 2 test.dll`)·B(`H:\source\repos\muse dash 2 detour`, `muse dash 2 detour.dll`)가 각자 만들고, 실기 때 `Mods/`에는 둘 중 하나만 둡니다. 아래에서 `PatchInstaller`·`PatchHealthCheck`·`CallProbe` 로그를 말하는 단계는 지운 모드 뼈대(커밋 `8ce112a`) 기준이라, 그 파일을 과제 레포로 옮겼을 때만 그대로 맞습니다.
+
 이 문서는 "그날 무엇을, 어떤 순서로"만 다룹니다. 1편에서 **무엇을 옮길지**(훅 전체 목록, 태그 재타깃팅 지도)와 **왜 그렇게 했는지**는 1편 저장소 문서에 이미 있습니다.
 
 - 1편 훅 전체 목록·MD2 이름 채울 칸: [MD2_TAG_RETARGET_MAP.md](../../muse%20dash%20test/docs/muse-dash-2/MD2_TAG_RETARGET_MAP.md) (맨 아래 "🗂️ 1편 훅 전체 목록")
@@ -51,7 +53,7 @@
       3. **로컬 Steam API Hooking (보완 단계)**: 위 두 단계 이후에도 인게임 DLC·소유권 검증이 남아 있는 경우에만 6장 1번 안전판(세이브 정화·서버 차단)과 함께 모드 측 로컬 훅(`SteamApps.BIsDlcInstalled`, `SteamManager.DLCVerify` 등 1편 `OfflineCustomSandbox` 대응)으로 보완합니다.
 - [ ] (선택) Steam 원본도 고정하려면 `.acf` 자동 업데이트 차단. 핫픽스를 바로 받아 비교하고 싶다면 원본은 열어 두는 편이 낫습니다.
 - [ ] **경로 이름 확정.** 실제 설치 폴더·exe·`_Data` 폴더 이름이 추정(`Muse Dash 2`, `H:\muse dash 2 hwa`)과 다르면 아래 세 곳을 고칩니다.
-  - `muse dash 2 test/muse dash 2 test.csproj`의 `GamePath`
+  - 두 과제 레포 csproj의 `GamePath`와 `UpdateAuditor/PreChecks.cs`의 `DefaultGamePath`
   - `SignatureDumper/Program.cs`의 `ResolveDefaultAssembliesDirectory` 후보
   - `scripts/*.ps1`의 기본 경로(`H:\muse dash 2 hwa`)
 
@@ -73,7 +75,7 @@
 
 - [ ] 사본에 MelonLoader 설치 → 첫 실행(Il2Cpp면 `Il2CppAssemblies` 생성에 몇 분 걸립니다).
 - [ ] `MelonLoader/Latest.log`에서 기록: `Game Name`, `Game Developer`, `Unity Version`, `Game Version`, `Game Type`.
-      → `MainMod.cs`의 `[assembly: MelonGame(...)]` 주석을 풀고 채웁니다.
+      → 두 과제 레포 `MainMod.cs`의 `[assembly: MelonGame(...)]`을 채웁니다.
 - [ ] `MelonLoader/` 아래 런타임 폴더 이름 확인(1편은 `net6`). 다르면 csproj의 `TargetFramework`와 참조 경로를 고칩니다.
 - [ ] 실행이 안 되면: Mono + 스트리핑된 BCL이면 전역 메모리 "MelonLoader × 스트리핑된 Mono 게임 크래시"(같은 Unity LTS 줄 도너에서 BCL 이식). Il2Cpp면 MelonLoader 버전부터 의심.
 - [ ] 어셈블리 목록 보기: `scripts/list_il2cpp_assemblies.ps1` → 4개 이름(`Assembly-CSharp`, `-firstpass`, `Il2CppPeroTools2`, `Il2Cppspine-unity`)이 그대로인지.
@@ -103,10 +105,10 @@
 
 ## 5. 뼈대 첫 실행 (10분)
 
-- [ ] `dotnet build "muse dash 2 test/muse dash 2 test.csproj"` → `[AutoDeploy] Successfully deployed` 줄 확인.
-- [ ] `ls -la "H:/muse dash 2 hwa/Mods/"`에 `muse-dash-2-custom-chart.dll`이 있고 시각이 방금인지.
-- [ ] 게임 실행 → 로그에 다음 세 줄:
-  - `뮤즈대시 2 모드 v0.0.2이(가) 로드되었습니다.`
+- [ ] 시험할 과제 레포에서 빌드(각 레포 `AGENTS.md` 2장) → `[AutoDeploy] Successfully deployed` 줄 확인.
+- [ ] `ls -la "H:/muse dash 2 hwa/Mods/"`에 그 레포 DLL(`muse dash 2 test.dll` 또는 `muse dash 2 detour.dll`) **하나만** 있고 시각이 방금인지.
+- [ ] 게임 실행 → 로그에 다음 줄(지운 뼈대 기준 예시, 과제 레포 `MainMod`가 찍는 문구로 바꿔 봄):
+  - `뮤즈대시 2 모드 v<버전>이(가) 로드되었습니다.`
   - `[PatchInstaller] 패치 클래스 0개를 적용했습니다 (설정으로 비활성 1개).` (`CallProbe.txt`에 대상을 적었으면 `1개를 적용했습니다`)
   - `[PatchHealth] 패치 대상 0개 전부 정상 해석되었습니다.`
   - 첫 실행 때 `[CallProbe] 설정 파일 견본을 만들었습니다` → `UserData/CallProbe.txt` 생김
