@@ -1,6 +1,8 @@
 # 뮤즈대시 2 탐색·구현 플레이북
 
 [체크리스트](MD2_LAUNCH_CHECKLIST.md)가 "무엇을 빠뜨리지 않을까"라면, 이 문서는 "**어떻게 빨리 결정하고, 빨리 만들고, 빨리 확인할까**"입니다.
+> **2026-12-08 구조 변경**: 이 레포는 모드 DLL을 만들지 않습니다. 모드 빌드와 실기는 레포 A(`muse dash 2 wrapper`)·B(`muse dash 2 detour`)에서 합니다. 아래의 `CallProbe`·`PatchInstaller`·`PatchHealthCheck`는 지운 모드 뼈대(커밋 `8ce112a`)에 있던 것으로, 과제 레포에 옮겼을 때만 그대로 쓸 수 있습니다(Harmony 기반이라 레포 B 방식과는 맞지 않음).
+
 핵심은 세 가지입니다.
 
 1. **보고서로 일을 나눕니다.** 덤프를 손으로 뒤지기 전에 `RetargetScanner check`로 1편 훅 198건·게임 API 참조 482건의 상태를 한 번에 봅니다.
@@ -125,8 +127,10 @@ grep -E "\[CallProbe\]|\[Scene\]" "H:/muse dash 2 hwa/MelonLoader/Latest.log"
 ### 확인
 
 ```bash
-dotnet build "muse dash 2 test/muse dash 2 test.csproj"
+dotnet build "muse dash 2 wrapper/muse dash 2 wrapper.csproj"
 ```
+
+(레포 B면 `muse dash 2 detour/muse dash 2 detour.csproj`, 각 레포 폴더에서)
 
 1. `[AutoDeploy] Successfully deployed` 줄
 2. 게임 로그 `[PatchInstaller] 패치 클래스 N개를 적용했습니다.` — N이 늘었는지, "제외" 목록이 비었는지
@@ -183,7 +187,8 @@ grep -E "PatchInstaller|PatchHealth|\[Scene\]|trampoline|Exception|Error" "H:/mu
 | 1편과 타입 비교 | PowerShell에서 `& .\scripts\compare_dumps.ps1 -Detail` |
 | 재타깃팅 보고서 | 2장 맨 위 |
 | 1편 목록 다시 뽑기(1편 모드를 고쳤을 때) | `RetargetScanner extract "H:\muse dash hwa\Mods\muse-dash-custom-chart.dll" "H:\muse dash hwa\MelonLoader\Il2CppAssemblies" docs/md1-retarget` |
-| 모드 빌드·배포 | `dotnet build "muse dash 2 test/muse dash 2 test.csproj"` |
+| 모드 빌드·배포 | 과제 레포에서 `dotnet build "muse dash 2 wrapper/muse dash 2 wrapper.csproj"` 또는 `"muse dash 2 detour/muse dash 2 detour.csproj"` |
+| 업데이트 감사 | `UpdateAuditor audit "<과제 레포>" update/<이름>` ([채점 기준표](MD2_ASSIGNMENT_RUBRIC.md) 1장) |
 | 2편 없이 컴파일만 | `-p:GamePath="H:\muse dash hwa" -p:SkipDeploy=true` 추가 |
 | 본문(ISIL) | 체크리스트 4장 Cpp2IL |
 | 함수 하나 의사코드 | `H:\source\repos\rea-hwa\tools\pe_slice.py --dll "<GameAssembly.dll>" --rva <RVA> --out <조각.dll>` → REA `open_binary`(ghidra) → `procedure_pseudo_code`. RVA는 `ilspycmd -t <타입>`으로 `cpp2il_out`에서 |

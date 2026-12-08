@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>UpdateAuditor.Tests</RootNamespace>
+    <AssemblyName>UpdateAuditor.Tests</AssemblyName>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <!-- 진입점(Program.cs)만 빼고 감사 툴 소스를 링크해 함께 컴파일합니다(외부 테스트 패키지 없음). -->
+  <ItemGroup>
+    <Compile Include="..\UpdateAuditor\*.cs" Exclude="..\UpdateAuditor\Program.cs" Link="UnderTest\%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

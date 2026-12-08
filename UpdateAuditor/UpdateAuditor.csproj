@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- 두 과제 레포(A 캐스트/이중 래퍼, B 디투어/트램펄린)의 업데이트 브랜치를 채점 기준표
+         (docs/MD2_ASSIGNMENT_RUBRIC.md)의 기계적인 부분으로 감사하는 독립 콘솔입니다.
+         게임 어셈블리를 참조하지 않으며 모드 DLL을 만들지 않습니다. -->
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>UpdateAuditor</RootNamespace>
+    <AssemblyName>UpdateAuditor</AssemblyName>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+</Project>

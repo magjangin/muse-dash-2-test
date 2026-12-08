@@ -1,13 +1,19 @@
 # muse dash 2 test
 
-뮤즈대시 2(2027년 여름 출시 목표 — 지스타 2026 현장 제보, Steam 미표기) 커스텀 차트 모드를 위한 준비 저장소입니다.
-지금은 **탐색 도구 + 모드 뼈대 + 출시일 체크리스트**만 있습니다. 게임 기능 코드는 출시 후 1편([`H:\source\repos\muse dash test`](../muse%20dash%20test))에서 하나씩 옮깁니다.
+뮤즈대시 2(2027년 여름 출시 목표 — 지스타 2026 현장 제보, Steam 미표기) 커스텀 차트 모드 과제의 **감사 툴·공유 로직 원본 저장소**입니다.
+**이 저장소는 모드 DLL을 만들지 않습니다**(2026-12-08). 모드는 두 과제 레포가 같은 기능을 서로 다른 방식으로 만듭니다.
 
-**현재 상태 (2026-11-30)**
-- 모드 버전: `0.0.2` (단일 출처: `muse dash 2 test/Core/ModInfo.cs`)
-- 릴리즈·태그: 없음. 2편 출시(2027년 여름 목표, 미확정)와 인게임 검증 뒤에 첫 릴리즈를 냅니다.
-- 게임 기능 없음. 기능은 `CallProbe`(관찰 전용 탐침)뿐입니다.
-- 1편의 게임 무관 순수 로직(BMS 파서·info.txt 파서·텍스트 정규화·기록 병합 규칙 등 약 2,900줄)과 로직 테스트 176개는 선이식 및 감사 보강 완료(아래 "구성").
+| 레포 | 방식 | 모드 DLL |
+|---|---|---|
+| A [`muse dash 2 wrapper`](../muse%20dash%202%20wrapper) | 캐스트/이중 래퍼(Harmony + 인터롭 래퍼) | `muse dash 2 test.dll` |
+| B [`muse dash 2 detour`](../muse%20dash%202%20detour) | 디투어/트램펄린(게임 함수에 Harmony 없음) | `muse dash 2 detour.dll` |
+
+이 저장소에는 그 업데이트를 감사하는 `UpdateAuditor`, 두 레포가 똑같이 쓰는 게임 무관 순수 로직과 로직 테스트, 2편 탐색 도구, 출시일 체크리스트·플레이북·채점 기준표가 있습니다.
+
+**현재 상태 (2026-12-08)**
+- 모드 뼈대(`MainMod`, `PatchInstaller`·`PatchHealthCheck`·`CallProbe`, 모드 `v0.0.2` csproj)는 지웠습니다. 커밋 `8ce112a`에 마지막으로 있습니다.
+- 릴리즈·태그: 없음. 릴리스할 모드는 두 과제 레포에 있습니다.
+- 1편의 게임 무관 순수 로직(BMS 파서·info.txt 파서·텍스트 정규화·기록 병합 규칙 등)과 로직 테스트 293개는 선이식 및 감사 보강 완료(아래 "구성"). 두 과제 레포가 `scripts/sync-shared-logic.ps1`로 그대로 가져갑니다.
 - 1편 훅·API 목록(`docs/md1-retarget/`)은 1편 최신 v0.12.1+ 배포 DLL 기준으로 재추출 완료(정적 훅 167건, 런타임 동적 대상 2건, 게임 API 참조 428건, 패치 클래스 126개). 1편 6.7.0 어셈블리 대조 결과 100% "그대로" 확인.
 
 **출시일에 할 일은 [docs/MD2_LAUNCH_CHECKLIST.md](docs/MD2_LAUNCH_CHECKLIST.md)를 위에서부터 따라가면 됩니다.**
@@ -19,10 +25,10 @@
 |---|---|
 | `SignatureDumper/` | 1편에서 옮긴 Il2Cpp 시그니처 덤퍼(독립 콘솔, System.Reflection, net472;net8.0). 기본 입력 경로만 2편용으로 바꿈 |
 | `RetargetScanner/` | 1편 모드 DLL에서 훅 대상·게임 API 참조를 뽑아(`extract`) 다른 빌드에 대조하는(`check`) 독립 콘솔. 상태별 보고서와 "어디로 갔을지" 후보 |
+| `UpdateAuditor/` | 과제 레포 업데이트 브랜치를 채점 기준표의 기계적인 부분(채점 전 확인, 기준 6, 숫자 세 개, 기준 2·4·7 참고 신호)으로 감사해 결과 양식 초안을 쓰는 독립 콘솔. 테스트는 `UpdateAuditor.Tests/`(16개) |
 | `scripts/` | 1편에서 옮긴 PowerShell 탐색 스크립트 + 새로 만든 `compare_dumps.ps1` |
-| `muse dash 2 test/` | MelonLoader 모드 뼈대. `MainMod`, `ModLogger`, 1편의 `PatchInstaller`·`PatchHealthCheck`(범용 부분만), 설정 파일 기반 호출 탐침 `CallProbe` |
-| `muse dash 2 test/Bms/`, `Hwa/`, `Spine/`, `Core/`(일부) | 1편에서 옮긴 게임 무관 순수 로직. BMS·WAV 파서, 난이도별 채보(`BmsChartSet`), 홀드·샌드백 짝 맞추기, info.txt 파서(`HwaManifestLoader`), 스킨 폴더 규칙, `TextNormalizer`, `PlayRecordMerge`, `ChartFingerprint`(파일 지문만), `GameVersionCheck`(검증 버전 미정 `0.0.0`) 등 |
-| `muse dash 2 test.LogicTests/` | 위 순수 로직의 테스트(176개). 게임 없이 실행됩니다 |
+| `muse dash 2 test/Bms/`, `Hwa/`, `Spine/`, `Core/` | 두 과제 레포가 가져가는 공유 로직 원본(이 저장소에서는 csproj 없이 소스만 둠). 1편에서 옮긴 게임 무관 순수 로직과 `ModLogger`·`ModConfig` 같은 게임 의존 공용 파일. BMS·WAV 파서, 난이도별 채보(`BmsChartSet`), 홀드·샌드백 짝 맞추기, info.txt 파서(`HwaManifestLoader`), 스킨 폴더 규칙, `TextNormalizer`, `PlayRecordMerge`, `ChartFingerprint`(파일 지문만), `GameVersionCheck`(검증 버전 미정 `0.0.0`) 등 |
+| `muse dash 2 test.LogicTests/` | 위 순수 로직의 테스트(293개). 게임 없이 실행됩니다 |
 | `docs/` | 출시 대비 체크리스트, 플레이북, PC 모드 완성 뒤에 볼 안드로이드 이식 안내(`MD2_ANDROID_PORT_GUIDE.md`) |
 | `docs/md1-retarget/` | 1편 최신 v0.12.1+에서 뽑은 `hooks.tsv`(169건)·`api-refs.tsv`(428건)·`patch-files.tsv`(패치 클래스→1편 파일 126개) |
 | `reference/md1-6.7.0-signatures/` | 1편 6.7.0 시그니처 고정 스냅샷(로컬 전용, git 제외). 2편 덤프와 비교할 기준 |
@@ -52,7 +58,7 @@ dotnet build RetargetScanner/RetargetScanner.csproj
 
 - 상태: 그대로 / 시그니처 변경 / 오버로드 불일치 / 모호 / 부모 클래스로 이동 / 메서드 없음 / 타입 없음. 판정 규칙은 Harmony와 같습니다(그 타입에 직접 선언된 멤버만).
 - 못 보는 것: 문자열로 쓴 멤버 이름(1편 `ModReflection`), GameObject·에셋 이름, 이름은 같은데 의미가 바뀐 멤버.
-- CallProbe: 게임 폴더 `UserData/CallProbe.txt`에 `타입전체이름::메서드`(또는 `::*`)를 적고 게임을 재시작하면 `[CallProbe]` 로그로 호출 순서·인자, 씬마다 호출 횟수 요약이 남습니다. 모드 재빌드 불필요. 파일이 없으면 첫 실행 때 견본을 만들고 아무것도 걸지 않습니다.
+- CallProbe(지움, 커밋 `8ce112a`에 있음 — 과제 레포에 옮겨 쓸 때의 설명): 게임 폴더 `UserData/CallProbe.txt`에 `타입전체이름::메서드`(또는 `::*`)를 적고 게임을 재시작하면 `[CallProbe]` 로그로 호출 순서·인자, 씬마다 호출 횟수 요약이 남습니다. 모드 재빌드 불필요. 파일이 없으면 첫 실행 때 견본을 만들고 아무것도 걸지 않습니다.
 
 ## 옮기지 않은 것
 
@@ -63,14 +69,21 @@ dotnet build RetargetScanner/RetargetScanner.csproj
 
 ## 빌드
 
+이 저장소에는 모드 빌드가 없습니다(두 과제 레포 `AGENTS.md` 2장). 감사 툴:
+
 ```bash
-dotnet build "muse dash 2 test/muse dash 2 test.csproj"
+dotnet build UpdateAuditor/UpdateAuditor.csproj
+```
+```bash
+"UpdateAuditor/bin/Debug/net8.0/UpdateAuditor.exe" audit "H:\source\repos\muse dash 2 wrapper" update/<이름> --instruction "<지시>" --out scratch/audit-A.md
 ```
 
-2편이 없을 때 컴파일만 확인하려면 1편 어셈블리를 참조하고 배포를 끕니다(1편 `Mods`에 2편 DLL이 들어가지 않게):
+종료 코드는 0 통과(자동 확인 범위) · 1 오류 · 2 채점 전 확인 불통과 · 3 기준 6 불통과입니다. 자세한 동작은 [docs/handover/build-tools-and-scripts.md](docs/handover/build-tools-and-scripts.md) 4장, 채점 절차는 [docs/MD2_ASSIGNMENT_RUBRIC.md](docs/MD2_ASSIGNMENT_RUBRIC.md).
+
+감사 툴 테스트:
 
 ```bash
-dotnet build "muse dash 2 test/muse dash 2 test.csproj" -p:GamePath="H:\muse dash hwa" -p:SkipDeploy=true
+dotnet run --project UpdateAuditor.Tests/UpdateAuditor.Tests.csproj
 ```
 
 로직 테스트(게임 경로 불필요, 인자로 이름 일부를 주면 그 테스트만):

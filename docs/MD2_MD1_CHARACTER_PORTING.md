@@ -1,7 +1,8 @@
 # 뮤즈대시 1편 캐릭터 → 2편 포팅 가능성 분석 및 구현 가이드
 
 > **작성일**: 2026-12-07 (출시 전 사전 검토)  
-> **관련 문서**: [MD2_LAUNCH_CHECKLIST.md](MD2_LAUNCH_CHECKLIST.md), [MD2_PLAYBOOK.md](MD2_PLAYBOOK.md), [SkinFolderRules.cs](../muse%20dash%202%20test/Spine/SkinFolderRules.cs)
+> **관련 문서**: [MD2_LAUNCH_CHECKLIST.md](MD2_LAUNCH_CHECKLIST.md), [MD2_PLAYBOOK.md](MD2_PLAYBOOK.md), [SkinFolderRules.cs](../muse%20dash%202%20test/Spine/SkinFolderRules.cs)  
+> **2026-12-08**: 아래에서 쓰는 `CallProbe`는 이 레포에서 지웠습니다(커밋 `8ce112a`). 관찰은 과제 레포에 옮긴 탐침으로 합니다.
 
 ---
 

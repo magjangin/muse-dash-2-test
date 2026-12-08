@@ -8,20 +8,21 @@
 
 | 대상 | 명령 | 비고 |
 |---|---|---|
-| **모드 빌드 & 배포** | `dotnet build "muse dash 2 test/muse dash 2 test.csproj"` | `$(GamePath)\Mods\muse-dash-2-custom-chart.dll` 자동 배포 (`[AutoDeploy] Successfully deployed` 로그로 확인) |
-| **배포 없이 컴파일만 확인** | `dotnet build "muse dash 2 test/muse dash 2 test.csproj" -p:SkipDeploy=true` | 다른 게임 경로로 컴파일만 확인할 때 필수 (1편 `Mods`에 2편 DLL 배포 방지). 2편 출시 전에는 `-p:GamePath="H:\muse dash hwa"`도 함께 줍니다. 빼면 기본 경로 `H:\muse dash 2 hwa`가 없어 오류 47개(2026-12-07 실측) |
-| **로직 테스트 (267개)** | `dotnet run --project "muse dash 2 test.LogicTests/muse dash 2 test.LogicTests.csproj"` | 게임 경로 불필요 (`AccuracyMathTests`, `AgingCurveAnalyzerTests`, `TextFileDecoderTests` 등 267개 통과, 2026-12-03 기준) |
+| **모드 빌드** | (이 레포에는 없음) | 2026-12-08부터 이 레포는 모드 DLL을 만들지 않습니다. 레포 A `muse dash 2 test.dll`·B `muse dash 2 detour.dll`은 각 레포 `AGENTS.md` 2장의 명령으로 빌드합니다. 지운 모드 csproj(`muse-dash-2-custom-chart.dll`)는 커밋 `8ce112a`에 있습니다 |
+| **UpdateAuditor** | `dotnet build UpdateAuditor/UpdateAuditor.csproj` | 독립 콘솔 툴 (`net8.0`). 과제 레포 업데이트 브랜치 감사, 쓰는 법은 4장 |
+| **UpdateAuditor 테스트 (16개)** | `dotnet run --project UpdateAuditor.Tests/UpdateAuditor.Tests.csproj` | diff 해석·빌드 출력 세기·기준 6 grep·보고서 양식 |
+| **로직 테스트 (293개)** | `dotnet run --project "muse dash 2 test.LogicTests/muse dash 2 test.LogicTests.csproj"` | 게임 경로 불필요 (`AccuracyMathTests`, `AgingCurveAnalyzerTests`, `TextNormalizerTests` 등 293개 통과, 2026-12-07 재확인) |
 | **SignatureDumper** | `dotnet build SignatureDumper/SignatureDumper.csproj -f net8.0` | 독립 콘솔 툴 (`net472` / `net8.0` 멀티타깃) |
 | **RetargetScanner** | `dotnet build RetargetScanner/RetargetScanner.csproj` | 독립 콘솔 툴 (`net8.0`), 덤프를 수동 검색하기 전 `RetargetScanner check` 보고서부터 확인 |
 
-> **경로 동기화 주의**: 기본 작업 경로 `H:\muse dash 2 hwa`가 바뀌면 `muse dash 2 test/muse dash 2 test.csproj`의 `GamePath`, `SignatureDumper/Program.cs` 후보 경로, `scripts/*.ps1` 기본값 세 곳을 함께 수정해야 합니다.
+> **경로 동기화 주의**: 기본 작업 경로 `H:\muse dash 2 hwa`가 바뀌면 두 과제 레포 csproj의 `GamePath`, `SignatureDumper/Program.cs` 후보 경로, `UpdateAuditor/PreChecks.cs`의 `DefaultGamePath`, `scripts/*.ps1` 기본값을 함께 수정해야 합니다.
 
 ---
 
 ## 2. 독립 콘솔 툴과 모드 코드 경계
 
-- `SignatureDumper/`와 `RetargetScanner/`는 **독립 콘솔 툴**입니다. 모드 프로젝트(`muse dash 2 test/`)에 덤퍼·스캐너 코드를 절대 넣지 않습니다.
-- 모드 안에 둘 수 있는 탐색 도구는 런타임 관찰용 `CallProbe`(`UserData/CallProbe.txt` 기반)뿐입니다.
+- `SignatureDumper/`·`RetargetScanner/`·`UpdateAuditor/`는 **독립 콘솔 툴**입니다. 이 레포에는 모드 프로젝트가 없고(2026-12-08), 과제 레포 모드에도 덤퍼·스캐너·감사 코드를 넣지 않습니다.
+- 런타임 관찰용 `CallProbe`(`UserData/CallProbe.txt` 기반)는 이 레포에서 지웠습니다. 쓰려면 커밋 `8ce112a`에서 꺼내 과제 레포에 그 레포 방식으로 옮깁니다(Harmony 기반이라 레포 B에는 그대로 못 넣음).
 - **디컴파일 및 정적 분석 기준**:
   - **Il2Cpp**: `SignatureDumper` → `Decompiled/`, 메서드 본문은 `Cpp2IL` ISIL로 분석.
   - **Mono**: `ilspycmd`로 분석.
@@ -52,9 +53,40 @@
 - `search_members.ps1` — 멤버 검색
 - `test_types.ps1` — 타입 조회 검증
 
+### 두 과제 레포의 공유 로직 동기화 (각 레포의 `scripts/`)
+- `sync-shared-logic.ps1`은 이 레포가 아니라 레포 A(`H:\source\repos\muse dash 2 wrapper`)·B(`H:\source\repos\muse dash 2 detour`)에 하나씩 있습니다. 이 레포의 `Bms/`·`Core/`·`Hwa/`·`Spine/`(`Core/ModInfo.cs` 제외)와 `LogicTests` 맨 위 `.cs`·csproj를 복사하며 네임스페이스만 바꿉니다.
+- 이 레포에서 그 폴더를 고쳤으면 **두 레포 모두**에서 실행합니다: 각 레포 폴더에서 `& ".\scripts\sync-shared-logic.ps1"`. `-Check`를 붙이면 바꾸지 않고 차이만 보고하며, 차이가 있으면 종료 코드 1입니다(채점 전 확인 항목).
+- 2026-12-07 기준선: 두 레포 모두 80개 파일 같음.
+- **줄바꿈 주의**: 스크립트는 바이트를 그대로 비교합니다. 이 레포 작업 폴더에는 예전에 LF로 받아 둔 파일이 섞여 있어, 새로 꺼낸(CRLF) 과제 레포 사본과 비교하면 내용이 같아도 "다름"이 나옵니다(2026-12-08 실측 10개). 평소 작업 폴더끼리 비교는 둘 다 같은 상태라 통과합니다. `UpdateAuditor`는 이 때문에 원본도 커밋에서 새로 꺼내 비교합니다.
+
 ---
 
-## 4. GitHub 릴리스 배포 규칙
+## 4. UpdateAuditor (과제 업데이트 감사)
 
+채점 기준표([MD2_ASSIGNMENT_RUBRIC.md](../MD2_ASSIGNMENT_RUBRIC.md))에서 기계로 할 수 있는 부분을 대신합니다. 판정이 필요한 기준(1~5, 7)은 Orca 핑퐁에 그대로 남깁니다.
+
+```bash
+"UpdateAuditor/bin/Debug/net8.0/UpdateAuditor.exe" audit "H:\source\repos\muse dash 2 wrapper" update/<이름> --instruction "<지시>" --out scratch/audit-A.md
+```
+
+| 하는 일 | 방법 |
+|---|---|
+| 전·후 커밋 | `git merge-base main <브랜치>` → 브랜치 끝 (`--base`로 기준 브랜치 변경) |
+| 숫자 세 개 | `git diff --numstat` 추가·삭제 줄, 바뀐 파일 수, `git rev-list --count` 커밋 수 |
+| 채점 전 확인(2장) | 전·후 커밋과 원본(HEAD)을 임시 `git worktree`로 꺼내 빌드 경고·오류 비교(`DOTNET_CLI_UI_LANGUAGE=en`, 같은 진단 줄은 한 번), 로직 테스트, `sync-shared-logic.ps1 -Check`. 작업자 체크아웃은 건드리지 않고 끝나면 worktree를 지움 |
+| 기준 6 | 추가된 C# 줄에 기준표 grep 식 그대로(A `NativeHook\|Marshal\.(Read\|Write)\|il2cpp_`, B `\[HarmonyPatch\|\.Patch\(\|\.PatchAll\(`). 문서 줄은 보지 않음 |
+| 참고 신호(판정 아님) | 기준 2: 공유 로직을 손으로 고친 파일 / 기준 4: 주석 처리한 코드·`Console.Write`·`Debug.Log(`·`TODO`·`FIXME`·`HACK` / 기준 7: 코드만 바뀌고 `.md` 변경 없음 / 브랜치 이름 `update/…` / 바뀐 C# 파일 600줄 초과 |
+| 출력 | 기준표 6장 양식 초안(마크다운). 자동으로 못 채우는 칸은 `(핑퐁 판정)`·`<…>`로 남김 |
+
+- 게임 경로: `H:\muse dash 2 hwa\MelonLoader`가 있으면 그 사본, 없으면(출시 전) `H:\muse dash hwa`를 읽기만 합니다(`-p:SkipDeploy=true`). `--game-path`로 바꿀 수 있습니다.
+- 과제 레포 폴더 이름이 `muse dash 2 wrapper`/`muse dash 2 detour`여야 A/B를 알아봅니다(동기화 스크립트도 폴더 이름으로 네임스페이스를 정함).
+- 종료 코드: 0 통과(자동 확인 범위) · 1 사용법/git 오류 · 2 채점 전 확인 불통과 · 3 기준 6 불통과.
+- 2026-12-08 실측: 레포 B `chore/dll-name`(DLL 이름 변경) 감사 약 11초, 빌드 경고 0·오류 0, 로직 테스트 293개, 공유 로직 80개 같음. 레포 A 임시 사본에 `Marshal.ReadIntPtr` 줄과 공유 파일 수정을 일부러 넣었을 때 기준 6 불통과(파일:줄), 공유 로직 비교 불통과, 빌드 오류 증가를 모두 잡음.
+
+---
+
+## 5. GitHub 릴리스 배포 규칙
+
+- 이 레포는 모드 DLL을 만들지 않으므로 릴리스할 모드가 없습니다. 아래 규칙은 두 과제 레포의 모드 DLL에 적용합니다.
 - **GitHub 릴리스에 배포할 때는 빌드된 `.dll` 파일 자체를 릴리스 에셋으로 올립니다.** `.zip`으로 묶어 올리지 않습니다.
 - 여러 DLL이 필요하면 각 `.dll`을 개별 에셋으로 첨부합니다. (2026-12-01 사용자 지시)
