@@ -10,7 +10,7 @@
 |---|---|---|
 | **모드 빌드 & 배포** | `dotnet build "muse dash 2 test/muse dash 2 test.csproj"` | `$(GamePath)\Mods\muse-dash-2-custom-chart.dll` 자동 배포 (`[AutoDeploy] Successfully deployed` 로그로 확인) |
 | **배포 없이 컴파일만 확인** | `dotnet build "muse dash 2 test/muse dash 2 test.csproj" -p:SkipDeploy=true` | 다른 게임 경로로 컴파일만 확인할 때 필수 (1편 `Mods`에 2편 DLL 배포 방지). 2편 출시 전에는 `-p:GamePath="H:\muse dash hwa"`도 함께 줍니다. 빼면 기본 경로 `H:\muse dash 2 hwa`가 없어 오류 47개(2026-12-07 실측) |
-| **로직 테스트 (267개)** | `dotnet run --project "muse dash 2 test.LogicTests/muse dash 2 test.LogicTests.csproj"` | 게임 경로 불필요 (`AccuracyMathTests`, `AgingCurveAnalyzerTests`, `TextFileDecoderTests` 등 267개 통과, 2026-12-03 기준) |
+| **로직 테스트 (293개)** | `dotnet run --project "muse dash 2 test.LogicTests/muse dash 2 test.LogicTests.csproj"` | 게임 경로 불필요 (`AccuracyMathTests`, `AgingCurveAnalyzerTests`, `TextNormalizerTests` 등 293개 통과, 2026-12-07 재확인) |
 | **SignatureDumper** | `dotnet build SignatureDumper/SignatureDumper.csproj -f net8.0` | 독립 콘솔 툴 (`net472` / `net8.0` 멀티타깃) |
 | **RetargetScanner** | `dotnet build RetargetScanner/RetargetScanner.csproj` | 독립 콘솔 툴 (`net8.0`), 덤프를 수동 검색하기 전 `RetargetScanner check` 보고서부터 확인 |
 
@@ -51,6 +51,11 @@
 - `list_matched_types.ps1` — 패턴 일치 타입 목록 출력
 - `search_members.ps1` — 멤버 검색
 - `test_types.ps1` — 타입 조회 검증
+
+### 두 과제 레포의 공유 로직 동기화 (각 레포의 `scripts/`)
+- `sync-shared-logic.ps1`은 이 레포가 아니라 레포 A(`H:\source\repos\muse dash 2 wrapper`)·B(`H:\source\repos\muse dash 2 detour`)에 하나씩 있습니다. 이 레포의 `Bms/`·`Core/`·`Hwa/`·`Spine/`(`Core/ModInfo.cs` 제외)와 `LogicTests` 맨 위 `.cs`·csproj를 복사하며 네임스페이스만 바꿉니다.
+- 이 레포에서 그 폴더를 고쳤으면 **두 레포 모두**에서 실행합니다: 각 레포 폴더에서 `& ".\scripts\sync-shared-logic.ps1"`. `-Check`를 붙이면 바꾸지 않고 차이만 보고하며, 차이가 있으면 종료 코드 1입니다(채점 전 확인 항목).
+- 2026-12-07 기준선: 두 레포 모두 80개 파일 같음.
 
 ---
 

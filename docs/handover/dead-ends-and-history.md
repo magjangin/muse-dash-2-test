@@ -27,6 +27,9 @@
 7. **진행바 트윈 세터(`_MusicProgressInit_b__48_1`)를 정적 이름으로만 패치한 것**
    - 컴파일러 생성 람다 번호 변경 시 전체 패치가 깨졌습니다.
    - **해결**: 동적 타깃 검색 및 폴백 구조가 필요합니다.
+8. **Bash 도구에서 Windows 경로를 `sed` 치환문·큰따옴표 문자열로 만든 것**
+   - 2026-12-07 두 과제 레포 AGENTS.md에 `sed`로 넣은 `H:\source\repos\…`가 `H:source`+CR+`epos…`로 깨졌습니다. 같은 날 `git remote add local "H:\\local-repos\\$d.git"`은 `\$`가 달러 기호를 이스케이프해 원격 주소가 `H:\local-repos$d.git`이 되었고, 첫 푸시가 실패했습니다.
+   - **해결**: 문서 속 경로는 Edit 도구로 고칩니다. 셸에서 경로를 만들 때는 `printf 'H:\\local-repos\\%s.git' "$d"`처럼 printf 서식으로 만들고, 쓰기 전에 값을 출력해 봅니다. 원격을 붙인 뒤에는 `git remote -v`로 확인합니다(채점 기준표 1.2절의 `origin` 연결 때 해당).
 
 ---
 
@@ -86,7 +89,7 @@
     - 작업 폴더는 `H:\source\repos`입니다. Orca는 Claude CLI에 작업 폴더 하나와 권한 모드(`plan`/`acceptEdits`/`--dangerously-skip-permissions`)만 넘기고 추가 폴더는 넘기지 않습니다(`server/agents/claude.js`). 채점 대상(A·B)과 기록(이 레포 기준표 7장)을 한 작업 폴더에 담으려면 상위 폴더여야 합니다.
     - 마무리 git 명령은 Orca 권한 "전체 자동"에서만 돕니다("편집 허용"은 셸 명령 제한, Orca README).
     - **Orca 기본 핑퐁 지시문은 채점에 쓰면 안 됩니다**: 기본값(`server/store.js` `relayPrompt`)은 "남은 작업을 이어서 구현하고, 버그를 고치고, 작업 폴더에 `계획문서.md`를 공용 체크리스트로 만들라"는 구현용입니다. 그대로 쓰면 채점 중 코드가 고쳐지고 `H:\source\repos`에 `계획문서.md`가 생깁니다. 그래서 기준표에 채점용 지시문을 두고, 끝나면 칸을 비워 저장해 기본값으로 되돌립니다(빈칸이면 기본값, `server/index.js`). 답변의 `[DONE]`은 핑퐁을 바로 멈춥니다(`DONE_TRIGGER_RE`).
-  - **정리(같은 날 사용자 지시 "커밋/푸시/머지/청소")**: 이 레포의 문서 변경은 `docs/md2-assignment-rubric` 브랜치로 커밋해 `--no-ff` 병합, `local`·`origin` 푸시, 브랜치 삭제까지 했습니다. 레포 A·B는 뼈대를 첫 커밋으로 남기고 `local` 백업 미러(`git init --bare -b main`)를 만들어 푸시했습니다.
+  - **정리(같은 날 사용자 지시 "커밋/푸시/머지/청소")**: 이 레포의 문서 변경은 `docs/md2-assignment-rubric` 브랜치(`21df634`)로 커밋해 `--no-ff` 병합(`770b209`), `local`·`origin` 푸시, 브랜치 삭제까지 했습니다. 레포 A·B는 뼈대를 첫 커밋(A `f509562`, B `0eeaaae`)으로 남기고 `local` 백업 미러(`git init --bare -b main`)를 만들어 푸시했습니다. 두 첫 커밋이 각 레포 첫 업데이트의 "전" 기준점입니다.
     - GitHub `origin`은 만들지 않았습니다. 공개 여부를 사용자가 정해야 해서, 2편 출시 후 첫 업데이트를 마무리할 때 묻고 붙입니다.
     - `H:\local-repos\manifest.csv`는 2026-11-27 스냅숏입니다(그 뒤 만든 미러 16곳이 없음). 다른 레포처럼 두 레포도 넣지 않았습니다.
   - **기준선 실측**: 로직 테스트 **293개** 전부 통과. 컴파일은 `-p:SkipDeploy=true`만 주면 기본 `GamePath`(`H:\muse dash 2 hwa`, 아직 없음) 때문에 `HarmonyPatch`를 못 찾아 오류 47개가 납니다. `-p:GamePath="H:\muse dash hwa" -p:SkipDeploy=true`로 1편 어셈블리를 참조하면 경고 0·오류 0이며, 1편 `Mods`에는 아무것도 배포되지 않았습니다.

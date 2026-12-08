@@ -35,8 +35,8 @@
 | 두 레포 과제 채점 | [docs/MD2_ASSIGNMENT_RUBRIC.md](docs/MD2_ASSIGNMENT_RUBRIC.md) | 레포 A(캐스트/이중 래퍼)·B(디투어/트램펄린) 업데이트의 전후 diff 채점 기준 일곱 개, 채점 도구(Orca Duo 핑퐁), 채점 전 확인, 두 레포 비교, 1편 씬 배경 스왑 예시, 채점 이력 |
 | 1편 캐릭터 포팅 | [docs/MD2_MD1_CHARACTER_PORTING.md](docs/MD2_MD1_CHARACTER_PORTING.md) | Spine 기반 1편→2편 캐릭터 외형·애니메이션·음성·슬롯 포팅 가능성 및 실측 체크리스트 |
 | 1편 리타겟 | [docs/md1-retarget/hooks.tsv](docs/md1-retarget/hooks.tsv) | 1편 v0.17.11 훅 198건 ([api-refs.tsv](docs/md1-retarget/api-refs.tsv) 482건, [patch-files.tsv](docs/md1-retarget/patch-files.tsv) 139개) |
-| 설계·보존 | [docs/handover/architecture-and-rationale.md](docs/handover/architecture-and-rationale.md) | 경로 동기화, `PatchInstaller`/`RetargetScanner`/`CallProbe` 설계, 차트·판정·선이식, 3단계 DRM 우회 |
-| 이력·Dead Ends | [docs/handover/dead-ends-and-history.md](docs/handover/dead-ends-and-history.md) | 막다른 길 7건, 2026-10-27~12-07 감사·검증·원복·동기화·과제 채점 기준 이력 |
-| 빌드·스크립트 | [docs/handover/build-tools-and-scripts.md](docs/handover/build-tools-and-scripts.md) | 콘솔 툴 경계, `scripts/*.ps1` 목록·실행법, 릴리스 규칙 |
+| 설계·보존 | [docs/handover/architecture-and-rationale.md](docs/handover/architecture-and-rationale.md) | 경로 동기화, `PatchInstaller`/`RetargetScanner`/`CallProbe` 설계, 차트·판정·선이식, 두 과제 레포의 공유 로직 원본, 3단계 DRM 우회 |
+| 이력·Dead Ends | [docs/handover/dead-ends-and-history.md](docs/handover/dead-ends-and-history.md) | 막다른 길 8건, 2026-10-27~12-07 감사·검증·원복·동기화·과제 채점 기준·Orca 채점 도구·레포 정리 이력 |
+| 빌드·스크립트 | [docs/handover/build-tools-and-scripts.md](docs/handover/build-tools-and-scripts.md) | 콘솔 툴 경계, `scripts/*.ps1` 목록·실행법, 두 과제 레포 공유 로직 동기화, 릴리스 규칙 |
 | 과제 레포 A·B | `H:\source\repos\muse dash 2 wrapper` / `H:\source\repos\muse dash 2 detour` | 각 레포의 `AGENTS.md`(방식 규칙·기준선), `README.md`(방식 선언), `scripts/sync-shared-logic.ps1` |
 | 1편 저장소 | `H:\source\repos\muse dash test` | `AGENTS.md`, `docs/guides/CHECKLIST.md`, `docs/muse-dash-2/MD2_TAG_RETARGET_MAP.md` |

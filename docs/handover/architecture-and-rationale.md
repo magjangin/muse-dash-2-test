@@ -58,6 +58,7 @@
   - 게임 타입을 참조하지 않으며 로직 테스트 **293개**(`muse dash 2 test.LogicTests/`)가 전부 통과합니다.
   - 2편 고유 조정 4곳: `GameVersionCheck` 상수는 미확정 기본값(`VerifiedGameVersion = "0.0.0"`, `VerifiedGameAssemblySize = 0L`, `VerifiedLoaderVersion = "0.0.0"`) 유지, `ChartFingerprint.ForUid`는 `HwaResourceManager` 이식 시 복원, `FeatureGuard`는 `FeatureCheckerResolver` 주입 훅 + `ResetForTests()` 유지, `ModConfig`의 `DeviceDetector.IsUmpc` 분기는 `DeviceDetector` 이식 시 복원.
   - `BmsHostMaps`·`BmsDtTable`처럼 1편 게임 값(맵 이름 규칙, dt 표)을 전제로 한 파일은 출시 후 값을 다시 확인해야 합니다.
+- **두 과제 레포의 공유 로직 원본 (2026-12-07)**: 위 순수 로직과 `LogicTests`는 레포 A(`muse dash 2 wrapper`, 캐스트/이중 래퍼)·B(`muse dash 2 detour`, 디투어/트램펄린)가 각자의 `scripts/sync-shared-logic.ps1`로 그대로 복사해 씁니다(네임스페이스만 바꿈, `Core/ModInfo.cs` 제외). 순수 로직까지 갈라지면 두 방식의 차이를 가릴 수 없기 때문입니다. 그래서 이 레포에서 고치면 두 레포 모두 동기화합니다. 과제와 채점(Orca Duo 핑퐁)은 [MD2_ASSIGNMENT_RUBRIC.md](../MD2_ASSIGNMENT_RUBRIC.md)를 봅니다.
 
 ---
 
