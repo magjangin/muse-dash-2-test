@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Runtime.CompilerServices;
 
 namespace muse_dash_2_test
@@ -42,7 +43,7 @@ namespace muse_dash_2_test
         {
             IsEnabled = ModLogger.IsLevelEnabled(default(TLevel).Level);
             shouldAppend = IsEnabled;
-            builder = IsEnabled ? new DefaultInterpolatedStringHandler(literalLength, formattedCount) : default;
+            builder = IsEnabled ? new DefaultInterpolatedStringHandler(literalLength, formattedCount, CultureInfo.InvariantCulture) : default;
         }
 
         public void AppendLiteral(string value) => builder.AppendLiteral(value);

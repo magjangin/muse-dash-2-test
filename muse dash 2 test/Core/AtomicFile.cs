@@ -20,7 +20,7 @@ namespace muse_dash_2_test
             try
             {
                 File.WriteAllText(tempPath, contents, encoding);
-                File.Move(tempPath, path, overwrite: true);
+                MoveReplace(tempPath, path);
             }
             finally
             {
@@ -45,7 +45,7 @@ namespace muse_dash_2_test
             try
             {
                 File.WriteAllBytes(tempPath, bytes);
-                File.Move(tempPath, path, overwrite: true);
+                MoveReplace(tempPath, path);
             }
             finally
             {
@@ -58,6 +58,32 @@ namespace muse_dash_2_test
                 }
                 catch
                 {
+                }
+            }
+        }
+
+        /// <summary>바꿔 끼우기가 잠깐 막혔을 때 다시 시도하는 횟수입니다(첫 시도 포함).</summary>
+        private const int MoveAttempts = 3;
+        private const int MoveRetryDelayMs = 20;
+
+        /// <summary>
+        /// 임시 파일로 대상을 덮어씁니다. 백신·클라우드 동기화·인덱서가 대상 파일을 삭제 공유 없이 잠깐 열고 있으면
+        /// 이름 바꾸기가 공유 위반(<see cref="IOException"/>)이나 <see cref="UnauthorizedAccessException"/>으로 한 번 실패합니다.
+        /// 짧게 두 번 더 시도하고, 그래도 안 되면 원래 예외를 그대로 던집니다(호출자가 기록 저장 실패를 로그로 남김).
+        /// 대기는 최대 40ms라 결과 화면 저장 시점에도 체감 끊김이 없습니다.
+        /// </summary>
+        private static void MoveReplace(string tempPath, string path)
+        {
+            for (int attempt = 1; ; attempt++)
+            {
+                try
+                {
+                    File.Move(tempPath, path, overwrite: true);
+                    return;
+                }
+                catch (Exception ex) when (attempt < MoveAttempts && (ex is IOException || ex is UnauthorizedAccessException) && File.Exists(tempPath))
+                {
+                    System.Threading.Thread.Sleep(MoveRetryDelayMs);
                 }
             }
         }

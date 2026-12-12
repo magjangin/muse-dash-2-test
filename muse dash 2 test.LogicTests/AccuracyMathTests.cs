@@ -83,5 +83,29 @@ namespace muse_dash_2_test.LogicTests
             Assert.Equal(0, AccuracyMath.CountForRecord(0));
             Assert.Equal(17, AccuracyMath.CountForRecord(17));
         }
+
+        public static void ComputeTrueAccuracy_ClampsNegativeCountsToZero()
+        {
+            float acc = AccuracyMath.ComputeTrueAccuracy(perfect: -5, great: -2, miss: 10, totalStandard: 10);
+            Assert.True(Math.Abs(acc) < 0.0001f, $"Expected 0.0, got {acc}");
+
+            float fallbackAcc = AccuracyMath.ComputeTrueAccuracy(perfect: -5, great: 0, miss: 0, totalStandard: 0);
+            Assert.True(Math.Abs(fallbackAcc - 1.0f) < 0.0001f, $"Expected 1.0 when all negative counts clamp to zero, got {fallbackAcc}");
+        }
+
+        public static void ComputeTrueAccuracyNew_ClampsNegativeCountsAndResultRange()
+        {
+            float acc = AccuracyMath.ComputeTrueAccuracyNew(
+                perfect: -1, great: -1, miss: 5,
+                jumpOver: -1, energy: -1, musicCount: -1,
+                totalStandard: 10, totalGears: 0, totalHearts: 0, totalBlueNotes: 0);
+            Assert.True(Math.Abs(acc) < 0.0001f, $"Expected 0.0, got {acc}");
+
+            float capped = AccuracyMath.ComputeTrueAccuracyNew(
+                perfect: 20, great: 0, miss: 0,
+                jumpOver: 5, energy: 0, musicCount: 0,
+                totalStandard: 10, totalGears: 0, totalHearts: 0, totalBlueNotes: 0);
+            Assert.True(Math.Abs(capped - 1.0f) < 0.0001f, $"Expected 1.0, got {capped}");
+        }
     }
 }

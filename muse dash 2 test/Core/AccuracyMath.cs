@@ -45,16 +45,20 @@ namespace muse_dash_2_test
 
         public static float ComputeTrueAccuracy(int perfect, int great, int miss, int totalStandard)
         {
+            int safePerfect = CountForRecord(perfect);
+            int safeGreat = CountForRecord(great);
+            int safeMiss = CountForRecord(miss);
+
             if (totalStandard > 0)
             {
-                float numerator = perfect + great * 0.5f;
-                return Math.Min(1.0f, numerator / totalStandard);
+                float numerator = safePerfect + safeGreat * 0.5f;
+                return Math.Clamp(numerator / totalStandard, 0.0f, 1.0f);
             }
 
-            float total = perfect + great + miss;
+            float total = safePerfect + safeGreat + safeMiss;
             if (total > 0f)
             {
-                return (perfect + great * 0.5f) / total;
+                return Math.Clamp((safePerfect + safeGreat * 0.5f) / total, 0.0f, 1.0f);
             }
             return 1.0f;
         }
@@ -64,17 +68,24 @@ namespace muse_dash_2_test
             int jumpOver, int energy, int musicCount,
             int totalStandard, int totalGears, int totalHearts, int totalBlueNotes)
         {
+            int safePerfect = CountForRecord(perfect);
+            int safeGreat = CountForRecord(great);
+            int safeMiss = CountForRecord(miss);
+            int safeJumpOver = CountForRecord(jumpOver);
+            int safeEnergy = CountForRecord(energy);
+            int safeMusicCount = CountForRecord(musicCount);
+
             int denominator = totalStandard + totalGears + totalHearts + totalBlueNotes;
             if (denominator > 0)
             {
-                float numerator = perfect + (great * 0.5f) + jumpOver + energy + musicCount;
-                return Math.Min(1.0f, numerator / denominator);
+                float numerator = safePerfect + (safeGreat * 0.5f) + safeJumpOver + safeEnergy + safeMusicCount;
+                return Math.Clamp(numerator / denominator, 0.0f, 1.0f);
             }
 
-            float total = perfect + great + miss;
+            float total = safePerfect + safeGreat + safeMiss;
             if (total > 0f)
             {
-                return (perfect + great * 0.5f) / total;
+                return Math.Clamp((safePerfect + safeGreat * 0.5f) / total, 0.0f, 1.0f);
             }
             return 1.0f;
         }

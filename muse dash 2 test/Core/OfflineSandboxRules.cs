@@ -74,5 +74,36 @@ namespace muse_dash_2_test
             return !trimmed.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
                 && !trimmed.StartsWith("https://", StringComparison.OrdinalIgnoreCase);
         }
+
+        /// <summary>
+        /// 오프라인 샌드박스에서 외부 요청 차단(-1)이나 네트워크/게시판/알 수 없는 오류 코드로 인해
+        /// 게임이 띄우는 보라색 오류 토스트(<c>ShowText</c>) 문구인지 판별합니다.
+        /// </summary>
+        public static bool ShouldSuppressErrorToast(string info)
+        {
+            if (string.IsNullOrWhiteSpace(info)) return true;
+
+            return info.IndexOf("우리는 여전히 이 잘못된 팝업이", StringComparison.Ordinal) >= 0
+                || info.IndexOf("잘못된 팝업", StringComparison.Ordinal) >= 0
+                || info.IndexOf("我们至今仍未知道", StringComparison.Ordinal) >= 0
+                || info.IndexOf("我們至今仍未知道", StringComparison.Ordinal) >= 0
+                || info.IndexOf("We still don't know what this", StringComparison.OrdinalIgnoreCase) >= 0
+                || info.IndexOf("未だにこのエラー", StringComparison.Ordinal) >= 0
+                || info.IndexOf("このエラーポップアップ", StringComparison.Ordinal) >= 0
+                || info.IndexOf("(´×ω×`)", StringComparison.Ordinal) >= 0
+                || info.IndexOf("게시판 정보를 얻을", StringComparison.Ordinal) >= 0
+                || info.IndexOf("네트워크를 다시 체크", StringComparison.Ordinal) >= 0
+                || info.IndexOf("네트워크", StringComparison.Ordinal) >= 0
+                || info.IndexOf("无法获取公告", StringComparison.Ordinal) >= 0
+                || info.IndexOf("请检查网络", StringComparison.Ordinal) >= 0
+                || info.IndexOf("网络连接", StringComparison.Ordinal) >= 0
+                || info.IndexOf("网络异常", StringComparison.Ordinal) >= 0
+                || info.IndexOf("ネットワーク", StringComparison.Ordinal) >= 0
+                || info.IndexOf("network", StringComparison.OrdinalIgnoreCase) >= 0
+                || info.IndexOf("bulletin", StringComparison.OrdinalIgnoreCase) >= 0
+                || info.IndexOf("Offline Sandbox Blocked", StringComparison.OrdinalIgnoreCase) >= 0
+                || info.IndexOf("Code:-1", StringComparison.OrdinalIgnoreCase) >= 0
+                || info.IndexOf("Code: -1", StringComparison.OrdinalIgnoreCase) >= 0;
+        }
     }
 }

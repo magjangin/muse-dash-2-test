@@ -44,9 +44,24 @@ namespace muse_dash_2_test
             return Math.Max(0, noteCount - hearts - blueNotes);
         }
 
+        /// <summary>비었거나 내용이 없는 기록 파일을 이미 경고한 경로입니다. 패널 갱신마다 같은 경고를 찍지 않으려고 둡니다.</summary>
+        private static readonly System.Collections.Generic.HashSet<string> WarnedEmptyRecordPaths =
+            new System.Collections.Generic.HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
         internal static PlayRecord ReadRecordFile(string filePath)
         {
             string json = AtomicFile.ReadAllTextShared(filePath, Encoding.UTF8);
+            // 0바이트·공백뿐인 파일(디스크 가득 참, 외부 도구가 비운 경우)은 기록이 아닙니다. 예전에는 모든 값이 0인
+            // 기록으로 읽혀 "채보 지문이 없는 옛 기록(v0.10.1 이하)"이라는 엉뚱한 경고가 났습니다. 다음 판 저장이
+            // 새 기록으로 덮고, 그 전에 .bak 백업이 남습니다.
+            if (string.IsNullOrWhiteSpace(json))
+            {
+                bool first;
+                lock (WarnedEmptyRecordPaths) first = WarnedEmptyRecordPaths.Add(filePath ?? string.Empty);
+                if (first) ModLogger.Warning($"[CustomRecordStore] 기록 파일이 비어 있어 기록이 없는 것으로 봅니다(다음 플레이가 새로 씁니다): {filePath}");
+                return null;
+            }
+
             var record = ParseJson(json);
             if (record != null && record.playCount <= 0) record.playCount = 1;
             return record;

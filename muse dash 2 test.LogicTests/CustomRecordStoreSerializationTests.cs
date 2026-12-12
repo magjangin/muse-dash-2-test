@@ -88,6 +88,24 @@ namespace muse_dash_2_test.LogicTests
             }
         }
 
+        // 0바이트·공백뿐인 기록 파일은 '모든 값이 0인 옛 기록'이 아니라 기록 없음(null)이어야 합니다(38차 감사).
+        public static void ReadRecordFile_ReturnsNullForEmptyOrWhitespaceFile()
+        {
+            string tempFile = Path.GetTempFileName();
+            try
+            {
+                File.WriteAllText(tempFile, string.Empty);
+                Assert.True(CustomRecordStore.ReadRecordFile(tempFile) == null, "0바이트 기록 파일은 null이어야 합니다.");
+
+                File.WriteAllText(tempFile, "  \r\n\t ");
+                Assert.True(CustomRecordStore.ReadRecordFile(tempFile) == null, "공백뿐인 기록 파일은 null이어야 합니다.");
+            }
+            finally
+            {
+                if (File.Exists(tempFile)) File.Delete(tempFile);
+            }
+        }
+
         public static void SanitizeFileName_ReplacesInvalidChars()
         {
             string sanitized = CustomRecordStore.SanitizeFileName("a:b/c\\d*e?");

@@ -51,6 +51,38 @@ namespace muse_dash_2_test
 
         public static bool IsTriggerUid(string uid) => TryLookup(uid, out var info) && !info.IsFlyingNote;
 
+        /// <summary>물음표/퀴즈 기믹 노트(<c>001101</c>=50, <c>001102</c>=51)인지 판별합니다.</summary>
+        public static bool IsQuizGimmickNote(int noteType, string uid)
+            => noteType == 50
+            || noteType == 51
+            || string.Equals(uid, "001101", StringComparison.Ordinal)
+            || string.Equals(uid, "001102", StringComparison.Ordinal);
+
+        /// <summary>자동 타격 기믹 노트(<c>000501</c>=10, <c>000502</c>=11)인지 판별합니다.</summary>
+        public static bool IsAutoPlayGimmickNote(int noteType, string uid)
+            => noteType == 10
+            || noteType == 11
+            || string.Equals(uid, "000501", StringComparison.Ordinal)
+            || string.Equals(uid, "000502", StringComparison.Ordinal);
+
+        /// <summary>
+        /// 공식 곡 차트에 퀴즈/물음표 기믹이나 자동 타격 기믹이 포함되어 <c>config.txt</c> 플레이 보조 설정을
+        /// 무시하고 공식 기믹을 따라야 하는지 판별합니다. 커스텀 곡(<paramref name="isCustomSong"/>=true)은
+        /// 공식 기믹 강제 우회를 적용하지 않고 해당 곡 폴더의 로직을 따릅니다.
+        /// </summary>
+        public static bool RequiresConfigOverride(bool isCustomSong, bool isFoolQaSong, bool hasQuizNotes, bool hasAutoPlayGimmickNotes)
+            => !isCustomSong && (isFoolQaSong || hasQuizNotes || hasAutoPlayGimmickNotes);
+
+        /// <summary>차트 기믹 우선 적용 시 로그에 표시할 사유 문자열을 만듭니다.</summary>
+        public static string DescribeOverrideReason(bool isFoolQaSong, bool hasQuizNotes, bool hasAutoPlayGimmickNotes)
+        {
+            bool quiz = isFoolQaSong || hasQuizNotes;
+            if (quiz && hasAutoPlayGimmickNotes) return "물음표/퀴즈 + 자동 타격 기믹";
+            if (quiz) return "물음표/퀴즈 기믹";
+            if (hasAutoPlayGimmickNotes) return "자동 타격(000501/000502) 기믹";
+            return string.Empty;
+        }
+
         /// <summary>
         /// <c>00</c> 씬 접두사 중 끝 2자리(<c>yy</c>)가 레인·속도 코드가 아닌 UID인지 판단합니다.
         /// (<c>0004yy</c> 씬 전환 및 <c>0005xx</c>~<c>0011xx</c> 공식 기믹/퀴즈 노트만 해당, <c>0002</c>/<c>0003</c> 제외)

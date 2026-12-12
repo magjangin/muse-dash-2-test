@@ -15,7 +15,7 @@ namespace muse_dash_2_test
             if (s_captured) return;
             s_captured = true;
             s_originalValue = currentValue;
-            ModLogger.Msg($"[UnlockAllMasterGuard] 원본 IsUnlockAllMaster 값 캡처: {s_originalValue}");
+            ModLogger.Verbose($"[UnlockAllMasterGuard] 원본 IsUnlockAllMaster 값 캡처: {s_originalValue}");
         }
 
         /// <summary>한 번이라도 강제 설정했는지(= 원본을 캡처했는지)입니다. 강제한 적이 없으면 저장 패치가 손대지 않습니다.</summary>

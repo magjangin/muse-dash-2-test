@@ -126,6 +126,49 @@ namespace muse_dash_2_test
             }
         }
 
+        private static readonly System.Collections.Generic.HashSet<string> s_ErrorOnceKeys =
+            new System.Collections.Generic.HashSet<string>(StringComparer.Ordinal);
+
+        /// <summary>
+        /// 같은 <paramref name="key"/>에서 처음 난 예외만 스택 전체를 Error로 남기고, 이후는 Verbose 한 줄로 낮춥니다.
+        ///
+        /// <para><b>언제 쓰는가</b>: 타격·프레임·노트마다 불리는 Harmony 훅의 catch. 이런 훅은 본문을 try로 감싸 예외를
+        /// 삼키므로 <see cref="FeatureGuard"/>의 로그 스로틀링이 닿지 않습니다. 게임 업데이트로 멤버가 바뀌어 매번 던지기
+        /// 시작하면 예전에는 타격마다 스택 전체가 찍혀, 로그 I/O가 그 자체로 렉이 됐습니다(37~43차 감사에서 같은 패턴 여러 곳).
+        /// 첫 줄은 남으므로 원인 추적에는 지장이 없습니다. 게임을 다시 켜면 다시 셉니다.</para>
+        /// </summary>
+        public static void ErrorOnce(string key, string message, Exception ex)
+        {
+            bool first;
+            lock (s_ErrorOnceKeys) first = s_ErrorOnceKeys.Add(key ?? string.Empty);
+            if (first)
+            {
+                Error($"{message} (같은 자리의 이후 예외는 Verbose로만 남깁니다): {ex}");
+            }
+            else if (CurrentLogLevel >= ModLogLevel.Verbose)
+            {
+                MelonLogger.Msg($"{message} (반복): {ex?.GetType().Name}: {ex?.Message}");
+            }
+        }
+
+        /// <summary>
+        /// <see cref="ErrorOnce"/>의 경고 버전입니다. 같은 <paramref name="key"/>의 첫 경고만 Warning으로, 이후는 Verbose로 남깁니다.
+        /// 노트가 생길 때마다 불리는 스킨 주입처럼 "기능 하나가 안 될 뿐 게임은 계속되는" 고빈도 실패에 씁니다.
+        /// </summary>
+        public static void WarningOnce(string key, string message)
+        {
+            bool first;
+            lock (s_ErrorOnceKeys) first = s_ErrorOnceKeys.Add("W:" + (key ?? string.Empty));
+            if (first)
+            {
+                Warning($"{message} (같은 자리의 이후 경고는 Verbose로만 남깁니다)");
+            }
+            else if (CurrentLogLevel >= ModLogLevel.Verbose)
+            {
+                MelonLogger.Msg($"{message} (반복)");
+            }
+        }
+
         /// <summary>
         /// 상세 진단 로그를 출력합니다. (LogLevel이 Verbose일 때만 출력)
         ///

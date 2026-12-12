@@ -34,6 +34,37 @@ namespace muse_dash_2_test
 
         private static readonly Dictionary<string, State> States = new Dictionary<string, State>(StringComparer.Ordinal);
 
+        // 프레임 끊김 진단(BattleHitchProbe)용 실행 시간 집계. TakeFrameTiming으로 꺼내 갈 때마다 비웁니다.
+        // Stopwatch.GetTimestamp 두 번이라 호출당 수십 ns입니다(할당 없음).
+        private static long s_TimingTotalTicks;
+        private static long s_TimingMaxTicks;
+        private static string s_TimingMaxFeature;
+
+        /// <summary>
+        /// 지난번 호출 이후 <see cref="Run"/>으로 실행된 기능들의 총 실행 시간과 가장 오래 걸린 기능을 꺼내고 비웁니다.
+        /// </summary>
+        public static void TakeFrameTiming(out double totalMs, out double maxMs, out string maxFeature)
+        {
+            double tickToMs = 1000.0 / System.Diagnostics.Stopwatch.Frequency;
+            totalMs = s_TimingTotalTicks * tickToMs;
+            maxMs = s_TimingMaxTicks * tickToMs;
+            maxFeature = s_TimingMaxFeature;
+            s_TimingTotalTicks = 0;
+            s_TimingMaxTicks = 0;
+            s_TimingMaxFeature = null;
+        }
+
+        private static void RecordTiming(string feature, long startTicks)
+        {
+            long elapsed = System.Diagnostics.Stopwatch.GetTimestamp() - startTicks;
+            s_TimingTotalTicks += elapsed;
+            if (elapsed > s_TimingMaxTicks)
+            {
+                s_TimingMaxTicks = elapsed;
+                s_TimingMaxFeature = feature;
+            }
+        }
+
         /// <summary>
         /// 지정한 기능 본문을 격리 실행합니다. 예외는 외부로 전파되지 않습니다.
         /// </summary>
@@ -63,14 +94,16 @@ namespace muse_dash_2_test
                 state.HasCheckedFunc = true;
             }
 
-            if (state.CheckFunc != null && !state.CheckFunc())
-            {
-                return false;
-            }
-
+            long startTicks = System.Diagnostics.Stopwatch.GetTimestamp();
             try
             {
+                if (state.CheckFunc != null && !state.CheckFunc())
+                {
+                    return false;
+                }
+
                 body();
+                RecordTiming(feature, startTicks);
 
                 // 이전에 실패하다가 정상 복구된 경우 한 번 알립니다.
                 if (state.ConsecutiveFailures > 0)
@@ -83,6 +116,7 @@ namespace muse_dash_2_test
             }
             catch (Exception ex)
             {
+                RecordTiming(feature, startTicks);
                 state.ConsecutiveFailures++;
 
                 // 동일 오류 반복 시 로그 스로틀링: 첫 발생 또는 오류 내용이 바뀐 경우에만 상세 로깅.

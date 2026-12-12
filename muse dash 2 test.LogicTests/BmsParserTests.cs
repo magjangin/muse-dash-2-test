@@ -227,6 +227,40 @@ namespace muse_dash_2_test.LogicTests
             Assert.Equal(2.0f, chart.Notes[2].Tick);
         }
 
+        // 같은 마디에 같은 채널 줄이 두 개면 같은 틱·채널 노트가 생깁니다. 노트가 16개를 넘어도 파일 순서를 지켜야 합니다(39차 감사).
+        public static void ParseText_KeepsFileOrderForSameTickAndChannelNotes()
+        {
+            var sb = new StringBuilder("#BPM 120\n");
+            for (int measure = 1; measure <= 20; measure++)
+            {
+                sb.Append($"#{measure:000}13:01\n");
+                sb.Append($"#{measure:000}13:02\n");
+            }
+
+            var chart = BmsParser.ParseText(sb.ToString());
+
+            Assert.Equal(40, chart.Notes.Count);
+            for (int i = 0; i < chart.Notes.Count; i += 2)
+            {
+                Assert.Equal("01", chart.Notes[i].RawValue);
+                Assert.Equal("02", chart.Notes[i + 1].RawValue);
+            }
+        }
+
+        // 선언되지 않은 #BPMxx를 가리키는 채널 08은 BPM을 바꾸지 않아야 합니다(경고만 남기고 무시).
+        public static void ParseText_IgnoresUndeclaredBpmAliasReference()
+        {
+            var chart = BmsParser.ParseText("""
+                #BPM 120
+                #BPM01 240
+                #00108:0102
+                #00213:01
+                """);
+
+            Assert.Equal(2, chart.BpmChanges.Count); // 기본 + BPM01, 선언 안 된 02는 빠짐
+            Assert.Equal(240f, chart.BpmChanges[1].Bpm);
+        }
+
         public static void ParseText_ReturnsEmptyChartForBlankInput()
         {
             var chart = BmsParser.ParseText("   ");
@@ -360,6 +394,7 @@ namespace muse_dash_2_test.LogicTests
         public static void ParseText_IgnoresNonPositiveAliasBpm()
         {
             var chart = BmsParser.ParseText("""
+                #BPM -120
                 #BPM 120
                 #BPM01 0
                 #BPM02:-60
@@ -367,7 +402,11 @@ namespace muse_dash_2_test.LogicTests
                 #00113:01
                 """);
 
+            Assert.Equal(120f, chart.DefaultBpm);
             Assert.Equal(0, chart.BpmDefinitions.Count);
+            Assert.False(chart.Metadata.ContainsKey("BPM"));
+            Assert.False(chart.Metadata.ContainsKey("BPM01"));
+            Assert.False(chart.Metadata.ContainsKey("BPM02"));
             Assert.Equal(2.0f, chart.Notes[0].Time);
         }
     }

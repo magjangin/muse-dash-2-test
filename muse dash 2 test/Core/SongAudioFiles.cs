@@ -131,10 +131,10 @@ namespace muse_dash_2_test
 
             for (int i = 0; i < sortedOgg.Length; i++)
             {
-                string lower = oggStems[i].ToLowerInvariant();
+                string stem = oggStems[i];
                 foreach (string keyword in BgmKeywords)
                 {
-                    if (lower.Contains(keyword))
+                    if (stem.IndexOf(keyword, StringComparison.OrdinalIgnoreCase) >= 0)
                     {
                         return sortedOgg[i];
                     }

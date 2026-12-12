@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Text.RegularExpressions;
 
 namespace muse_dash_2_test
@@ -151,11 +152,12 @@ namespace muse_dash_2_test
             };
 
             bool sawDirectBpmChannel = false;
+            SortedSet<string> undefinedBpmKeys = null;
             foreach (var evt in measureEvents)
             {
                 if (evt.Channel == 0x08)
                 {
-                    AddBpmReferenceChanges(evt, bpmDefinitions, bpmChanges);
+                    AddBpmReferenceChanges(evt, bpmDefinitions, bpmChanges, ref undefinedBpmKeys);
                 }
                 else if (evt.Channel == 0x03)
                 {
@@ -174,6 +176,16 @@ namespace muse_dash_2_test
                 ModLogger.Warning(
                     $"[BmsParser] 채널 03(직접 BPM 변경)은 지원하지 않아 무시했습니다: {sourcePath ?? "(경로 없음)"}. "
                     + "BPM 변경은 '#BPMxx nnn' 선언과 채널 08로 적어 주세요.");
+            }
+
+            // 채널 08이 선언되지 않은 #BPMxx를 가리키면 그 BPM 변경은 적용되지 않습니다. 0 이하라서 버린 별칭도 여기로 옵니다.
+            // 예전에는 조용히 건너뛰어 "중간에 BPM이 안 바뀐다"는 증상만 남았습니다.
+            if (undefinedBpmKeys != null && undefinedBpmKeys.Count > 0)
+            {
+                ModLogger.Warning(
+                    $"[BmsParser] 채널 08이 선언되지 않은 BPM 별칭을 가리켜 그 BPM 변경을 무시했습니다 ({string.Join(", ", undefinedBpmKeys.Take(8))}"
+                    + $"{(undefinedBpmKeys.Count > 8 ? $" 외 {undefinedBpmKeys.Count - 8}개" : string.Empty)}): {sourcePath ?? "(경로 없음)"}. "
+                    + "'#BPMxx nnn' 줄로 선언해 주세요.");
             }
 
             if (sawMeasureLengthChannel)
@@ -221,11 +233,21 @@ namespace muse_dash_2_test
             });
 
             // O(N + M) single sweep to calculate time for all notes
-            notes.Sort((left, right) =>
+            // 같은 틱·같은 채널의 노트(같은 마디에 채널 줄이 둘 이상인 채보)는 파일에 적힌 순서를 지킵니다.
+            // List.Sort는 불안정 정렬이라 노트가 16개를 넘으면 이런 노트끼리 순서가 실행마다 바뀔 수 있었습니다.
+            if (notes.Count > 1)
             {
-                int tickCompare = left.Tick.CompareTo(right.Tick);
-                return tickCompare != 0 ? tickCompare : left.Channel.CompareTo(right.Channel);
-            });
+                var indexed = new (BmsNote Note, int Index)[notes.Count];
+                for (int i = 0; i < notes.Count; i++) indexed[i] = (notes[i], i);
+                Array.Sort(indexed, (a, b) =>
+                {
+                    int cmp = a.Note.Tick.CompareTo(b.Note.Tick);
+                    if (cmp != 0) return cmp;
+                    cmp = a.Note.Channel.CompareTo(b.Note.Channel);
+                    return cmp != 0 ? cmp : a.Index.CompareTo(b.Index);
+                });
+                for (int i = 0; i < indexed.Length; i++) notes[i] = indexed[i].Note;
+            }
             float time = 0f;
             float currentTick = 0f;
             float currentBpm = (bpmChanges.Count > 0 && bpmChanges[0].Bpm > 0f) ? bpmChanges[0].Bpm : defaultBpm;
@@ -301,7 +323,7 @@ namespace muse_dash_2_test
             return time;
         }
 
-        private static void AddBpmReferenceChanges(RawMeasureEvent evt, Dictionary<string, float> bpmDefinitions, List<BpmChange> bpmChanges)
+        private static void AddBpmReferenceChanges(RawMeasureEvent evt, Dictionary<string, float> bpmDefinitions, List<BpmChange> bpmChanges, ref SortedSet<string> undefinedKeys)
         {
             int cellWidth = 2;
             int cellCount = GetCellCount(evt.Data, cellWidth);
@@ -321,6 +343,7 @@ namespace muse_dash_2_test
                 string cell = evt.Data.Substring(offset, cellWidth);
                 if (!bpmDefinitions.TryGetValue(cell, out float bpm))
                 {
+                    (undefinedKeys ??= new SortedSet<string>(StringComparer.OrdinalIgnoreCase)).Add(cell);
                     continue;
                 }
 

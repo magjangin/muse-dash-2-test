@@ -49,5 +49,10 @@
     <Compile Include="..\muse dash 2 test\Core\OfflineSandboxRules.cs" Link="UnderTest\%(Filename)%(Extension)" />
     <Compile Include="..\muse dash 2 test\Core\ModLogger.cs" Link="UnderTest\%(Filename)%(Extension)" />
     <Compile Include="..\muse dash 2 test\Core\ModLogMessageHandler.cs" Link="UnderTest\%(Filename)%(Extension)" />
+    <Compile Include="..\muse dash 2 test\Core\AutoPlayRules.cs" Link="UnderTest\%(Filename)%(Extension)" />
+    <Compile Include="..\muse dash 2 test\Core\BgaSyncRules.cs" Link="UnderTest\%(Filename)%(Extension)" />
+    <Compile Include="..\muse dash 2 test\Core\FrameRateSyncRules.cs" Link="UnderTest\%(Filename)%(Extension)" />
+    <Compile Include="..\muse dash 2 test\Core\GimmickDiagGate.cs" Link="UnderTest\%(Filename)%(Extension)" />
+    <Compile Include="..\muse dash 2 test\Core\HealthBarSearchGate.cs" Link="UnderTest\%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

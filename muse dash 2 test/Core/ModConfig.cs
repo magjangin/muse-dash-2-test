@@ -24,6 +24,7 @@ namespace muse_dash_2_test
         public static MelonPreferences_Entry<bool> AutoPlayEntry { get; private set; }
         public static MelonPreferences_Entry<bool> ForcePerfectEntry { get; private set; }
         public static MelonPreferences_Entry<bool> BattleMediaEntry { get; private set; }
+        public static MelonPreferences_Entry<bool> CinemaAudioEntry { get; private set; }
         public static MelonPreferences_Entry<bool> SpineSkinEntry { get; private set; }
         public static MelonPreferences_Entry<bool> MobileTouchEntry { get; private set; }
         public static MelonPreferences_Entry<bool> AgingCurveEntry { get; private set; }
@@ -31,6 +32,9 @@ namespace muse_dash_2_test
         public static MelonPreferences_Entry<bool> VerboseLogEntry { get; private set; }
         public static MelonPreferences_Entry<bool> ForceChristmasEntry { get; private set; }
         public static MelonPreferences_Entry<string> LogLevelEntry { get; private set; }
+        public static MelonPreferences_Entry<bool> FrameRateLockEntry { get; private set; }
+        public static MelonPreferences_Entry<bool> FrameRateLockVSyncEntry { get; private set; }
+        public static MelonPreferences_Entry<int> LockedFrameRateEntry { get; private set; }
 
         public static bool EnableCustomChart => CustomChartEntry?.Value ?? true;
         /// <summary>곡 선택창의 '실험 모드' 커스텀 태그·가상 앨범·가상 곡 등록 여부입니다. 끄면 태그가 아예 만들어지지 않습니다.</summary>
@@ -45,11 +49,33 @@ namespace muse_dash_2_test
         public static bool EnableAutoPlay => AutoPlayEntry?.Value ?? true;
         public static bool EnableForcePerfect => ForcePerfectEntry?.Value ?? true;
         public static bool EnableBattleMedia => BattleMediaEntry?.Value ?? true;
+        /// <summary>BGA 동영상에 든 소리(오디오 트랙)를 함께 낼지 여부입니다. config.txt의 '시네마소리'와 함께 적용됩니다.</summary>
+        public static bool EnableCinemaAudio => CinemaAudioEntry?.Value ?? true;
         public static bool EnableSpineSkin => SpineSkinEntry?.Value ?? true;
         public static bool EnableMobileTouch => MobileTouchEntry?.Value ?? true;
         public static bool EnableAgingCurve => AgingCurveEntry?.Value ?? true;
         public static bool EnableQuizDiagnostics => QuizDiagnosticsEntry?.Value ?? false;
         public static bool EnableVerboseLog => VerboseLogEntry?.Value ?? false;
+
+        /// <summary>수직동기화·목표 프레임 고정(<see cref="FrameRateLock"/>). 끄면 게임 그래픽 설정을 그대로 따릅니다(게임을 새로 켜야 반영).</summary>
+        public static bool EnableFrameRateLock => FrameRateLockEntry?.Value ?? true;
+        /// <summary>고정할 때 수직동기화를 켤지. 켜면 Unity가 목표 프레임 대신 모니터 주사율을 따릅니다.</summary>
+        public static bool FrameRateLockVSync => FrameRateLockVSyncEntry?.Value ?? true;
+        /// <summary>고정할 목표 프레임(fps). 0 이하는 제한 없음.</summary>
+        public static int LockedFrameRate => LockedFrameRateEntry?.Value ?? 120;
+
+        /// <summary>
+        /// 게임 설정 화면에서 바꾼 프레임·수직동기화를 모드 설정에 저장합니다(<see cref="FrameRateGameSync"/>). 값이 바뀌었을 때만 파일에 쓰고 true를 돌려줍니다.
+        /// </summary>
+        public static bool SetFrameRateLock(int fps, bool vSync)
+        {
+            if (LockedFrameRateEntry == null || FrameRateLockVSyncEntry == null) return false;
+            bool changed = false;
+            if (LockedFrameRateEntry.Value != fps) { LockedFrameRateEntry.Value = fps; changed = true; }
+            if (FrameRateLockVSyncEntry.Value != vSync) { FrameRateLockVSyncEntry.Value = vSync; changed = true; }
+            if (changed) Category?.SaveToFile(false);
+            return changed;
+        }
 
         /// <summary>
         /// 컴퓨터 날짜와 상관없이 게임을 12월 24·25일로 여기게 합니다(크리스마스 배경·보스·로딩 등, <see cref="ChristmasFestival"/>).
@@ -77,17 +103,61 @@ namespace muse_dash_2_test
             AutoPlayEntry = Category.CreateEntry("EnableAutoPlay", true, description: "오토 플레이 기능 패치 활성화");
             ForcePerfectEntry = Category.CreateEntry("EnableForcePerfect", true, description: "강제 올 퍼펙트 (All-Perfect Parameter Mod) 기능 활성화");
             BattleMediaEntry = Category.CreateEntry("EnableBattleMedia", true, description: "배틀 커스텀 BGA 비디오/미디어 재생기 활성화");
+            CinemaAudioEntry = Category.CreateEntry("EnableCinemaAudio", true, description: "BGA 동영상에 든 소리도 함께 재생할지 여부 (false면 음소거, config.txt '시네마소리'와 함께 적용)");
             SpineSkinEntry = Category.CreateEntry("EnableSpineSkin", true, description: "Spine 커스텀 스킨 텍스처/아틀라스 주입 활성화");
             MobileTouchEntry = Category.CreateEntry("EnableMobileTouch", true, description: "모바일 터치 조작 모드 및 마우스-터치 브릿지 기능 활성화");
             AgingCurveEntry = Category.CreateEntry("EnableAgingCurve", true, description: "에이징 커브 진단 재미 모드 기능 활성화 (실제 켜고 끄기는 config.txt의 '에이징커브진단' 사용)");
-            QuizDiagnosticsEntry = Category.CreateEntry("EnableQuizDiagnostics", false, description: "퀴즈/물음표 배틀(84-0 FoolQaAct · BattleQuestion) 메서드 호출 진단 로그 활성화 (테스트용, 평소에는 꺼두세요)");
+            QuizDiagnosticsEntry = Category.CreateEntry("EnableQuizDiagnostics", false, description: "기믹 메서드 호출 진단 로그를 모든 곡에서 남김 (기믹 차트(퀴즈·물음표·자동 타격)에서는 꺼져 있어도 자동 기록, 평소에는 꺼두세요)");
             VerboseLogEntry = Category.CreateEntry("EnableVerboseLog", false, description: "진단 로그 상세 출력 활성화 (개발/디버깅용, 평소에는 꺼두세요)");
             ForceChristmasEntry = Category.CreateEntry("ForceChristmas", false, description: "날짜와 상관없이 크리스마스(12월 24·25일) 연출 켜기: 5번 씬 크리스마스 배경·보스 등 (테스트용, 평소에는 꺼두세요)");
+            FrameRateLockEntry = Category.CreateEntry("EnableFrameRateLock", true, description: "수직동기화와 목표 프레임을 아래 값으로 고정하고 게임 그래픽 설정 화면과 맞춥니다(시작 때 이 값을 게임 설정에 써 넣고, 게임 화면에서 바꾸면 이 파일에 저장). 끄면 게임 설정을 따릅니다(게임을 새로 켜야 반영)");
+            FrameRateLockVSyncEntry = Category.CreateEntry("FrameRateLockVSync", true, description: "프레임 고정 시 수직동기화 켜기(게임 화면의 수직 동기화와 같은 값). 켜면 실제 프레임은 모니터 주사율을 따릅니다(120Hz 화면이면 120fps). 정확히 LockedFrameRate에 묶으려면 false");
+            LockedFrameRateEntry = Category.CreateEntry("LockedFrameRate", 120, description: "프레임 고정 시 목표 프레임(fps). 0 이하는 제한 없음. 게임 화면 선택지는 60·120·240·제한 없음(그 밖의 값은 적용은 되지만 화면에는 다르게 보임)");
             LogLevelEntry = Category.CreateEntry("LogLevel", "Auto", description: "로그 출력 수준 ('Auto', 'Silent', 'Error', 'Warning', 'Info', 'Verbose'). Auto 설정 시 UMPC(ROG Ally, Steam Deck 등)에서는 자동으로 Error(치명적 오류만) 레벨로 작동하여 불필요한 로그 출력이 완전히 차단(음소거)됩니다.");
 
             ConfigureLogLevel();
+            SubscribeLogLevelChanges();
             RegisterFeatureMapping();
             ModLogger.Verbose("[ModConfig] 개별 기능 토글 설정 로드 완료.");
+        }
+
+        /// <summary>
+        /// <c>LogLevel</c>·<c>EnableVerboseLog</c>를 게임 실행 중에 바꿔도(MelonPreferences 파일 다시 읽기, UnityExplorer 등) 바로 반영합니다.
+        /// 예전에는 시작할 때 한 번만 정해져, 진단하려고 Verbose를 켜도 게임을 다시 켜기 전까지 아무 로그도 늘지 않았습니다.
+        /// 로더 API가 바뀌어 구독에 실패해도 시작 시 정한 레벨로 계속 동작합니다.
+        /// <para><b>한계</b>: <c>Prepare() =&gt; ModLogger.IsLevelEnabled(ModLogLevel.Verbose)</c>로 설치 여부를 정하는 진단 훅
+        /// (<c>Patches/Diagnostics/</c>의 PnlRank·PnlMenu·CollabEndTime 등, <c>GameMusicScene_Run_Patch</c>)은 시작할 때 한 번만 걸립니다.
+        /// 실행 중 Verbose로 올리면 이미 Verbose를 찍는 코드의 로그는 바로 늘지만, 이런 훅의 로그를 보려면 게임을 다시 켜야 합니다.
+        /// 반대로 내리면 훅은 남지만 본문이 레벨을 다시 확인하므로 로그는 바로 멈춥니다.</para>
+        /// </summary>
+        private static void SubscribeLogLevelChanges()
+        {
+            try
+            {
+                LogLevelEntry?.OnEntryValueChanged.Subscribe((_, __) => ReapplyLogLevel());
+                VerboseLogEntry?.OnEntryValueChanged.Subscribe((_, __) => ReapplyLogLevel());
+            }
+            catch (Exception ex)
+            {
+                ModLogger.Verbose($"[ModConfig] 로그 레벨 변경 구독 실패(시작 시 레벨 유지): {ex.Message}");
+            }
+        }
+
+        private static void ReapplyLogLevel()
+        {
+            try
+            {
+                ModLogLevel before = ModLogger.CurrentLogLevel;
+                ConfigureLogLevel();
+                if (before != ModLogger.CurrentLogLevel)
+                {
+                    ModLogger.LogAlways($"[ModConfig] 로그 레벨을 {before} → {ModLogger.CurrentLogLevel}(으)로 바꿨습니다.");
+                }
+            }
+            catch (Exception ex)
+            {
+                ModLogger.Warning($"[ModConfig] 로그 레벨 재적용 실패: {ex.Message}");
+            }
         }
 
         private static void ConfigureLogLevel()
