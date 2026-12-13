@@ -10,10 +10,8 @@ namespace muse_dash_2_test
     public static partial class BmsParser
     {
         private static readonly Regex HeaderBpmRegex = new Regex(@"^#BPM\s+([+-]?[0-9]+(?:\.[0-9]+)?)\s*$", RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
-        // 표준 BMS는 "#BPM01 240"처럼 공백으로 값을 적습니다. 모드의 경고문과 BMS_PARSING.md도 그렇게 안내하므로
-        // 공백 구분을 ':'/'=' 구분과 함께 받습니다. ':'와 '='만 받던 시절에는 이 줄이 일반 메타데이터로 새어 나가
-        // 채널 08이 참조할 선언이 사라졌고, BPM 변경이 경고 없이 없던 일이 됐습니다.
-        private static readonly Regex BpmAliasRegex = new Regex(@"^#BPM([0-9A-Za-z]{2})(?:\s*[:=]\s*|\s+)([+-]?[0-9]+(?:\.[0-9]+)?)\s*$", RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        // 표준 BMS는 "#BPM01 240"처럼 공백으로 값을 적습니다. 2자리(#BPM01)와 3자리 확장(#BPM001) 별칭을 모두 받습니다.
+        private static readonly Regex BpmAliasRegex = new Regex(@"^#BPM([0-9A-Za-z]{2,3})(?:\s*[:=]\s*|\s+)([+-]?[0-9]+(?:\.[0-9]+)?)\s*$", RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         private static readonly Regex MeasureLineRegex = new Regex(@"^#(?<measure>\d{3})(?<channel>[0-9A-Fa-f]{2})\s*:\s*(?<data>[0-9A-Za-z\s]+)$", RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         private static readonly Regex MeasureLengthLineRegex = new Regex(@"^#\d{3}02\s*:", RegexOptions.Compiled | RegexOptions.CultureInvariant);
         private static readonly Regex MetadataRegex = new Regex(@"^#(?<key>[A-Za-z0-9_]+)\s+(?<value>.+)$", RegexOptions.Compiled | RegexOptions.CultureInvariant);
@@ -45,6 +43,11 @@ namespace muse_dash_2_test
             }
 
             key = match.Groups[1].Value.ToUpperInvariant();
+            if (key == "CMD" || key == "MAX" || key == "MIN" || key == "INFO")
+            {
+                key = null;
+                return false;
+            }
             return float.TryParse(match.Groups[2].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out bpm)
                 && float.IsFinite(bpm);
         }

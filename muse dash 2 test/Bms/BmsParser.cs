@@ -248,37 +248,53 @@ namespace muse_dash_2_test
                 });
                 for (int i = 0; i < indexed.Length; i++) notes[i] = indexed[i].Note;
             }
-            float time = 0f;
-            float currentTick = 0f;
-            float currentBpm = (bpmChanges.Count > 0 && bpmChanges[0].Bpm > 0f) ? bpmChanges[0].Bpm : defaultBpm;
-            int bpmIndex = 0;
+            bool hasVariableBpm = HasEffectiveBpmChange(bpmChanges, out float constantBpm);
+            chart.HasVariableBpm = hasVariableBpm;
 
-            foreach (var note in notes)
+            if (!hasVariableBpm)
             {
-                while (bpmIndex < bpmChanges.Count)
+                // 비변속(고정 BPM) 곡: 기존 고정 공식(tick * 4 * (60 / bpm) = tick * 240 / bpm) 직행
+                float secondsPerMeasure = 4f * (60f / constantBpm);
+                foreach (var note in notes)
                 {
-                    var change = bpmChanges[bpmIndex];
-                    if (change.Tick > note.Tick)
+                    note.Time = note.Tick * secondsPerMeasure;
+                }
+            }
+            else
+            {
+                // 변속곡 감지 시: O(N + M) 구간별 누적 적분
+                float time = 0f;
+                float currentTick = 0f;
+                float currentBpm = (bpmChanges.Count > 0 && bpmChanges[0].Bpm > 0f) ? bpmChanges[0].Bpm : defaultBpm;
+                int bpmIndex = 0;
+
+                foreach (var note in notes)
+                {
+                    while (bpmIndex < bpmChanges.Count)
                     {
-                        break;
+                        var change = bpmChanges[bpmIndex];
+                        if (change.Tick > note.Tick)
+                        {
+                            break;
+                        }
+
+                        if (change.Tick > currentTick)
+                        {
+                            time += (change.Tick - currentTick) * 4f * (60f / currentBpm);
+                            currentTick = change.Tick;
+                        }
+
+                        currentBpm = change.Bpm > 0f ? change.Bpm : currentBpm;
+                        bpmIndex++;
                     }
 
-                    if (change.Tick > currentTick)
+                    float noteTime = time;
+                    if (note.Tick > currentTick)
                     {
-                        time += (change.Tick - currentTick) * 4f * (60f / currentBpm);
-                        currentTick = change.Tick;
+                        noteTime += (note.Tick - currentTick) * 4f * (60f / currentBpm);
                     }
-
-                    currentBpm = change.Bpm > 0f ? change.Bpm : currentBpm;
-                    bpmIndex++;
+                    note.Time = noteTime;
                 }
-
-                float noteTime = time;
-                if (note.Tick > currentTick)
-                {
-                    noteTime += (note.Tick - currentTick) * 4f * (60f / currentBpm);
-                }
-                note.Time = noteTime;
             }
 
             chart.BpmChanges = bpmChanges;
@@ -286,11 +302,33 @@ namespace muse_dash_2_test
             return chart;
         }
 
-        public static float CalculateTime(float tick, IReadOnlyList<BpmChange> bpmChanges)
+        private static bool HasEffectiveBpmChange(IReadOnlyList<BpmChange> bpmChanges, out float constantBpm)
         {
+            constantBpm = 120f;
             if (bpmChanges == null || bpmChanges.Count == 0)
             {
-                return tick * 4f * (60f / 120f);
+                return false;
+            }
+
+            float baseBpm = bpmChanges[0].Bpm > 0f ? bpmChanges[0].Bpm : 120f;
+            constantBpm = baseBpm;
+            for (int i = 1; i < bpmChanges.Count; i++)
+            {
+                float b = bpmChanges[i].Bpm;
+                if (b > 0f && b != baseBpm)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        public static float CalculateTime(float tick, IReadOnlyList<BpmChange> bpmChanges)
+        {
+            // 비변속(고정 BPM) 곡 빠른 경로: 기존 고정 공식 직행
+            if (!HasEffectiveBpmChange(bpmChanges, out float constantBpm))
+            {
+                return tick * 4f * (60f / constantBpm);
             }
 
             float time = 0f;
@@ -325,7 +363,15 @@ namespace muse_dash_2_test
 
         private static void AddBpmReferenceChanges(RawMeasureEvent evt, Dictionary<string, float> bpmDefinitions, List<BpmChange> bpmChanges, ref SortedSet<string> undefinedKeys)
         {
-            int cellWidth = 2;
+            bool has3CharDef = false;
+            foreach (var k in bpmDefinitions.Keys)
+            {
+                if (k.Length == 3) { has3CharDef = true; break; }
+            }
+            int cellWidth = (has3CharDef && evt.Data.Length >= 3 && evt.Data.Length % 3 == 0 &&
+                (evt.Data.Length % 2 != 0 || bpmDefinitions.ContainsKey(evt.Data.Substring(0, 3))))
+                ? 3
+                : 2;
             int cellCount = GetCellCount(evt.Data, cellWidth);
             if (cellCount == 0)
             {

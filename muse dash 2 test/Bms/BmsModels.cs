@@ -27,6 +27,8 @@ namespace muse_dash_2_test
         public string Title { get; internal set; }
         public string Artist { get; internal set; }
         public float DefaultBpm { get; internal set; }
+        /// <summary>실제 BPM 변경이 감지된 변속곡 여부. false면 기존 고정 BPM 공식을 직접 사용한다.</summary>
+        public bool HasVariableBpm { get; internal set; }
         public IReadOnlyDictionary<string, float> BpmDefinitions { get; internal set; }
         public Dictionary<string, string> Metadata { get; internal set; }
         public IReadOnlyList<BpmChange> BpmChanges { get; internal set; }
