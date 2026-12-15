@@ -39,6 +39,7 @@
 - **영어 MSBuild 출력**: `DOTNET_CLI_UI_LANGUAGE=en`으로 부르고 `warning XX0000`/`error XX0000` 줄을 셉니다. 한국어 출력은 형식이 달라 세지 못합니다. MSBuild가 같은 진단을 두 번 찍으므로 같은 줄은 한 번만 셉니다.
 
 ### 모드 뼈대 및 안전성 (과거 기록 — 2026-12-08 이 레포에서 지움, 커밋 `8ce112a`)
+- **지운 모드 뼈대 복원 방법**: `MainMod.cs`·`Core/ModInfo.cs`·`Patches/Diagnostics/`(`PatchInstaller`·`PatchHealthCheck`·`CallProbe`)·모드 csproj(`v0.0.2`)는 커밋 `8ce112a`에 마지막으로 있습니다. 과제 레포에서 쓰려면 `git show 8ce112a:"muse dash 2 test/Patches/Diagnostics/CallProbe.cs"`처럼 꺼내 그 레포 방식에 맞게 옮깁니다(`CallProbe`·`PatchInstaller`는 Harmony 기반이라 레포 B 방식과 맞지 않음).
 - **`PatchInstaller` · `PatchHealthCheck` 선구축**: 출시 직후 핫픽스로 게임 멤버가 바뀌면, 깨진 패치가 걸려 게임 원본까지 멈추는 대신 해당 클래스만 빠지고 로그가 남도록 합니다(1편 `6.7.0` 업데이트 대응 및 `v0.12.1`에서 검증).
   - `PatchInstaller`는 다중 타깃 패치에서 일부 타깃이 사라져도 살아남은 정상 타깃에는 개별 패치를 적용(`ApplySurvivingMethodPatches`)하고 `Prepare() == false`인 패치 클래스를 제외합니다.
   - 단, 패치 메서드 자체의 JIT만 검사하므로 패치 메서드가 호출하는 **하위 헬퍼 메서드나 대리자의 JIT 실패**는 사전에 잡지 못합니다. 따라서 버전 변경 위험이 있는 게임 멤버 접근은 별도 헬퍼 메서드로 빼고 본문에서 `try/catch`로 감싸되, Prefix의 `catch`는 반드시 `return true`로 원본을 실행시킵니다.
@@ -64,7 +65,11 @@
   - 게임 타입을 참조하지 않으며 로직 테스트 **293개**(`muse dash 2 test.LogicTests/`)가 전부 통과합니다.
   - 2편 고유 조정 4곳: `GameVersionCheck` 상수는 미확정 기본값(`VerifiedGameVersion = "0.0.0"`, `VerifiedGameAssemblySize = 0L`, `VerifiedLoaderVersion = "0.0.0"`) 유지, `ChartFingerprint.ForUid`는 `HwaResourceManager` 이식 시 복원, `FeatureGuard`는 `FeatureCheckerResolver` 주입 훅 + `ResetForTests()` 유지, `ModConfig`의 `DeviceDetector.IsUmpc` 분기는 `DeviceDetector` 이식 시 복원.
   - `BmsHostMaps`·`BmsDtTable`처럼 1편 게임 값(맵 이름 규칙, dt 표)을 전제로 한 파일은 출시 후 값을 다시 확인해야 합니다.
-- **두 과제 레포의 공유 로직 원본 (2026-12-07)**: 위 순수 로직과 `LogicTests`는 레포 A(`muse dash 2 wrapper`, 캐스트/이중 래퍼)·B(`muse dash 2 detour`, 디투어/트램펄린)가 각자의 `scripts/sync-shared-logic.ps1`로 그대로 복사해 씁니다(네임스페이스만 바꿈, `Core/ModInfo.cs` 제외). 순수 로직까지 갈라지면 두 방식의 차이를 가릴 수 없기 때문입니다. 그래서 이 레포에서 고치면 두 레포 모두 동기화합니다. 과제와 채점(Orca Duo 핑퐁)은 [MD2_ASSIGNMENT_RUBRIC.md](../MD2_ASSIGNMENT_RUBRIC.md)를 봅니다.
+- **두 과제 레포의 공유 로직 원본 (2026-12-07)**: 위 순수 로직과 `LogicTests`는 레포 A(`H:\source\repos\muse dash 2 wrapper`, 캐스트/이중 래퍼: Harmony + 인터롭 래퍼, DLL `muse dash 2 test.dll`)·B(`H:\source\repos\muse dash 2 detour`, 디투어/트램펄린: 게임 함수에 Harmony 없이 직접 디투어, DLL `muse dash 2 detour.dll`)가 각자의 `scripts/sync-shared-logic.ps1`로 그대로 복사해 씁니다(네임스페이스만 바꿈, `Core/ModInfo.cs` 제외, `-Check`로 차이만 확인 가능). 순수 로직까지 갈라지면 두 방식의 차이를 가릴 수 없기 때문입니다. 그래서 이 레포에서 고치면 두 레포 모두 동기화합니다.
+  - **2편 출시 후 과제 및 채점 절차 (2026-12-07 사용자 지시, 기준표 1장)**: 두 레포는 2026-12-07에 뼈대(게임 접점 계층 없음) 첫 커밋과 `local` 백업 푸시까지 완료했고, GitHub `origin`은 2편 출시 후 첫 업데이트를 마무리할 때 붙입니다(공개 여부는 그때 확인). 채점은 결과(인게임 동작)가 아니라 **지시 하나에 대한 업데이트 전후 diff**가 지시에 딱 맞고 군더더기가 없는지를 [MD2_ASSIGNMENT_RUBRIC.md](../MD2_ASSIGNMENT_RUBRIC.md)의 일곱 기준으로 봅니다. 지시 하나 = `update/<이름>` 브랜치 하나이며 절차는 ① 채점 전 확인 → ② Modding Support Tool 덤프로 이름 확인·1편 비교·ISIL 원인 자리 추론 → ③ 일곱 기준 코드 리뷰 → ④ 통과하면 README·병합·푸시(`local` 백업 + GitHub)·청소 순입니다. 2편 출시 후 **Orca Duo(`H:\source\repos\orca-modding`)에서 Claude ⇄ Antigravity 핑퐁**으로 채점하며(Claude 초안 → Antigravity 교차 검토 → Claude 확정, 작업 폴더 `H:\source\repos`), 마무리는 Claude가 맡습니다.
+- **연관 외부 저장소 파일 참조**:
+  - **과제 레포 A·B** (`H:\source\repos\muse dash 2 wrapper` / `H:\source\repos\muse dash 2 detour`): 각 레포의 `AGENTS.md`(방식 규칙·기준선), `README.md`(방식 선언), `scripts/sync-shared-logic.ps1`
+  - **1편 저장소** (`H:\source\repos\muse dash test`): `AGENTS.md`, `docs/guides/CHECKLIST.md`, `docs/muse-dash-2/MD2_TAG_RETARGET_MAP.md`
 
 ---
 

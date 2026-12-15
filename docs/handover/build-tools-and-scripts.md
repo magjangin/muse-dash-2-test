@@ -8,7 +8,7 @@
 
 | 대상 | 명령 | 비고 |
 |---|---|---|
-| **모드 빌드** | (이 레포에는 없음) | 2026-12-08부터 이 레포는 모드 DLL을 만들지 않습니다. 레포 A `muse dash 2 test.dll`·B `muse dash 2 detour.dll`은 각 레포 `AGENTS.md` 2장의 명령으로 빌드합니다. 지운 모드 csproj(`muse-dash-2-custom-chart.dll`)는 커밋 `8ce112a`에 있습니다 |
+| **모드 빌드** | (이 레포에는 없음) | 2026-12-08부터 이 레포는 모드 DLL을 만들지 않습니다. 레포 A `muse dash 2 test.dll`·B `muse dash 2 detour.dll`은 각 레포 `AGENTS.md` 2장의 명령으로 빌드합니다(출시 전에는 `-p:GamePath="H:\muse dash hwa" -p:SkipDeploy=true`로 1편 어셈블리를 읽기만 하며, 다른 경로 컴파일 확인은 `-p:SkipDeploy=true` 사용). 지운 모드 csproj(`muse-dash-2-custom-chart.dll`)는 커밋 `8ce112a`에 있습니다 |
 | **UpdateAuditor** | `dotnet build UpdateAuditor/UpdateAuditor.csproj` | 독립 콘솔 툴 (`net8.0`). 과제 레포 업데이트 브랜치 감사, 쓰는 법은 4장 |
 | **UpdateAuditor 테스트 (16개)** | `dotnet run --project UpdateAuditor.Tests/UpdateAuditor.Tests.csproj` | diff 해석·빌드 출력 세기·기준 6 grep·보고서 양식 |
 | **로직 테스트 (293개)** | `dotnet run --project "muse dash 2 test.LogicTests/muse dash 2 test.LogicTests.csproj"` | 게임 경로 불필요 (`AccuracyMathTests`, `AgingCurveAnalyzerTests`, `TextNormalizerTests` 등 293개 통과, 2026-12-07 재확인) |
@@ -21,8 +21,10 @@
 
 ## 2. 독립 콘솔 툴과 모드 코드 경계
 
-- `SignatureDumper/`·`RetargetScanner/`·`UpdateAuditor/`는 **독립 콘솔 툴**입니다. 이 레포에는 모드 프로젝트가 없고(2026-12-08), 과제 레포 모드에도 덤퍼·스캐너·감사 코드를 넣지 않습니다.
-- 런타임 관찰용 `CallProbe`(`UserData/CallProbe.txt` 기반)는 이 레포에서 지웠습니다. 쓰려면 커밋 `8ce112a`에서 꺼내 과제 레포에 그 레포 방식으로 옮깁니다(Harmony 기반이라 레포 B에는 그대로 못 넣음).
+- `SignatureDumper/`·`RetargetScanner/`·`UpdateAuditor/`는 **독립 콘솔 툴**입니다(.NET 콘솔이라 실행 파일 옆에 자기 `.dll`은 생기지만 게임에 넣는 모드가 아님). 이 레포에는 모드 프로젝트가 없고(2026-12-08), 과제 레포 모드에도 덤퍼·스캐너·감사 코드를 넣지 않습니다.
+- 공유 폴더(`muse dash 2 test/Bms`·`Core`·`Hwa`·`Spine`)는 이 레포에서 컴파일하지 않고, 게임 의존 파일까지 포함한 컴파일 확인은 두 과제 레포 빌드로 합니다.
+- **소스 600줄 제한**: 소스 파일이 600줄을 초과하면 기능 추가 전에 분할합니다.
+- **모드 뼈대 복원**: 지운 모드 뼈대(`MainMod.cs`·`Core/ModInfo.cs`·`Patches/Diagnostics/`[`PatchInstaller`·`PatchHealthCheck`·`CallProbe`]·모드 csproj `v0.0.2`)는 커밋 `8ce112a`에 마지막으로 있습니다. 과제 레포에서 쓰려면 `git show 8ce112a:"muse dash 2 test/Patches/Diagnostics/CallProbe.cs"`처럼 꺼내 그 레포 방식으로 옮깁니다(`CallProbe`·`PatchInstaller`는 Harmony 기반이라 레포 B 방식과 맞지 않음).
 - **디컴파일 및 정적 분석 기준**:
   - **Il2Cpp**: `SignatureDumper` → `Decompiled/`, 메서드 본문은 `Cpp2IL` ISIL로 분석.
   - **Mono**: `ilspycmd`로 분석.
@@ -63,10 +65,12 @@
 
 ## 4. UpdateAuditor (과제 업데이트 감사)
 
-채점 기준표([MD2_ASSIGNMENT_RUBRIC.md](../MD2_ASSIGNMENT_RUBRIC.md))에서 기계로 할 수 있는 부분을 대신합니다. 판정이 필요한 기준(1~5, 7)은 Orca 핑퐁에 그대로 남깁니다.
+채점 기준표([MD2_ASSIGNMENT_RUBRIC.md](../MD2_ASSIGNMENT_RUBRIC.md) 1장)에서 기계로 할 수 있는 부분을 대신합니다. 판정이 필요한 기준(1~5, 7)은 Orca 핑퐁에 그대로 남깁니다.
 
 ```bash
-"UpdateAuditor/bin/Debug/net8.0/UpdateAuditor.exe" audit "H:\source\repos\muse dash 2 wrapper" update/<이름> --instruction "<지시>" --out scratch/audit-A.md
+dotnet build UpdateAuditor/UpdateAuditor.csproj
+"UpdateAuditor/bin/Debug/net8.0/UpdateAuditor.exe" audit "<과제 레포 경로>" update/<이름> --instruction "<지시>" --out scratch/audit.md
+# 예: "UpdateAuditor/bin/Debug/net8.0/UpdateAuditor.exe" audit "H:\source\repos\muse dash 2 wrapper" update/<이름> --instruction "<지시>" --out scratch/audit-A.md
 ```
 
 | 하는 일 | 방법 |
@@ -85,8 +89,9 @@
 
 ---
 
-## 5. GitHub 릴리스 배포 규칙
+## 5. Git 작업 및 GitHub 릴리스 배포 규칙
 
+- **Git · 이식 순서**: 커밋·푸시·머지·브랜치 청소는 **사용자 요청 시에만** 실행합니다. 안드로이드 Frida Gadget 이식은 PC MelonLoader 모드 완성·인게임 검증 후에만 시도합니다.
 - 이 레포는 모드 DLL을 만들지 않으므로 릴리스할 모드가 없습니다. 아래 규칙은 두 과제 레포의 모드 DLL에 적용합니다.
 - **GitHub 릴리스에 배포할 때는 빌드된 `.dll` 파일 자체를 릴리스 에셋으로 올립니다.** `.zip`으로 묶어 올리지 않습니다.
 - 여러 DLL이 필요하면 각 `.dll`을 개별 에셋으로 첨부합니다. (2026-12-01 사용자 지시)
