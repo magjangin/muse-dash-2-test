@@ -1,3 +1,5 @@
+[한국어](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md)
+
 # muse dash 2 test
 
 뮤즈대시 2(2027년 여름 출시 목표 — 지스타 2026 현장 제보, Steam 미표기) 커스텀 차트 모드 과제의 **감사 툴·공유 로직 원본 저장소**입니다.
