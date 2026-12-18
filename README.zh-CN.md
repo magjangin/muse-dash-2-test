@@ -20,8 +20,8 @@
 - 一代中与游戏无关的纯逻辑（BMS 解析器、info.txt 解析器、文本规范化、记录合并规则等）及 293 个逻辑测试已完成预先移植和审计加固（见下方“结构”）。两个课题仓库通过 `scripts/sync-shared-logic.ps1` 原样拉取。
 - 一代的 Hook·API 列表（`docs/md1-retarget/`）已基于一代最新 v0.12.1+ 发布版 DLL 重新提取（静态 Hook 167 个、运行时动态目标 2 个、游戏 API 引用 428 个、补丁类 126 个）。与一代 6.7.0 程序集比对，确认 100%“未变化”。
 
-**发售日要做的事，只需按 [docs/MD2_LAUNCH_CHECKLIST.zh-CN.md](docs/MD2_LAUNCH_CHECKLIST.zh-CN.md) 从上往下执行即可。**
-快速决策、实现与确认的方法（阅读报告、决策表、各功能的确认信号）见 [docs/MD2_PLAYBOOK.zh-CN.md](docs/MD2_PLAYBOOK.zh-CN.md)。
+**发售日要做的事，只需按 [docs-zh-CN/MD2_LAUNCH_CHECKLIST.md](docs-zh-CN/MD2_LAUNCH_CHECKLIST.md) 从上往下执行即可。**
+快速决策、实现与确认的方法（阅读报告、决策表、各功能的确认信号）见 [docs-zh-CN/MD2_PLAYBOOK.md](docs-zh-CN/MD2_PLAYBOOK.md)。
 
 ## 结构
 
@@ -82,7 +82,7 @@ dotnet build UpdateAuditor/UpdateAuditor.csproj
 "UpdateAuditor/bin/Debug/net8.0/UpdateAuditor.exe" audit "H:\source\repos\muse dash 2 wrapper" update/<名称> --instruction "<指示>" --out scratch/audit-A.md
 ```
 
-退出码：0 通过（自动检查范围内）· 1 错误 · 2 评分前检查未通过 · 3 标准 6 未通过。详细行为见 [docs/handover/build-tools-and-scripts.md](docs/handover/build-tools-and-scripts.md) 第 4 章，评分流程见 [docs/MD2_ASSIGNMENT_RUBRIC.zh-CN.md](docs/MD2_ASSIGNMENT_RUBRIC.zh-CN.md)。
+退出码：0 通过（自动检查范围内）· 1 错误 · 2 评分前检查未通过 · 3 标准 6 未通过。详细行为见 [docs/handover/build-tools-and-scripts.md](docs/handover/build-tools-and-scripts.md) 第 4 章，评分流程见 [docs-zh-CN/MD2_ASSIGNMENT_RUBRIC.md](docs-zh-CN/MD2_ASSIGNMENT_RUBRIC.md)。
 
 审计工具测试：
 

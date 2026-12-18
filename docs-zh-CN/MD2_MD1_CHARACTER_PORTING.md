@@ -1,11 +1,11 @@
-[한국어](MD2_MD1_CHARACTER_PORTING.md) · [English](MD2_MD1_CHARACTER_PORTING.en.md) · [日本語](MD2_MD1_CHARACTER_PORTING.ja.md) · [简体中文](MD2_MD1_CHARACTER_PORTING.zh-CN.md)
+[한국어](../docs/MD2_MD1_CHARACTER_PORTING.md) · [English](../docs-en/MD2_MD1_CHARACTER_PORTING.md) · [日本語](../docs-ja/MD2_MD1_CHARACTER_PORTING.md) · [简体中文](MD2_MD1_CHARACTER_PORTING.md)
 
 > 本文档为韩语原版的翻译。
 
 # Muse Dash 一代角色 → 二代移植可行性分析及实现指南
 
 > **撰写日期**：2026-12-07（发售前预先评估）  
-> **相关文档**：[MD2_LAUNCH_CHECKLIST.zh-CN.md](MD2_LAUNCH_CHECKLIST.zh-CN.md)、[MD2_PLAYBOOK.zh-CN.md](MD2_PLAYBOOK.zh-CN.md)、[SkinFolderRules.cs](../muse%20dash%202%20test/Spine/SkinFolderRules.cs)  
+> **相关文档**：[MD2_LAUNCH_CHECKLIST.md](MD2_LAUNCH_CHECKLIST.md)、[MD2_PLAYBOOK.md](MD2_PLAYBOOK.md)、[SkinFolderRules.cs](../muse%20dash%202%20test/Spine/SkinFolderRules.cs)  
 > **2026-12-08**：下文中使用的 `CallProbe` 已从本仓库删除（提交 `8ce112a`）。观察请改用移入课题仓库的探针。
 
 ---
@@ -14,7 +14,7 @@
 
 **可行性非常高。**
 
-- **最大依据**：AGF 2026 现场试玩确认二代**不使用 Live2D，仅使用 Spine**（[MD2_LAUNCH_CHECKLIST.zh-CN.md](MD2_LAUNCH_CHECKLIST.zh-CN.md#1-发售前现在--d-1)）。一代同样基于 Spine（`SkeletonAnimation` / `SkeletonGraphic`，`.png` + `.atlas` + `.json`），因此渲染管线处于同一技术生态中。
+- **最大依据**：AGF 2026 现场试玩确认二代**不使用 Live2D，仅使用 Spine**（[MD2_LAUNCH_CHECKLIST.md](MD2_LAUNCH_CHECKLIST.md#1-发售前现在--d-1)）。一代同样基于 Spine（`SkeletonAnimation` / `SkeletonGraphic`，`.png` + `.atlas` + `.json`），因此渲染管线处于同一技术生态中。
 - **本地状态原则**：角色渲染、动画、语音、被动处理全部在单机客户端内部闭环，因此二代发售后只需通过转储和 `CallProbe` 实测名称与版本即可分阶段移植。
 - **已准备好的基础**：二代仓库中已提前移植好 [SkinFolderRules.cs](../muse%20dash%202%20test/Spine/SkinFolderRules.cs)（`skin test/character/{套装}/`、本体 `main` / 双押分身 `ghost` 职责分离、着色器被回收检测 `IsBrokenShaderName`）。
 
@@ -39,7 +39,7 @@
 ### Phase 3 — 注册独立角色槽位 + 复现一代技能/被动
 - **难度**：高（自制曲目·标签移植完成后再评估）
 - **新增角色槽位**：向二代角色库（对应一代 `DBConfigCharacter`）注入虚拟角色条目，并把大厅选择立绘、站立 Spine、名称/说明文本一并挂上（与虚拟曲目/虚拟标签注入同结构）。
-- **技能与血量体系衔接**：据悉二代采用左上角 6 颗心体系，因此一代基于 HP 的角色被动（如最大生命值 200/250/300、受伤减免、回复量提升等）可与 [MD2_PLAYBOOK.zh-CN.md 第8章](MD2_PLAYBOOK.zh-CN.md#8-二代专属点子与附加功能候选) 中的**一代风格 `250` 血条还原功能**联动，或折算为 6 心规则。
+- **技能与血量体系衔接**：据悉二代采用左上角 6 颗心体系，因此一代基于 HP 的角色被动（如最大生命值 200/250/300、受伤减免、回复量提升等）可与 [MD2_PLAYBOOK.md 第8章](MD2_PLAYBOOK.md#8-二代专属点子与附加功能候选) 中的**一代风格 `250` 血条还原功能**联动，或折算为 6 心规则。
 
 ---
 

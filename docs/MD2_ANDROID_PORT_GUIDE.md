@@ -1,4 +1,4 @@
-[한국어](MD2_ANDROID_PORT_GUIDE.md) · [English](MD2_ANDROID_PORT_GUIDE.en.md) · [日本語](MD2_ANDROID_PORT_GUIDE.ja.md) · [简体中文](MD2_ANDROID_PORT_GUIDE.zh-CN.md)
+[한국어](MD2_ANDROID_PORT_GUIDE.md) · [English](../docs-en/MD2_ANDROID_PORT_GUIDE.md) · [日本語](../docs-ja/MD2_ANDROID_PORT_GUIDE.md) · [简体中文](../docs-zh-CN/MD2_ANDROID_PORT_GUIDE.md)
 
 # 안드로이드 이식 안내 (Frida Gadget)
 

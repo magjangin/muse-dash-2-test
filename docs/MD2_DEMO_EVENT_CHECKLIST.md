@@ -1,4 +1,4 @@
-[한국어](MD2_DEMO_EVENT_CHECKLIST.md) · [English](MD2_DEMO_EVENT_CHECKLIST.en.md) · [日本語](MD2_DEMO_EVENT_CHECKLIST.ja.md) · [简体中文](MD2_DEMO_EVENT_CHECKLIST.zh-CN.md)
+[한국어](MD2_DEMO_EVENT_CHECKLIST.md) · [English](../docs-en/MD2_DEMO_EVENT_CHECKLIST.md) · [日本語](../docs-ja/MD2_DEMO_EVENT_CHECKLIST.md) · [简体中文](../docs-zh-CN/MD2_DEMO_EVENT_CHECKLIST.md)
 
 # 뮤즈대시 2 시연 행사 관찰 체크리스트
 

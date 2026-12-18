@@ -1,4 +1,4 @@
-[한국어](MD2_MD1_CHARACTER_PORTING.md) · [English](MD2_MD1_CHARACTER_PORTING.en.md) · [日本語](MD2_MD1_CHARACTER_PORTING.ja.md) · [简体中文](MD2_MD1_CHARACTER_PORTING.zh-CN.md)
+[한국어](MD2_MD1_CHARACTER_PORTING.md) · [English](../docs-en/MD2_MD1_CHARACTER_PORTING.md) · [日本語](../docs-ja/MD2_MD1_CHARACTER_PORTING.md) · [简体中文](../docs-zh-CN/MD2_MD1_CHARACTER_PORTING.md)
 
 # 뮤즈대시 1편 캐릭터 → 2편 포팅 가능성 분석 및 구현 가이드
 

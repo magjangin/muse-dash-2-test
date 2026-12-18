@@ -1,4 +1,4 @@
-[한국어](MD2_ANDROID_PORT_GUIDE.md) · [English](MD2_ANDROID_PORT_GUIDE.en.md) · [日本語](MD2_ANDROID_PORT_GUIDE.ja.md) · [简体中文](MD2_ANDROID_PORT_GUIDE.zh-CN.md)
+[한국어](../docs/MD2_ANDROID_PORT_GUIDE.md) · [English](../docs-en/MD2_ANDROID_PORT_GUIDE.md) · [日本語](../docs-ja/MD2_ANDROID_PORT_GUIDE.md) · [简体中文](MD2_ANDROID_PORT_GUIDE.md)
 
 > 本文档为韩语原版的翻译。
 

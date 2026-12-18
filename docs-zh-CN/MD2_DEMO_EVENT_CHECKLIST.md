@@ -1,4 +1,4 @@
-[한국어](MD2_DEMO_EVENT_CHECKLIST.md) · [English](MD2_DEMO_EVENT_CHECKLIST.en.md) · [日本語](MD2_DEMO_EVENT_CHECKLIST.ja.md) · [简体中文](MD2_DEMO_EVENT_CHECKLIST.zh-CN.md)
+[한국어](../docs/MD2_DEMO_EVENT_CHECKLIST.md) · [English](../docs-en/MD2_DEMO_EVENT_CHECKLIST.md) · [日本語](../docs-ja/MD2_DEMO_EVENT_CHECKLIST.md) · [简体中文](MD2_DEMO_EVENT_CHECKLIST.md)
 
 > 本文档为韩语原版的翻译。
 
@@ -41,7 +41,7 @@
 > **结果 (2026-12-05 AGF 2026 现场探访，试玩版为准，含现场工作人员口述)**
 > - **不使用 Live2D，仅使用 Spine。**
 > - 工作人员口述**专辑封面混合使用了 Spine 和 3D**。究竟是同一张封面同时用到 Spine 图层和 3D 物体，还是不同封面分成 Spine 封面与 3D 封面，目前尚不清楚。
-> - 因此第 6 章走“无 Live2D 标识”路线。不过因为存在 3D 部分，光靠 Spine 皮肤注入可能无法替换封面的全部内容。发售日先在 [发售检查清单第3章](MD2_LAUNCH_CHECKLIST.zh-CN.md#3-侦察5-分钟仅看游戏文件) 核查封面构成。
+> - 因此第 6 章走“无 Live2D 标识”路线。不过因为存在 3D 部分，光靠 Spine 皮肤注入可能无法替换封面的全部内容。发售日先在 [发售检查清单第3章](MD2_LAUNCH_CHECKLIST.md#3-侦察5-分钟仅看游戏文件) 核查封面构成。
 > - 下面的细节项（指针反应、循环、动画界面）本次未能记录。
 
 - [ ] ★ **开场 Logo 或制作人员名单里是否有 Live2D 标识**
@@ -130,7 +130,7 @@
 ## 6. 回来之后
 
 1. 把上面的表格大致填好后告知 Claude 会话或把照片发过去。
-2. 确认到的内容标记为 **“试玩版为准”**，填入 [MD2_LAUNCH_CHECKLIST.zh-CN.md](MD2_LAUNCH_CHECKLIST.zh-CN.md) 最下方的**实测记录**表以及一代仓库的 `MUSE_DASH_2_SPECULATIVE_GUIDE.md`（Live2D 警告栏）。
+2. 确认到的内容标记为 **“试玩版为准”**，填入 [MD2_LAUNCH_CHECKLIST.md](MD2_LAUNCH_CHECKLIST.md) 最下方的**实测记录**表以及一代仓库的 `MUSE_DASH_2_SPECULATIVE_GUIDE.md`（Live2D 警告栏）。
 3. 根据 Live2D 判定决定发售日执行顺序：
    - **有 Live2D 标识** → 发售日侦察（检查清单第 3 章）时查找 `Live2DCubismCore.dll` 与 `Live2D.Cubism.*` 程序集并加入转储目标。封面先尝试替换贴图。
    - **无 Live2D 标识** → 会动的封面大概率是 Spine。沿用并将一代 Spine 皮肤注入扩展到封面。

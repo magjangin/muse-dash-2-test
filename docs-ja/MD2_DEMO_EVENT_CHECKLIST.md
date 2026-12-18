@@ -1,4 +1,4 @@
-[한국어](MD2_DEMO_EVENT_CHECKLIST.md) · [English](MD2_DEMO_EVENT_CHECKLIST.en.md) · [日本語](MD2_DEMO_EVENT_CHECKLIST.ja.md) · [简体中文](MD2_DEMO_EVENT_CHECKLIST.zh-CN.md)
+[한국어](../docs/MD2_DEMO_EVENT_CHECKLIST.md) · [English](../docs-en/MD2_DEMO_EVENT_CHECKLIST.md) · [日本語](MD2_DEMO_EVENT_CHECKLIST.md) · [简体中文](../docs-zh-CN/MD2_DEMO_EVENT_CHECKLIST.md)
 
 > このドキュメントは韓国語版の翻訳です。
 
@@ -41,7 +41,7 @@ Live2D ならカスタムカバー注入が難しく（テクスチャ差し替�
 > **結果 (2026-12-05 AGF 2026 現地訪問、試遊版基準、スタッフ談含む)**
 > - **Live2D は使わず Spine のみを使用しています。**
 > - **アルバムカバーは Spine と 3D を混ぜて作った**というスタッフ談です。1 枚のカバーが Spine レイヤーと 3D オブジェクトを併用しているのか、カバーごとに Spine カバーと 3D カバーに分かれているのかはまだ不明です。
-> - よって第6章の「Live2D 表記なし」側へ進みます。ただし 3D 部分があるため Spine スキン注入だけではカバー全体を変えられない可能性があります。リリース日に [リリースチェックリスト第3章](MD2_LAUNCH_CHECKLIST.ja.md#3-偵察5分ゲームファイルのみ確認) でカバー構成から確認します。
+> - よって第6章の「Live2D 表記なし」側へ進みます。ただし 3D 部分があるため Spine スキン注入だけではカバー全体を変えられない可能性があります。リリース日に [リリースチェックリスト第3章](MD2_LAUNCH_CHECKLIST.md#3-偵察5分ゲームファイルのみ確認) でカバー構成から確認します。
 > - 下の詳細項目（カーソル反応、ループ、動く画面）は今回記録できませんでした。
 
 - [ ] ★ **起動ロゴ・クレジットに Live2D 表記があるか**
@@ -130,7 +130,7 @@ Live2D ならカスタムカバー注入が難しく（テクスチャ差し替�
 ## 6. 帰ってから
 
 1. 上の表を大まかにでも埋めて Claude セッションに伝えるか写真を渡します。
-2. 確認できたことは [MD2_LAUNCH_CHECKLIST.ja.md](MD2_LAUNCH_CHECKLIST.ja.md) 最下部の**実測記録**表と、1 作目リポジトリの `MUSE_DASH_2_SPECULATIVE_GUIDE.md`（Live2D 警告欄）に **「試遊版基準」** として反映します。
+2. 確認できたことは [MD2_LAUNCH_CHECKLIST.md](MD2_LAUNCH_CHECKLIST.md) 最下部の**実測記録**表と、1 作目リポジトリの `MUSE_DASH_2_SPECULATIVE_GUIDE.md`（Live2D 警告欄）に **「試遊版基準」** として反映します。
 3. Live2D 判定に応じてリリース日の手順を決めます。
    - **Live2D 表記あり** → リリース日偵察（チェックリスト第3章）で `Live2DCubismCore.dll` と `Live2D.Cubism.*` アセンブリを探し、ダンプ対象へ追加します。カバーはテクスチャ差し替えから試します。
    - **Live2D 表記なし** → 動くカバーは Spine である可能性が高いです。1 作目の Spine スキン注入をカバーまで広げる方向へ進みます。

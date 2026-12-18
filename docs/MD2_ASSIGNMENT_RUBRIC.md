@@ -1,4 +1,4 @@
-[한국어](MD2_ASSIGNMENT_RUBRIC.md) · [English](MD2_ASSIGNMENT_RUBRIC.en.md) · [日本語](MD2_ASSIGNMENT_RUBRIC.ja.md) · [简体中文](MD2_ASSIGNMENT_RUBRIC.zh-CN.md)
+[한국어](MD2_ASSIGNMENT_RUBRIC.md) · [English](../docs-en/MD2_ASSIGNMENT_RUBRIC.md) · [日本語](../docs-ja/MD2_ASSIGNMENT_RUBRIC.md) · [简体中文](../docs-zh-CN/MD2_ASSIGNMENT_RUBRIC.md)
 
 # 업데이트 채점 기준표 — 지시 하나, 전후 diff 하나
 

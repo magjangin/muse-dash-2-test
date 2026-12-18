@@ -1,4 +1,4 @@
-[한국어](MD2_LAUNCH_CHECKLIST.md) · [English](MD2_LAUNCH_CHECKLIST.en.md) · [日本語](MD2_LAUNCH_CHECKLIST.ja.md) · [简体中文](MD2_LAUNCH_CHECKLIST.zh-CN.md)
+[한국어](MD2_LAUNCH_CHECKLIST.md) · [English](../docs-en/MD2_LAUNCH_CHECKLIST.md) · [日本語](../docs-ja/MD2_LAUNCH_CHECKLIST.md) · [简体中文](../docs-zh-CN/MD2_LAUNCH_CHECKLIST.md)
 
 # 뮤즈대시 2 출시 대비 체크리스트
 

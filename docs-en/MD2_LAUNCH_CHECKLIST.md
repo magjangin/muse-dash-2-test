@@ -1,4 +1,4 @@
-[한국어](MD2_LAUNCH_CHECKLIST.md) · [English](MD2_LAUNCH_CHECKLIST.en.md) · [日本語](MD2_LAUNCH_CHECKLIST.ja.md) · [简体中文](MD2_LAUNCH_CHECKLIST.zh-CN.md)
+[한국어](../docs/MD2_LAUNCH_CHECKLIST.md) · [English](MD2_LAUNCH_CHECKLIST.md) · [日本語](../docs-ja/MD2_LAUNCH_CHECKLIST.md) · [简体中文](../docs-zh-CN/MD2_LAUNCH_CHECKLIST.md)
 
 > This is a translation of the Korean document.
 
@@ -13,7 +13,7 @@ This document covers only "what to do and in what order on launch day." **What t
 - MD1 full hook list & columns for MD2 names: [MD2_TAG_RETARGET_MAP.md](../../muse%20dash%20test/docs/muse-dash-2/MD2_TAG_RETARGET_MAP.md) (bottom section `"🗂️ 1편 훅 전체 목록"`)
 - Analysis order · 3 key questions · Phases 0–9: [MUSE_DASH_2_SPECULATIVE_GUIDE.md](../../muse%20dash%20test/docs/muse-dash-2/MUSE_DASH_2_SPECULATIVE_GUIDE.md)
 - MD1 incident-based checklist: [CHECKLIST.md](../../muse%20dash%20test/docs/guides/CHECKLIST.md)
-- **How to decide, implement, and verify quickly** (reading reports, decision tables, CallProbe loop, per-feature verification signals): [MD2_PLAYBOOK.en.md](MD2_PLAYBOOK.en.md)
+- **How to decide, implement, and verify quickly** (reading reports, decision tables, CallProbe loop, per-feature verification signals): [MD2_PLAYBOOK.md](MD2_PLAYBOOK.md)
 
 Record confirmed facts in the **Observed Measurements** table at the bottom, and afterward fill in the "TBD" columns in [AGENTS.md](../AGENTS.md).
 
@@ -30,7 +30,7 @@ Record confirmed facts in the **Observed Measurements** table at the bottom, and
       **If the MD1 mod is modified further before launch**, re-extract with the command in Playbook Section 7.
 - [x] Verified `CallProbe` running on MD1 6.7.0 (wildcards, call order, scene summaries). Argument value logging unverified.
 - [x] **Demo event observation (2026-12-05 AGF 2026 on-site visit).** Result: **No Live2D, Spine only**, album covers are **Spine + 3D hybrid** (staff remark, demo build). Details in Section 8 H below.
-      Items to watch & log table: [MD2_DEMO_EVENT_CHECKLIST.en.md](MD2_DEMO_EVENT_CHECKLIST.en.md). Record results under Observed Measurements below as "demo build".
+      Items to watch & log table: [MD2_DEMO_EVENT_CHECKLIST.md](MD2_DEMO_EVENT_CHECKLIST.md). Record results under Observed Measurements below as "demo build".
 - [x] **Confirmed App ID from store page (`4839390`).** Key to locating `H:\steam\steamapps\appmanifest_4839390.acf` after launch.
 - [ ] **Back up MD1 saves & settings.** MD2 may read MD1 saves for link rewards. Back up MD1 before launching MD2.
 - [ ] **Final check on MD1 preservation.** After MD2 launches, MD1 service/collabs may shrink (global memory "Abandonware preservation project").
@@ -101,7 +101,7 @@ Record confirmed facts in the **Observed Measurements** table at the bottom, and
   ```bash
   "RetargetScanner/bin/Debug/net8.0/RetargetScanner.exe" check docs/md1-retarget "H:\muse dash 2 hwa\MelonLoader\Il2CppAssemblies" scratch/retarget-report.md
   ```
-  Copy summary table counts into Observed Measurements below; see [Playbook Section 2](MD2_PLAYBOOK.en.md#2-how-to-read-the-retargeting-report) for reading it.
+  Copy summary table counts into Observed Measurements below; see [Playbook Section 2](MD2_PLAYBOOK.md#2-how-to-read-the-retargeting-report) for reading it.
 - [ ] When method bodies are needed, run Cpp2IL ISIL (MD1 method, ~30s):
   ```bash
   "H:\muse dash 2 hwa\MelonLoader\Dependencies\Il2CppAssemblyGenerator\Cpp2IL\Cpp2IL.exe" --game-path "H:/muse dash 2 hwa" --output-as isil --output-to "H:/source/repos/muse dash 2 test/scratch/isil"
@@ -128,7 +128,7 @@ Record confirmed facts in the **Observed Measurements** table at the bottom, and
 > Commits, pushes, merges, and branch cleanup are not bound by this rule and are executed whenever the user asks (updated 2026-11-15).
 
 Rule: whenever porting a feature, fill in the **MD2 name** column in MD1's hook table and verify in-game before moving to the next feature.
-The per-feature loop (find → CallProbe observe → implement → verify) and definition of "done" are in [Playbook Sections 4 & 6](MD2_PLAYBOOK.en.md#4-the-loop-for-porting-one-feature). Cap 2 hours per feature; if exceeded, defer and move on.
+The per-feature loop (find → CallProbe observe → implement → verify) and definition of "done" are in [Playbook Sections 4 & 6](MD2_PLAYBOOK.md#4-the-loop-for-porting-one-feature). Cap 2 hours per feature; if exceeded, defer and move on.
 
 1. [ ] **Safety guards first — save sanitization & blocking server uploads.** Complete **before playing a custom song even once.**
        Fake UID records inside a clean save are hard to undo, and uploading records to ranking servers affects other players.

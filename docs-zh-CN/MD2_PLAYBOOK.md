@@ -1,10 +1,10 @@
-[한국어](MD2_PLAYBOOK.md) · [English](MD2_PLAYBOOK.en.md) · [日本語](MD2_PLAYBOOK.ja.md) · [简体中文](MD2_PLAYBOOK.zh-CN.md)
+[한국어](../docs/MD2_PLAYBOOK.md) · [English](../docs-en/MD2_PLAYBOOK.md) · [日本語](../docs-ja/MD2_PLAYBOOK.md) · [简体中文](MD2_PLAYBOOK.md)
 
 > 本文档为韩语原版的翻译。
 
 # Muse Dash 2 探索与实现操作手册
 
-如果说[检查清单](MD2_LAUNCH_CHECKLIST.zh-CN.md)解决的是“不要漏掉什么”，那么本文档解决的就是“**如何快速决策、快速制作、快速验证**”。
+如果说[检查清单](MD2_LAUNCH_CHECKLIST.md)解决的是“不要漏掉什么”，那么本文档解决的就是“**如何快速决策、快速制作、快速验证**”。
 > **2026-12-08 结构变更**：本仓库不构建模组 DLL。模组构建和实机验证在仓库 A (`muse dash 2 wrapper`) 和 B (`muse dash 2 detour`) 进行。下文提到的 `CallProbe`、`PatchInstaller`、`PatchHealthCheck` 位于已删除的模组骨架（提交 `8ce112a`）中，只有移入课题仓库后才完全适用（因基于 Harmony，不适用于仓库 B 方案）。
 
 核心只有三点：
@@ -192,7 +192,7 @@ grep -E "PatchInstaller|PatchHealth|\[Scene\]|trampoline|Exception|Error" "H:/mu
 | 重定位报告 | 第 2 章最上方 |
 | 重新提取一代列表（改了一代模组后） | `RetargetScanner extract "H:\muse dash hwa\Mods\muse-dash-custom-chart.dll" "H:\muse dash hwa\MelonLoader\Il2CppAssemblies" docs/md1-retarget` |
 | 构建并部署模组 | 在课题仓库中 `dotnet build "muse dash 2 wrapper/muse dash 2 wrapper.csproj"` 或 `"muse dash 2 detour/muse dash 2 detour.csproj"` |
-| 更新审计 | `UpdateAuditor audit "<课题仓库>" update/<名称>` ([评分标准表](MD2_ASSIGNMENT_RUBRIC.zh-CN.md) 第 1 章) |
+| 更新审计 | `UpdateAuditor audit "<课题仓库>" update/<名称>` ([评分标准表](MD2_ASSIGNMENT_RUBRIC.md) 第 1 章) |
 | 无二代纯编译 | 加上 `-p:GamePath="H:\muse dash hwa" -p:SkipDeploy=true` |
 | 方法体 (ISIL) | 检查清单第 4 章 Cpp2IL |
 | 单个函数伪代码 | `H:\source\repos\rea-hwa\tools\pe_slice.py --dll "<GameAssembly.dll>" --rva <RVA> --out <切片.dll>` → REA `open_binary` (ghidra) → `procedure_pseudo_code`。RVA 用 `ilspycmd -t <类型>` 从 `cpp2il_out` 查 |
@@ -206,5 +206,5 @@ grep -E "PatchInstaller|PatchHealth|\[Scene\]|trampoline|Exception|Error" "H:/mu
 - **隐藏左上角 6 颗心 HUD + 还原一代风格 `250` 血条**：隐藏二代战斗 HUD 左上角 6 颗心容器 (`SetActive(false)` 或 `CanvasGroup.alpha = 0`)，并在角色头顶显示一代风格的绿色血条 + `250` 数字浮层。
   - 内部逻辑选项：(A) 用 Harmony 接管受伤·回血·死亡判定，按真实 `HP = 250` 体系运转（含按角色最大心数等比缩放 `200/250/300` 可选项），(B) 保留游戏原本的心数判定，只把剩余心数比例折算为 `0~250` 显示。
 - **在隐藏的上方心位显示 `made in 화영왕` 签名徽章**：原样复用 6 颗心容器的 `RectTransform` 位置与锚点，放上 `made in 화영왕` 文本（游戏内置韩文字体）或透明 PNG 徽章（与 `tag_icon.png` 相同的内置资源 + 外部替换结构）。
-- **一代角色移植**：Spine 覆盖外观 → 动画映射与语音 → 独立槽位与技能复现三步策略。详细分析见 [MD2_MD1_CHARACTER_PORTING.zh-CN.md](MD2_MD1_CHARACTER_PORTING.zh-CN.md)。
+- **一代角色移植**：Spine 覆盖外观 → 动画映射与语音 → 独立槽位与技能复现三步策略。详细分析见 [MD2_MD1_CHARACTER_PORTING.md](MD2_MD1_CHARACTER_PORTING.md)。
 - 以上 HUD 与定制功能全部设计为可在 `ModConfig` 中逐项开关。

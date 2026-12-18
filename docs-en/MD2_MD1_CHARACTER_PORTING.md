@@ -1,11 +1,11 @@
-[한국어](MD2_MD1_CHARACTER_PORTING.md) · [English](MD2_MD1_CHARACTER_PORTING.en.md) · [日本語](MD2_MD1_CHARACTER_PORTING.ja.md) · [简体中文](MD2_MD1_CHARACTER_PORTING.zh-CN.md)
+[한국어](../docs/MD2_MD1_CHARACTER_PORTING.md) · [English](MD2_MD1_CHARACTER_PORTING.md) · [日本語](../docs-ja/MD2_MD1_CHARACTER_PORTING.md) · [简体中文](../docs-zh-CN/MD2_MD1_CHARACTER_PORTING.md)
 
 > This is a translation of the Korean document.
 
 # MD1 Characters → MD2 Porting Feasibility Analysis & Implementation Guide
 
 > **Written**: 2026-12-07 (pre-launch preliminary review)  
-> **Related Docs**: [MD2_LAUNCH_CHECKLIST.en.md](MD2_LAUNCH_CHECKLIST.en.md), [MD2_PLAYBOOK.en.md](MD2_PLAYBOOK.en.md), [SkinFolderRules.cs](../muse%20dash%202%20test/Spine/SkinFolderRules.cs)  
+> **Related Docs**: [MD2_LAUNCH_CHECKLIST.md](MD2_LAUNCH_CHECKLIST.md), [MD2_PLAYBOOK.md](MD2_PLAYBOOK.md), [SkinFolderRules.cs](../muse%20dash%202%20test/Spine/SkinFolderRules.cs)  
 > **2026-12-08**: `CallProbe` referenced below was removed from this repo (commit `8ce112a`). Observe using probes moved into the assignment repos.
 
 ---
@@ -14,7 +14,7 @@
 
 **Very high feasibility.**
 
-- **Strongest evidence**: On-site AGF 2026 demo verification confirmed MD2 **does not use Live2D and uses Spine only** ([MD2_LAUNCH_CHECKLIST.en.md](MD2_LAUNCH_CHECKLIST.en.md#1-pre-launch-now--d-1)). Because MD1 is also Spine-based (`SkeletonAnimation` / `SkeletonGraphic`, `.png` + `.atlas` + `.json`), the rendering pipeline lives in the same ecosystem.
+- **Strongest evidence**: On-site AGF 2026 demo verification confirmed MD2 **does not use Live2D and uses Spine only** ([MD2_LAUNCH_CHECKLIST.md](MD2_LAUNCH_CHECKLIST.md#1-pre-launch-now--d-1)). Because MD1 is also Spine-based (`SkeletonAnimation` / `SkeletonGraphic`, `.png` + `.atlas` + `.json`), the rendering pipeline lives in the same ecosystem.
 - **Local state principle**: Character rendering, animation, voices, and passive logic all execute completely inside the single-player client, so once MD2 launches, measuring names/versions via dumps and `CallProbe` enables incremental porting.
 - **Foundation already in place**: [SkinFolderRules.cs](../muse%20dash%202%20test/Spine/SkinFolderRules.cs) (`skin test/character/{set}/`, role split between `main` body and `ghost` double-note clone, broken-shader detection `IsBrokenShaderName`) has already been pre-ported into the MD2 repo.
 
@@ -39,7 +39,7 @@
 ### Phase 3 — Register Independent Character Slots + Replicate MD1 Skills/Passives
 - **Difficulty**: High (consider after custom song & tag porting finishes)
 - **Adding character slots**: Inject virtual character entries into MD2's character DB (equivalent to MD1's `DBConfigCharacter`) and wire up lobby select illustrations, standing Spine, and name/description text (same pattern as virtual songs/tags).
-- **Skill & HP system integration**: Because MD2 is reported to use a top-left 6-heart system, MD1's HP-based character passives (e.g., max HP 200/250/300, damage reduction, extra healing) either tie into the **MD1-style `250` HP bar restoration feature** in [MD2_PLAYBOOK.en.md Section 8](MD2_PLAYBOOK.en.md#8-md2-exclusive-ideas--additional-feature-candidates) or convert to 6-heart rules.
+- **Skill & HP system integration**: Because MD2 is reported to use a top-left 6-heart system, MD1's HP-based character passives (e.g., max HP 200/250/300, damage reduction, extra healing) either tie into the **MD1-style `250` HP bar restoration feature** in [MD2_PLAYBOOK.md Section 8](MD2_PLAYBOOK.md#8-md2-exclusive-ideas--additional-feature-candidates) or convert to 6-heart rules.
 
 ---
 

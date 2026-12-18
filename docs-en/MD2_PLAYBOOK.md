@@ -1,10 +1,10 @@
-[한국어](MD2_PLAYBOOK.md) · [English](MD2_PLAYBOOK.en.md) · [日本語](MD2_PLAYBOOK.ja.md) · [简体中文](MD2_PLAYBOOK.zh-CN.md)
+[한국어](../docs/MD2_PLAYBOOK.md) · [English](MD2_PLAYBOOK.md) · [日本語](../docs-ja/MD2_PLAYBOOK.md) · [简体中文](../docs-zh-CN/MD2_PLAYBOOK.md)
 
 > This is a translation of the Korean document.
 
 # Muse Dash 2 Exploration & Implementation Playbook
 
-If the [Checklist](MD2_LAUNCH_CHECKLIST.en.md) answers "what must we not miss?", this document answers "**how to decide fast, build fast, and verify fast.**"
+If the [Checklist](MD2_LAUNCH_CHECKLIST.md) answers "what must we not miss?", this document answers "**how to decide fast, build fast, and verify fast.**"
 > **2026-12-08 architecture change**: This repo does not build a mod DLL. Mod building and live testing happen in Repo A (`muse dash 2 wrapper`) and Repo B (`muse dash 2 detour`). `CallProbe`, `PatchInstaller`, and `PatchHealthCheck` below lived in the removed mod skeleton (commit `8ce112a`) and apply literally only when copied into an assignment repo (Harmony-based, so not directly matching Repo B's approach).
 
 Three core principles:
@@ -192,7 +192,7 @@ Exact pass/fail criteria used in MD1. Judge "done" strictly from this table.
 | Retargeting report | Top of Section 2 |
 | Re-extract MD1 lists (after updating MD1 mod) | `RetargetScanner extract "H:\muse dash hwa\Mods\muse-dash-custom-chart.dll" "H:\muse dash hwa\MelonLoader\Il2CppAssemblies" docs/md1-retarget` |
 | Build & deploy mod | Inside assignment repo: `dotnet build "muse dash 2 wrapper/muse dash 2 wrapper.csproj"` or `"muse dash 2 detour/muse dash 2 detour.csproj"` |
-| Audit update | `UpdateAuditor audit "<assignment-repo>" update/<name>` ([Grading Rubric](MD2_ASSIGNMENT_RUBRIC.en.md) Section 1) |
+| Audit update | `UpdateAuditor audit "<assignment-repo>" update/<name>` ([Grading Rubric](MD2_ASSIGNMENT_RUBRIC.md) Section 1) |
 | Compile without MD2 | Append `-p:GamePath="H:\muse dash hwa" -p:SkipDeploy=true` |
 | Method bodies (ISIL) | Checklist Section 4 Cpp2IL |
 | Pseudocode for one function | `H:\source\repos\rea-hwa\tools\pe_slice.py --dll "<GameAssembly.dll>" --rva <RVA> --out <slice.dll>` → REA `open_binary` (ghidra) → `procedure_pseudo_code`. Get RVA via `ilspycmd -t <Type>` in `cpp2il_out` |
@@ -206,5 +206,5 @@ MD2-exclusive ideas to evaluate post-launch once core custom-chart and preservat
 - **Hide top-left 6-heart HUD + restore MD1-style `250` HP bar**: Disable the top-left 6-heart container in MD2's battle HUD (`SetActive(false)` or `CanvasGroup.alpha = 0`), and render an MD1-style green HP bar + `250` numeric overlay above the character's head.
   - Internal logic options: (A) Intercept hit/heal/death checks via Harmony so gameplay actually runs on an `HP = 250` system (including optional `200/250/300` scaling proportional to each character's max hearts), or (B) keep the game's internal heart logic and simply map remaining heart ratio onto `0~250` for display.
 - **Show a `made in 화영왕` signature badge in place of the hidden hearts**: Reuse the 6-heart container's `RectTransform` position/anchors to place `made in 화영왕` text (in-game Korean font) or a transparent PNG badge (embedded resource + external override, same mechanism as `tag_icon.png`).
-- **Port MD1 characters**: 3-phase strategy — Spine appearance override → animation mapping & voice → independent slots/skills. See [MD2_MD1_CHARACTER_PORTING.en.md](MD2_MD1_CHARACTER_PORTING.en.md) for details.
+- **Port MD1 characters**: 3-phase strategy — Spine appearance override → animation mapping & voice → independent slots/skills. See [MD2_MD1_CHARACTER_PORTING.md](MD2_MD1_CHARACTER_PORTING.md) for details.
 - Design all HUD/customization features above to be individually toggleable in `ModConfig`.

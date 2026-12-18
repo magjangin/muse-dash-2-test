@@ -1,4 +1,4 @@
-[한국어](MD2_PLAYBOOK.md) · [English](MD2_PLAYBOOK.en.md) · [日本語](MD2_PLAYBOOK.ja.md) · [简体中文](MD2_PLAYBOOK.zh-CN.md)
+[한국어](MD2_PLAYBOOK.md) · [English](../docs-en/MD2_PLAYBOOK.md) · [日本語](../docs-ja/MD2_PLAYBOOK.md) · [简体中文](../docs-zh-CN/MD2_PLAYBOOK.md)
 
 # 뮤즈대시 2 탐색·구현 플레이북
 

@@ -1,4 +1,4 @@
-[한국어](MD2_LAUNCH_CHECKLIST.md) · [English](MD2_LAUNCH_CHECKLIST.en.md) · [日本語](MD2_LAUNCH_CHECKLIST.ja.md) · [简体中文](MD2_LAUNCH_CHECKLIST.zh-CN.md)
+[한국어](../docs/MD2_LAUNCH_CHECKLIST.md) · [English](../docs-en/MD2_LAUNCH_CHECKLIST.md) · [日本語](MD2_LAUNCH_CHECKLIST.md) · [简体中文](../docs-zh-CN/MD2_LAUNCH_CHECKLIST.md)
 
 > このドキュメントは韓国語版の翻訳です。
 
@@ -13,7 +13,7 @@
 - 1 作目フック全一覧・2 作目名を埋める欄: [MD2_TAG_RETARGET_MAP.md](../../muse%20dash%20test/docs/muse-dash-2/MD2_TAG_RETARGET_MAP.md)（最下部「`🗂️ 1편 훅 전체 목록`」）
 - 分析順序・3 大核心質問・Phase 0~9: [MUSE_DASH_2_SPECULATIVE_GUIDE.md](../../muse%20dash%20test/docs/muse-dash-2/MUSE_DASH_2_SPECULATIVE_GUIDE.md)
 - 1 作目事故ベースチェックリスト: [CHECKLIST.md](../../muse%20dash%20test/docs/guides/CHECKLIST.md)
-- **素早く決定・実装・確認する方法**（レポートの読み方、決定表、CallProbe ループ、機能別確認シグナル）: [MD2_PLAYBOOK.ja.md](MD2_PLAYBOOK.ja.md)
+- **素早く決定・実装・確認する方法**（レポートの読み方、決定表、CallProbe ループ、機能別確認シグナル）: [MD2_PLAYBOOK.md](MD2_PLAYBOOK.md)
 
 確認できた事実は最下部の**実測記録**表に記入し、終わったら [AGENTS.md](../AGENTS.md) の「未確定」欄を埋めます。
 
@@ -30,7 +30,7 @@
       **1 作目 MOD をリリース前にさらに直す場合**はプレイブック第 7 章のコマンドで再抽出します。
 - [x] CallProbe を 1 作目 6.7.0 で実行確認（ワイルドカード・呼出順・シーン要約）。引数値記録は未確認。
 - [x] **試遊イベント観察 (2026-12-05 AGF 2026 現地訪問)。** 結果: **Live2D なし、Spine のみ使用**、アルバムカバーは **Spine + 3D 混用**（現場談、試遊版基準）。詳細は下記第 8 章 H。
-      見どころと記録表: [MD2_DEMO_EVENT_CHECKLIST.ja.md](MD2_DEMO_EVENT_CHECKLIST.ja.md)。結果は「試遊版基準」として下記実測記録に記します。
+      見どころと記録表: [MD2_DEMO_EVENT_CHECKLIST.md](MD2_DEMO_EVENT_CHECKLIST.md)。結果は「試遊版基準」として下記実測記録に記します。
 - [x] **ストアページで App ID 確認 (`4839390`)。** リリース後に `H:\steam\steamapps\appmanifest_4839390.acf` を探す鍵です。
 - [ ] **1 作目セーブ・設定バックアップ。** 2 作目が 1 作目セーブを読んで連動報酬を与える構造の可能性があります。2 作目を起動する前に 1 作目側を先に控えておきます。
 - [ ] **1 作目保存作業の締め点検。** 2 作目リリース後に 1 作目のサービス・コラボが縮小するリスクがあります（グローバルメモリ「Abandonware 保存プロジェクト」）。
@@ -101,7 +101,7 @@
   ```bash
   "RetargetScanner/bin/Debug/net8.0/RetargetScanner.exe" check docs/md1-retarget "H:\muse dash 2 hwa\MelonLoader\Il2CppAssemblies" scratch/retarget-report.md
   ```
-  要約表の数字を下の実測記録に移し、読み方は [プレイブック第 2 章](MD2_PLAYBOOK.ja.md#2-リターゲティングレポートの読み方) を参照。
+  要約表の数字を下の実測記録に移し、読み方は [プレイブック第 2 章](MD2_PLAYBOOK.md#2-リターゲティングレポートの読み方) を参照。
 - [ ] 本体が必要になったら Cpp2IL ISIL（1 作目方式、約 30 秒）:
   ```bash
   "H:\muse dash 2 hwa\MelonLoader\Dependencies\Il2CppAssemblyGenerator\Cpp2IL\Cpp2IL.exe" --game-path "H:/muse dash 2 hwa" --output-as isil --output-to "H:/source/repos/muse dash 2 test/scratch/isil"
@@ -128,7 +128,7 @@
 > コミット・プッシュ・マージ・ブランチ清掃はこの原則に縛られず、ユーザーが要求したときに行います (2026-11-15 変更)。
 
 原則: 機能を 1 つ移すたびに 1 作目フック一覧表の **MD2 名前** 欄を埋め、ゲームで確認したあと次へ進みます。
-機能ごとに回すループ（探す → CallProbe 観察 → 実装 → 確認）と「できた」の基準は [プレイブック第 4・6 章](MD2_PLAYBOOK.ja.md#4-機能-1-つを移植するループ)。機能あたり上限 2 時間、超えたら保留して次の機能へ。
+機能ごとに回すループ（探す → CallProbe 観察 → 実装 → 確認）と「できた」の基準は [プレイブック第 4・6 章](MD2_PLAYBOOK.md#4-機能-1-つを移植するループ)。機能あたり上限 2 時間、超えたら保留して次の機能へ。
 
 1. [ ] **安全装置を先に — セーブ浄化とサーバー送信遮断。** カスタム曲を**一度でもプレイする前に**行います。
        偽 UID 記録が純正セーブに入ると元に戻しづらく、記録がランキングサーバーへ上がると他プレイヤーに影響が出ます。

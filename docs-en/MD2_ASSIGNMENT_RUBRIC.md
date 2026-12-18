@@ -1,4 +1,4 @@
-[한국어](MD2_ASSIGNMENT_RUBRIC.md) · [English](MD2_ASSIGNMENT_RUBRIC.en.md) · [日本語](MD2_ASSIGNMENT_RUBRIC.ja.md) · [简体中文](MD2_ASSIGNMENT_RUBRIC.zh-CN.md)
+[한국어](../docs/MD2_ASSIGNMENT_RUBRIC.md) · [English](MD2_ASSIGNMENT_RUBRIC.md) · [日本語](../docs-ja/MD2_ASSIGNMENT_RUBRIC.md) · [简体中文](../docs-zh-CN/MD2_ASSIGNMENT_RUBRIC.md)
 
 > This is a translation of the Korean document.
 
@@ -40,7 +40,7 @@ A tool that alternates calling Claude and Antigravity in one chat pane. Grading 
 
 **Automated Check — `UpdateAuditor`** (standalone console in this repo, 2026-12-08)
 
-Run by Claude before ping-pong to serve as the basis of the draft. It handles the mechanical checks (Section 2 pre-grading checks, Section 3's three numbers and Criterion 6, reference signals for Criteria 2, 4, and 7) and leaves judgment-based criteria blank. Usage: [handover/build-tools-and-scripts.md](handover/build-tools-and-scripts.md) Chapter 4.
+Run by Claude before ping-pong to serve as the basis of the draft. It handles the mechanical checks (Section 2 pre-grading checks, Section 3's three numbers and Criterion 6, reference signals for Criteria 2, 4, and 7) and leaves judgment-based criteria blank. Usage: [../docs/handover/build-tools-and-scripts.md](../docs/handover/build-tools-and-scripts.md) Chapter 4.
 
 ```bash
 "H:\source\repos\muse dash 2 test\UpdateAuditor\bin\Debug\net8.0\UpdateAuditor.exe" audit "H:\source\repos\muse dash 2 wrapper" update/<name> --instruction "<instruction>" --out "H:\source\repos\muse dash 2 test\scratch\audit-A.md"

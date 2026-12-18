@@ -1,4 +1,4 @@
-[한국어](MD2_ASSIGNMENT_RUBRIC.md) · [English](MD2_ASSIGNMENT_RUBRIC.en.md) · [日本語](MD2_ASSIGNMENT_RUBRIC.ja.md) · [简体中文](MD2_ASSIGNMENT_RUBRIC.zh-CN.md)
+[한국어](../docs/MD2_ASSIGNMENT_RUBRIC.md) · [English](../docs-en/MD2_ASSIGNMENT_RUBRIC.md) · [日本語](../docs-ja/MD2_ASSIGNMENT_RUBRIC.md) · [简体中文](MD2_ASSIGNMENT_RUBRIC.md)
 
 > 本文档为韩语原版的翻译。
 
@@ -40,7 +40,7 @@
 
 **自动检查 — `UpdateAuditor`**（本仓库独立控制台，2026-12-08）
 
-乒乓开始前由 Claude 先运行一次，以其输出作为草稿基础。它只做机器能判定的部分（第 2 章评分前检查、第 3 章三个数字与标准 6、标准 2/4/7 的参考信号），需要人工判断的标准留空。用法见 [handover/build-tools-and-scripts.md](handover/build-tools-and-scripts.md) 第 4 章。
+乒乓开始前由 Claude 先运行一次，以其输出作为草稿基础。它只做机器能判定的部分（第 2 章评分前检查、第 3 章三个数字与标准 6、标准 2/4/7 的参考信号），需要人工判断的标准留空。用法见 [../docs/handover/build-tools-and-scripts.md](../docs/handover/build-tools-and-scripts.md) 第 4 章。
 
 ```bash
 "H:\source\repos\muse dash 2 test\UpdateAuditor\bin\Debug\net8.0\UpdateAuditor.exe" audit "H:\source\repos\muse dash 2 wrapper" update/<名称> --instruction "<指令>" --out "H:\source\repos\muse dash 2 test\scratch\audit-A.md"

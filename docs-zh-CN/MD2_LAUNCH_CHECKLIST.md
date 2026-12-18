@@ -1,4 +1,4 @@
-[한국어](MD2_LAUNCH_CHECKLIST.md) · [English](MD2_LAUNCH_CHECKLIST.en.md) · [日本語](MD2_LAUNCH_CHECKLIST.ja.md) · [简体中文](MD2_LAUNCH_CHECKLIST.zh-CN.md)
+[한국어](../docs/MD2_LAUNCH_CHECKLIST.md) · [English](../docs-en/MD2_LAUNCH_CHECKLIST.md) · [日本語](../docs-ja/MD2_LAUNCH_CHECKLIST.md) · [简体中文](MD2_LAUNCH_CHECKLIST.md)
 
 > 本文档为韩语原版的翻译。
 
@@ -13,7 +13,7 @@
 - 一代 Hook 全列表·填写二代名称的栏位：[MD2_TAG_RETARGET_MAP.md](../../muse%20dash%20test/docs/muse-dash-2/MD2_TAG_RETARGET_MAP.md)（最下方“`🗂️ 1편 훅 전체 목록`”）
 - 分析顺序·3 大核心问题·Phase 0~9：[MUSE_DASH_2_SPECULATIVE_GUIDE.md](../../muse%20dash%20test/docs/muse-dash-2/MUSE_DASH_2_SPECULATIVE_GUIDE.md)
 - 基于一代踩坑的检查清单：[CHECKLIST.md](../../muse%20dash%20test/docs/guides/CHECKLIST.md)
-- **如何快速决策、实现与确认**（阅读报告、决策表、CallProbe 循环、各功能确认信号）：[MD2_PLAYBOOK.zh-CN.md](MD2_PLAYBOOK.zh-CN.md)
+- **如何快速决策、实现与确认**（阅读报告、决策表、CallProbe 循环、各功能确认信号）：[MD2_PLAYBOOK.md](MD2_PLAYBOOK.md)
 
 确认到的事实填入最下方的**实测记录**表，结束后把 [AGENTS.md](../AGENTS.md) 的“未确认”栏补全。
 
@@ -30,7 +30,7 @@
       **如果发售前又修改了一代模组**，按操作手册第 7 章命令重新提取。
 - [x] 在一代 6.7.0 上验证 CallProbe 运行（通配符·调用顺序·场景汇总）。参数值记录尚待确认。
 - [x] **试玩活动观察（2026-12-05 AGF 2026 现场探访）。** 结果：**无 Live2D，仅用 Spine**，专辑封面为 **Spine + 3D 混用**（现场口述，试玩版为准）。详情见下文第 8 章 H。
-      观察项与记录表：[MD2_DEMO_EVENT_CHECKLIST.zh-CN.md](MD2_DEMO_EVENT_CHECKLIST.zh-CN.md)。结果按“试玩版为准”填入下方实测记录。
+      观察项与记录表：[MD2_DEMO_EVENT_CHECKLIST.md](MD2_DEMO_EVENT_CHECKLIST.md)。结果按“试玩版为准”填入下方实测记录。
 - [x] **在商店页面确认 App ID (`4839390`)。** 这是发售后查找 `H:\steam\steamapps\appmanifest_4839390.acf` 的关键。
 - [ ] **备份一代存档与设置。** 二代有可能读取一代存档发放联动奖励。启动二代前先把一代的拷好。
 - [ ] **一代保存工作收尾核查。** 二代发售后一代服务或联动存在下架风险（全局记忆“Abandonware 保存项目”）。
@@ -101,7 +101,7 @@
   ```bash
   "RetargetScanner/bin/Debug/net8.0/RetargetScanner.exe" check docs/md1-retarget "H:\muse dash 2 hwa\MelonLoader\Il2CppAssemblies" scratch/retarget-report.md
   ```
-  把汇总表数字填到下方实测记录，阅读方式见[操作手册第 2 章](MD2_PLAYBOOK.zh-CN.md#2-如何阅读重定位报告)。
+  把汇总表数字填到下方实测记录，阅读方式见[操作手册第 2 章](MD2_PLAYBOOK.md#2-如何阅读重定位报告)。
 - [ ] 需要看方法体时用 Cpp2IL ISIL（一代方法，约 30 秒）：
   ```bash
   "H:\muse dash 2 hwa\MelonLoader\Dependencies\Il2CppAssemblyGenerator\Cpp2IL\Cpp2IL.exe" --game-path "H:/muse dash 2 hwa" --output-as isil --output-to "H:/source/repos/muse dash 2 test/scratch/isil"
@@ -128,7 +128,7 @@
 > 提交·推送·合并·分支清理不受本原则限制，只要用户要求就立即执行（2026-11-15 变更）。
 
 原则：每移植一个功能就填上一代 Hook 列表中的 **MD2 名称** 栏，并在游戏里验证通过后再进入下一项。
-每个功能的循环（查找 → CallProbe 观察 → 实现 → 确认）以及“算完成了”的标准见[操作手册第 4·6 章](MD2_PLAYBOOK.zh-CN.md#4-移植单个功能的循环)。每个功能上限 2 小时，超时先搁置去做下一个。
+每个功能的循环（查找 → CallProbe 观察 → 实现 → 确认）以及“算完成了”的标准见[操作手册第 4·6 章](MD2_PLAYBOOK.md#4-移植单个功能的循环)。每个功能上限 2 小时，超时先搁置去做下一个。
 
 1. [ ] **安全阀优先 — 存档净化与拦截服务器发送。** 必须**在游玩任何一次自制曲目之前**完成。
        假 UID 记录写进纯净存档很难清除，成绩传上排行榜服务器还会影响其他玩家。

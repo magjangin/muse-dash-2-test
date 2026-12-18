@@ -1,4 +1,4 @@
-[한국어](MD2_DEMO_EVENT_CHECKLIST.md) · [English](MD2_DEMO_EVENT_CHECKLIST.en.md) · [日本語](MD2_DEMO_EVENT_CHECKLIST.ja.md) · [简体中文](MD2_DEMO_EVENT_CHECKLIST.zh-CN.md)
+[한국어](../docs/MD2_DEMO_EVENT_CHECKLIST.md) · [English](MD2_DEMO_EVENT_CHECKLIST.md) · [日本語](../docs-ja/MD2_DEMO_EVENT_CHECKLIST.md) · [简体中文](../docs-zh-CN/MD2_DEMO_EVENT_CHECKLIST.md)
 
 > This is a translation of the Korean document.
 
@@ -41,7 +41,7 @@ If Live2D, custom cover injection is limited (roughly texture swapping); if Spin
 > **Result (2026-12-05 AGF 2026 on-site visit, demo build, including staff remarks)**
 > - **Live2D is NOT used — only Spine is used.**
 > - Staff stated that **album covers mix Spine and 3D.** Whether one cover combines a Spine layer and 3D objects together, or covers are split between Spine covers and 3D covers, is not yet known.
-> - Accordingly, in Section 6 we take the "No Live2D branding" branch. However, because 3D elements exist, Spine skin injection alone may not replace every part of a cover. On launch day, check cover composition first in [Launch Checklist Section 3](MD2_LAUNCH_CHECKLIST.en.md#3-recon-5-min-checking-game-files-only).
+> - Accordingly, in Section 6 we take the "No Live2D branding" branch. However, because 3D elements exist, Spine skin injection alone may not replace every part of a cover. On launch day, check cover composition first in [Launch Checklist Section 3](MD2_LAUNCH_CHECKLIST.md#3-recon-5-min-checking-game-files-only).
 > - Detailed items below (cursor tracking, loops, which screens animate) were not recorded on this visit.
 
 - [ ] ★ **Is there a Live2D logo in the startup logos or credits?**
@@ -130,7 +130,7 @@ Confidence: **Certain** (seen directly / photo exists) / **Likely** (seen, ambig
 ## 6. After Returning
 
 1. Fill in the table above roughly and share it or any photos in the Claude session.
-2. Record confirmed facts in the **Observed Measurements** table at the bottom of [MD2_LAUNCH_CHECKLIST.en.md](MD2_LAUNCH_CHECKLIST.en.md) and in the MD1 repo's `MUSE_DASH_2_SPECULATIVE_GUIDE.md` (Live2D warning column), labeled **"demo build"**.
+2. Record confirmed facts in the **Observed Measurements** table at the bottom of [MD2_LAUNCH_CHECKLIST.md](MD2_LAUNCH_CHECKLIST.md) and in the MD1 repo's `MUSE_DASH_2_SPECULATIVE_GUIDE.md` (Live2D warning column), labeled **"demo build"**.
 3. Decide launch-day priority based on the Live2D finding:
    - **Live2D present** → during launch-day recon (Checklist Section 3), check for `Live2DCubismCore.dll` and `Live2D.Cubism.*` assemblies and add them to dump targets. Start custom covers with texture swapping.
    - **No Live2D** → animated covers are almost certainly Spine. Extend MD1 Spine skin injection to covers.

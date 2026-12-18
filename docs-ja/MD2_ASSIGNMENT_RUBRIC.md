@@ -1,4 +1,4 @@
-[한국어](MD2_ASSIGNMENT_RUBRIC.md) · [English](MD2_ASSIGNMENT_RUBRIC.en.md) · [日本語](MD2_ASSIGNMENT_RUBRIC.ja.md) · [简体中文](MD2_ASSIGNMENT_RUBRIC.zh-CN.md)
+[한국어](../docs/MD2_ASSIGNMENT_RUBRIC.md) · [English](../docs-en/MD2_ASSIGNMENT_RUBRIC.md) · [日本語](MD2_ASSIGNMENT_RUBRIC.md) · [简体中文](../docs-zh-CN/MD2_ASSIGNMENT_RUBRIC.md)
 
 > このドキュメントは韓国語版の翻訳です。
 
@@ -40,7 +40,7 @@ Claude と Antigravity を 1 つの会話欄で交互に呼び出すツールで
 
 **自動確認 — `UpdateAuditor`**（本リポの独立コンソール、2026-12-08）
 
-ピンポン前に Claude が先に実行し、その出力をドラフトの土台に使います。機械でできる部分（第2章採点前確認、第3章の3つの数値と基準 6、基準 2・4・7 の参考シグナル）だけを行い、判断が必要な基準は空欄にします。使い方は [handover/build-tools-and-scripts.md](handover/build-tools-and-scripts.md) 第4章。
+ピンポン前に Claude が先に実行し、その出力をドラフトの土台に使います。機械でできる部分（第2章採点前確認、第3章の3つの数値と基準 6、基準 2・4・7 の参考シグナル）だけを行い、判断が必要な基準は空欄にします。使い方は [../docs/handover/build-tools-and-scripts.md](../docs/handover/build-tools-and-scripts.md) 第4章。
 
 ```bash
 "H:\source\repos\muse dash 2 test\UpdateAuditor\bin\Debug\net8.0\UpdateAuditor.exe" audit "H:\source\repos\muse dash 2 wrapper" update/<名前> --instruction "<指示>" --out "H:\source\repos\muse dash 2 test\scratch\audit-A.md"

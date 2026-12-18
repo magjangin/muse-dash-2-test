@@ -1,10 +1,10 @@
-[한국어](MD2_PLAYBOOK.md) · [English](MD2_PLAYBOOK.en.md) · [日本語](MD2_PLAYBOOK.ja.md) · [简体中文](MD2_PLAYBOOK.zh-CN.md)
+[한국어](../docs/MD2_PLAYBOOK.md) · [English](../docs-en/MD2_PLAYBOOK.md) · [日本語](MD2_PLAYBOOK.md) · [简体中文](../docs-zh-CN/MD2_PLAYBOOK.md)
 
 > このドキュメントは韓国語版の翻訳です。
 
 # Muse Dash 2 探索・実装プレイブック
 
-[チェックリスト](MD2_LAUNCH_CHECKLIST.ja.md) が「何を漏らさないようにするか」だとすれば、このドキュメントは「**どう素早く判断し、素早く作り、素早く確認するか**」です。
+[チェックリスト](MD2_LAUNCH_CHECKLIST.md) が「何を漏らさないようにするか」だとすれば、このドキュメントは「**どう素早く判断し、素早く作り、素早く確認するか**」です。
 > **2026-12-08 構造変更**: 本リポは MOD DLL を作りません。MOD ビルドと実機検証はリポ A (`muse dash 2 wrapper`)・B (`muse dash 2 detour`) で行います。以下の `CallProbe`・`PatchInstaller`・`PatchHealthCheck` は削除した MOD 骨組み（コミット `8ce112a`）にあったものであり、課題リポへ移したときにのみそのまま使えます（Harmony ベースのためリポ B 方式には合いません）。
 
 核心は 3 つです。
@@ -192,7 +192,7 @@ grep -E "PatchInstaller|PatchHealth|\[Scene\]|trampoline|Exception|Error" "H:/mu
 | リターゲティングレポート | 第 2 章最上部 |
 | 1 作目一覧の再抽出（1 作目 MOD 修正時） | `RetargetScanner extract "H:\muse dash hwa\Mods\muse-dash-custom-chart.dll" "H:\muse dash hwa\MelonLoader\Il2CppAssemblies" docs/md1-retarget` |
 | MOD ビルド・配置 | 課題リポで `dotnet build "muse dash 2 wrapper/muse dash 2 wrapper.csproj"` または `"muse dash 2 detour/muse dash 2 detour.csproj"` |
-| アップデート監査 | `UpdateAuditor audit "<課題リポ>" update/<名前>` ([採点基準表](MD2_ASSIGNMENT_RUBRIC.ja.md) 第 1 章) |
+| アップデート監査 | `UpdateAuditor audit "<課題リポ>" update/<名前>` ([採点基準表](MD2_ASSIGNMENT_RUBRIC.md) 第 1 章) |
 | 2 作目なしでコンパイルのみ | `-p:GamePath="H:\muse dash hwa" -p:SkipDeploy=true` を追加 |
 | 本体 (ISIL) | チェックリスト第 4 章 Cpp2IL |
 | 関数 1 つ疑似コード | `H:\source\repos\rea-hwa\tools\pe_slice.py --dll "<GameAssembly.dll>" --rva <RVA> --out <断片.dll>` → REA `open_binary` (ghidra) → `procedure_pseudo_code`。RVA は `ilspycmd -t <型>` で `cpp2il_out` から |
@@ -206,5 +206,5 @@ grep -E "PatchInstaller|PatchHealth|\[Scene\]|trampoline|Exception|Error" "H:/mu
 - **左上 6 ハート HUD 非表示 + 1 作目式 `250` 体力バー復元**: 2 作目バトル HUD の左上ハート 6 個コンテナを無効化 (`SetActive(false)` または `CanvasGroup.alpha = 0`) し、キャラ頭上に 1 作目風の緑体力バー + `250` 数字オーバーレイを表示。
   - 内部ロジック選択肢: (A) 被弾・回復・死亡判定を Harmony で横取りし実 `HP = 250` 体系（キャラ別最大ハート数に比例した `200/250/300` 拡張オプション含む）として動作、(B) ゲーム内部のハート判定は維持し残りハート比率のみ `0~250` に換算表示。
 - **隠した上部ハート位置に `made in 화영왕` シグネチャバッジ表示**: ハート 6 個コンテナの `RectTransform` 位置・アンカーをそのまま再利用し、`made in 화영왕` テキスト（ゲーム内ハングルフォント）または透過 PNG バッジ（`tag_icon.png` と同様の内蔵リソース + 外部差し替え構造）を配置。
-- **1 作目キャラ移植**: Spine ベース外見上書き → アニメーションマッピング・ボイス → 独立スロット/スキル再現の 3 段階戦略。詳細分析は [MD2_MD1_CHARACTER_PORTING.ja.md](MD2_MD1_CHARACTER_PORTING.ja.md) 参照。
+- **1 作目キャラ移植**: Spine ベース外見上書き → アニメーションマッピング・ボイス → 独立スロット/スキル再現の 3 段階戦略。詳細分析は [MD2_MD1_CHARACTER_PORTING.md](MD2_MD1_CHARACTER_PORTING.md) 参照。
 - 上記 HUD・カスタマイズ機能は `ModConfig` で個別に ON/OFF できるよう設計。

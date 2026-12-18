@@ -1,11 +1,11 @@
-[한국어](MD2_MD1_CHARACTER_PORTING.md) · [English](MD2_MD1_CHARACTER_PORTING.en.md) · [日本語](MD2_MD1_CHARACTER_PORTING.ja.md) · [简体中文](MD2_MD1_CHARACTER_PORTING.zh-CN.md)
+[한국어](../docs/MD2_MD1_CHARACTER_PORTING.md) · [English](../docs-en/MD2_MD1_CHARACTER_PORTING.md) · [日本語](MD2_MD1_CHARACTER_PORTING.md) · [简体中文](../docs-zh-CN/MD2_MD1_CHARACTER_PORTING.md)
 
 > このドキュメントは韓国語版の翻訳です。
 
 # Muse Dash 1 作目キャラクター → 2 作目移植可能性分析および実装ガイド
 
 > **作成日**: 2026-12-07（リリース前事前検討）  
-> **関連ドキュメント**: [MD2_LAUNCH_CHECKLIST.ja.md](MD2_LAUNCH_CHECKLIST.ja.md), [MD2_PLAYBOOK.ja.md](MD2_PLAYBOOK.ja.md), [SkinFolderRules.cs](../muse%20dash%202%20test/Spine/SkinFolderRules.cs)  
+> **関連ドキュメント**: [MD2_LAUNCH_CHECKLIST.md](MD2_LAUNCH_CHECKLIST.md), [MD2_PLAYBOOK.md](MD2_PLAYBOOK.md), [SkinFolderRules.cs](../muse%20dash%202%20test/Spine/SkinFolderRules.cs)  
 > **2026-12-08**: 下記で使用する `CallProbe` は本リポから削除しました（コミット `8ce112a`）。観察は課題リポへ移したプローブで行います。
 
 ---
@@ -14,7 +14,7 @@
 
 **可能性は非常に高いです。**
 
-- **最大の根拠**: AGF 2026 現地試遊確認の結果、2 作目は **Live2D を使わず Spine のみを使用**しています（[MD2_LAUNCH_CHECKLIST.ja.md](MD2_LAUNCH_CHECKLIST.ja.md#1-リリース前現在--d-1)）。1 作目も Spine (`SkeletonAnimation` / `SkeletonGraphic`, `.png` + `.atlas` + `.json`) ベースなので、レンダリングパイプラインが同じエコシステム上にあります。
+- **最大の根拠**: AGF 2026 現地試遊確認の結果、2 作目は **Live2D を使わず Spine のみを使用**しています（[MD2_LAUNCH_CHECKLIST.md](MD2_LAUNCH_CHECKLIST.md#1-リリース前現在--d-1)）。1 作目も Spine (`SkeletonAnimation` / `SkeletonGraphic`, `.png` + `.atlas` + `.json`) ベースなので、レンダリングパイプラインが同じエコシステム上にあります。
 - **ローカル状態原則**: キャラクターの描画・アニメーション・ボイス・パッシブ処理はすべてシングルプレイクライアント内部で完結するため、2 作目発売後にダンプと `CallProbe` で名前・バージョンさえ実測すれば段階的に移植できます。
 - **すでに整っている基盤**: 2 作目リポジトリに [SkinFolderRules.cs](../muse%20dash%202%20test/Spine/SkinFolderRules.cs) (`skin test/character/{セット}/`、本体 `main` / 同時押し分身 `ghost` 役割分離、シェーダー回収検知 `IsBrokenShaderName`) がすでに先行移植されています。
 
@@ -39,7 +39,7 @@
 ### Phase 3 — 独立キャラスロット登録 + 1 作目スキル/パッシブ再現
 - **難易度**: 高（カスタム曲・タグ移植完了後に検討）
 - **キャラスロット追加**: 2 作目キャラ DB（1 作目の `DBConfigCharacter` 相当）へ仮想キャラエントリを注入し、ロビー選択画面イラスト・立ち絵 Spine・名前/説明テキストをあわせて繋ぎます（仮想曲/仮想タグ注入と同構造）。
-- **スキル・体力体系連携**: 2 作目は左上 6 ハート制と知られているため、1 作目の HP ベースキャラパッシブ（例: 最大体力 200/250/300、被ダメ軽減、回復量増加など）は [MD2_PLAYBOOK.ja.md 第8章](MD2_PLAYBOOK.ja.md#8-2作目専用アイデア追加機能候補) の **1 作目式 `250` 体力バー復元機能** と連携させるか 6 ハートルールへ換算します。
+- **スキル・体力体系連携**: 2 作目は左上 6 ハート制と知られているため、1 作目の HP ベースキャラパッシブ（例: 最大体力 200/250/300、被ダメ軽減、回復量増加など）は [MD2_PLAYBOOK.md 第8章](MD2_PLAYBOOK.md#8-2作目専用アイデア追加機能候補) の **1 作目式 `250` 体力バー復元機能** と連携させるか 6 ハートルールへ換算します。
 
 ---
 
