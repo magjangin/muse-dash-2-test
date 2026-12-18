@@ -1,6 +1,6 @@
 [한국어](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md)
 
-> This is a translation of the Korean README. Linked documents are written in Korean.
+> This is a translation of the Korean README.
 
 # muse dash 2 test
 
@@ -20,8 +20,8 @@ This repository contains `UpdateAuditor`, which audits those updates, the game-i
 - The game-independent pure logic from MD1 (BMS parser, info.txt parser, text normalization, record merge rules, etc.) and its 293 logic tests have been pre-ported and reinforced through auditing (see "Layout" below). Both assignment repositories pull them as-is with `scripts/sync-shared-logic.ps1`.
 - The MD1 hook and API lists (`docs/md1-retarget/`) have been re-extracted from the latest MD1 v0.12.1+ release DLL (167 static hooks, 2 runtime dynamic targets, 428 game API references, 126 patch classes). Comparison against the MD1 6.7.0 assemblies confirmed 100% "unchanged".
 
-**On launch day, just follow [docs/MD2_LAUNCH_CHECKLIST.md](docs/MD2_LAUNCH_CHECKLIST.md) from the top.**
-For how to decide, implement and verify quickly (reading reports, decision tables, per-feature confirmation signals), see [docs/MD2_PLAYBOOK.md](docs/MD2_PLAYBOOK.md).
+**On launch day, just follow [docs/MD2_LAUNCH_CHECKLIST.en.md](docs/MD2_LAUNCH_CHECKLIST.en.md) from the top.**
+For how to decide, implement and verify quickly (reading reports, decision tables, per-feature confirmation signals), see [docs/MD2_PLAYBOOK.en.md](docs/MD2_PLAYBOOK.en.md).
 
 ## Layout
 
@@ -82,7 +82,7 @@ dotnet build UpdateAuditor/UpdateAuditor.csproj
 "UpdateAuditor/bin/Debug/net8.0/UpdateAuditor.exe" audit "H:\source\repos\muse dash 2 wrapper" update/<name> --instruction "<instruction>" --out scratch/audit-A.md
 ```
 
-Exit codes are 0 pass (within the automatically checked scope) · 1 error · 2 pre-grading checks failed · 3 criterion 6 failed. For detailed behavior, see chapter 4 of [docs/handover/build-tools-and-scripts.md](docs/handover/build-tools-and-scripts.md); for the grading procedure, see [docs/MD2_ASSIGNMENT_RUBRIC.md](docs/MD2_ASSIGNMENT_RUBRIC.md).
+Exit codes are 0 pass (within the automatically checked scope) · 1 error · 2 pre-grading checks failed · 3 criterion 6 failed. For detailed behavior, see chapter 4 of [docs/handover/build-tools-and-scripts.md](docs/handover/build-tools-and-scripts.md); for the grading procedure, see [docs/MD2_ASSIGNMENT_RUBRIC.en.md](docs/MD2_ASSIGNMENT_RUBRIC.en.md).
 
 Audit tool tests:
 

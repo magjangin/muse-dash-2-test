@@ -1,3 +1,5 @@
+[한국어](MD2_DEMO_EVENT_CHECKLIST.md) · [English](MD2_DEMO_EVENT_CHECKLIST.en.md) · [日本語](MD2_DEMO_EVENT_CHECKLIST.ja.md) · [简体中文](MD2_DEMO_EVENT_CHECKLIST.zh-CN.md)
+
 # 뮤즈대시 2 시연 행사 관찰 체크리스트
 
 행사: 2026-12-05 무렵, 경기도 (날짜·장소는 다시 확인할 것). 출시(2027년 여름 목표 — 지스타 2026 제보, 미확정) 전에 실물을 볼 수 있는 유일한 기회입니다.

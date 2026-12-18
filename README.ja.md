@@ -1,6 +1,6 @@
 [한국어](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md)
 
-> この文書は韓国語 README の翻訳です。リンク先のドキュメントは韓国語で書かれています。
+> この文書は韓国語 README の翻訳です。
 
 # muse dash 2 test
 
@@ -20,8 +20,8 @@ Muse Dash 2（2027年夏リリース予定 — G-STAR 2026 会場での情報、
 - 1作目のゲーム非依存の純粋ロジック（BMS パーサー・info.txt パーサー・テキスト正規化・記録マージ規則など）とロジックテスト 293 個は、先行移植と監査による補強が完了しています（下記「構成」）。2つの課題リポジトリが `scripts/sync-shared-logic.ps1` でそのまま取り込みます。
 - 1作目のフック・API 一覧（`docs/md1-retarget/`）は、1作目の最新 v0.12.1+ 配布 DLL を基準に再抽出済みです（静的フック 167 件、ランタイム動的ターゲット 2 件、ゲーム API 参照 428 件、パッチクラス 126 個）。1作目 6.7.0 のアセンブリとの照合で 100%「変更なし」を確認しました。
 
-**リリース日にやることは、[docs/MD2_LAUNCH_CHECKLIST.md](docs/MD2_LAUNCH_CHECKLIST.md) を上から順に進めるだけです。**
-素早く判断して実装・確認する方法（レポートの読み方、判断表、機能ごとの確認シグナル）は [docs/MD2_PLAYBOOK.md](docs/MD2_PLAYBOOK.md) にあります。
+**リリース日にやることは、[docs/MD2_LAUNCH_CHECKLIST.ja.md](docs/MD2_LAUNCH_CHECKLIST.ja.md) を上から順に進めるだけです。**
+素早く判断して実装・確認する方法（レポートの読み方、判断表、機能ごとの確認シグナル）は [docs/MD2_PLAYBOOK.ja.md](docs/MD2_PLAYBOOK.ja.md) にあります。
 
 ## 構成
 
@@ -82,7 +82,7 @@ dotnet build UpdateAuditor/UpdateAuditor.csproj
 "UpdateAuditor/bin/Debug/net8.0/UpdateAuditor.exe" audit "H:\source\repos\muse dash 2 wrapper" update/<名前> --instruction "<指示>" --out scratch/audit-A.md
 ```
 
-終了コードは 0 合格（自動確認の範囲）・1 エラー・2 採点前確認で不合格・3 基準 6 で不合格です。詳しい動作は [docs/handover/build-tools-and-scripts.md](docs/handover/build-tools-and-scripts.md) の第4章、採点手順は [docs/MD2_ASSIGNMENT_RUBRIC.md](docs/MD2_ASSIGNMENT_RUBRIC.md) を参照してください。
+終了コードは 0 合格（自動確認の範囲）・1 エラー・2 採点前確認で不合格・3 基準 6 で不合格です。詳しい動作は [docs/handover/build-tools-and-scripts.md](docs/handover/build-tools-and-scripts.md) の第4章、採点手順は [docs/MD2_ASSIGNMENT_RUBRIC.ja.md](docs/MD2_ASSIGNMENT_RUBRIC.ja.md) を参照してください。
 
 監査ツールのテスト：
 

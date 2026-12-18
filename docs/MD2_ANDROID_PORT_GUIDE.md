@@ -1,3 +1,5 @@
+[한국어](MD2_ANDROID_PORT_GUIDE.md) · [English](MD2_ANDROID_PORT_GUIDE.en.md) · [日本語](MD2_ANDROID_PORT_GUIDE.ja.md) · [简体中文](MD2_ANDROID_PORT_GUIDE.zh-CN.md)
+
 # 안드로이드 이식 안내 (Frida Gadget)
 
 > **이 문서는 PC 모드가 완성되고 인게임 검증까지 끝난 뒤에 봅니다.** ([AGENTS.md](../AGENTS.md) "PC 모드 우선 원칙")

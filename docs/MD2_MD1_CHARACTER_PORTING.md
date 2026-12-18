@@ -1,3 +1,5 @@
+[한국어](MD2_MD1_CHARACTER_PORTING.md) · [English](MD2_MD1_CHARACTER_PORTING.en.md) · [日本語](MD2_MD1_CHARACTER_PORTING.ja.md) · [简体中文](MD2_MD1_CHARACTER_PORTING.zh-CN.md)
+
 # 뮤즈대시 1편 캐릭터 → 2편 포팅 가능성 분석 및 구현 가이드
 
 > **작성일**: 2026-12-07 (출시 전 사전 검토)  

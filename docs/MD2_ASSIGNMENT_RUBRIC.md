@@ -1,3 +1,5 @@
+[한국어](MD2_ASSIGNMENT_RUBRIC.md) · [English](MD2_ASSIGNMENT_RUBRIC.en.md) · [日本語](MD2_ASSIGNMENT_RUBRIC.ja.md) · [简体中文](MD2_ASSIGNMENT_RUBRIC.zh-CN.md)
+
 # 업데이트 채점 기준표 — 지시 하나, 전후 diff 하나
 
 2편 커스텀 차트 모드를 두 레포(A 캐스트/이중 래퍼, B 디투어/트램펄린)에서 AI 보조로 만듭니다.

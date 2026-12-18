@@ -1,3 +1,5 @@
+[한국어](MD2_LAUNCH_CHECKLIST.md) · [English](MD2_LAUNCH_CHECKLIST.en.md) · [日本語](MD2_LAUNCH_CHECKLIST.ja.md) · [简体中文](MD2_LAUNCH_CHECKLIST.zh-CN.md)
+
 # 뮤즈대시 2 출시 대비 체크리스트
 
 출시 예정: **2027년 여름 목표 (지스타 2026 현장 후기 제보, 미확정)**. 2026-05 게임 소식 계정들이 BitSummit 스폰서 페이지를 인용해 퍼뜨렸던 2026-12-25 설은 peropero 공식 발표가 없었고, 2026-11-15 확인 시 Steam 상점(app 4839390)은 날짜 없이 "출시 예정", GameFAQs는 TBA였습니다. 이어 2026-11-19 지스타 2026 현장 시연 후기(아이패드 시연, 한국어 음성 확인, 곡 선택 후 로딩 20~30초 등)에서 내년 여름 출시 목표라는 내용이 전해져 올겨울 출시는 사실상 무산된 것으로 봅니다. Steam 찜 알림과 peropero 공식 채널(X·Bilibili)을 보고, 확정되면 이 줄과 README·AGENTS.md를 같이 고칩니다. 아래 일정은 전부 "출시 당일·D+1" 같은 상대 기준이라 날짜가 바뀌어도 순서는 그대로입니다.

@@ -1,3 +1,5 @@
+[한국어](MD2_PLAYBOOK.md) · [English](MD2_PLAYBOOK.en.md) · [日本語](MD2_PLAYBOOK.ja.md) · [简体中文](MD2_PLAYBOOK.zh-CN.md)
+
 # 뮤즈대시 2 탐색·구현 플레이북
 
 [체크리스트](MD2_LAUNCH_CHECKLIST.md)가 "무엇을 빠뜨리지 않을까"라면, 이 문서는 "**어떻게 빨리 결정하고, 빨리 만들고, 빨리 확인할까**"입니다.
